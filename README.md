@@ -86,7 +86,7 @@ son el mismo.
 |---|---|
 | [Black Days 2027-1 · Implementación 26 noviembre 2026](tecnicos/black-days-2026-11-26.html) | `tecnicos/black-days-2026-11-26.html` |
 | [Becas Comfama 2027-1 · Gestión al 24 noviembre 2026](tecnicos/becas-comfama-gestion-2026-11-24.html) | `tecnicos/becas-comfama-gestion-2026-11-24.html` |
-| [Ajuste por cumplimiento de metas · 24 noviembre 2026](tecnicos/ajuste-cumplimiento-2026-11-24.html) | `tecnicos/ajuste-cumplimiento-2026-11-24.html` |
+| [Ajuste por cumplimiento de metas · 1 diciembre 2026](tecnicos/ajuste-cumplimiento-2026-11-24.html) | `tecnicos/ajuste-cumplimiento-2026-11-24.html` |
 | [Becas Comfama 2027-1 · 18 noviembre 2026](tecnicos/becas-comfama-2026-11-18.html) | `tecnicos/becas-comfama-2026-11-18.html` |
 | [Anuncios por programa · 19 octubre 2026](tecnicos/anuncios-programas-2026-10-19.html) | `tecnicos/anuncios-programas-2026-10-19.html` |
 | [Anuncios generales · 9 octubre 2026](tecnicos/anuncios-generales-2026-10-09.html) | `tecnicos/anuncios-generales-2026-10-09.html` |
