@@ -84,6 +84,7 @@ son el mismo.
 
 | Documento | Ruta |
 |---|---|
+| [Fast Track 2027-1 · Implementación 2 diciembre 2026](tecnicos/fast-track-2026-12-02.html) | `tecnicos/fast-track-2026-12-02.html` |
 | [Black Days 2027-1 · Implementación 26 noviembre 2026](tecnicos/black-days-2026-11-26.html) | `tecnicos/black-days-2026-11-26.html` |
 | [Becas Comfama 2027-1 · Gestión al 24 noviembre 2026](tecnicos/becas-comfama-gestion-2026-11-24.html) | `tecnicos/becas-comfama-gestion-2026-11-24.html` |
 | [Ajuste por cumplimiento de metas · 1 diciembre 2026](tecnicos/ajuste-cumplimiento-2026-11-24.html) | `tecnicos/ajuste-cumplimiento-2026-11-24.html` |
