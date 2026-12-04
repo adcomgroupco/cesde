@@ -52,29 +52,29 @@ function pintarColumnas(contenedorId, ejeId, campo, formato, resaltar) {
 
   // Banda del Mundial detrás de las columnas.
   const banda = document.createElement('div');
-  banda.className = 'banda-mundial';
+  banda.className = 'rs-banda';
   const anchoCol = 100 / SEMANAS.length;
   banda.style.left = `calc(${MUNDIAL.desde * anchoCol}% - 3px)`;
   banda.style.width = `calc(${(MUNDIAL.hasta - MUNDIAL.desde + 1) * anchoCol}% + 6px)`;
   cont.appendChild(banda);
 
   const etiqueta = document.createElement('div');
-  etiqueta.className = 'banda-label';
+  etiqueta.className = 'rs-banda-t';
   etiqueta.textContent = 'Mundial 11 jun — 19 jul';
   etiqueta.style.left = `calc(${MUNDIAL.desde * anchoCol}% + 6px)`;
   cont.appendChild(etiqueta);
 
   SEMANAS.forEach(s => {
     const col = document.createElement('div');
-    col.className = 'col' + (resaltar && s[resaltar] ? ' ' + resaltar : '');
+    col.className = 'rs-col' + (resaltar && s[resaltar] ? ' rs-' + resaltar : '');
 
     const valor = document.createElement('span');
-    valor.className = 'valor';
+    valor.className = 'rs-valor';
     valor.textContent = formato(s[campo]);
     col.appendChild(valor);
 
     const barra = document.createElement('div');
-    barra.className = 'barra';
+    barra.className = 'rs-barra';
     barra.style.height = Math.max(3, s[campo] / maximo * 100) + '%';
     barra.tabIndex = 0;
     barra.setAttribute('role', 'img');
@@ -101,15 +101,15 @@ function pintarTabla() {
 
   SEMANAS.forEach(s => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${s.sem} · ${s.desde}</td><td>${cop(s.inv)}</td>` +
-      `<td>${miles(s.leads)}</td><td>${cop(s.cpa)}</td>`;
+    tr.innerHTML = `<td>${s.sem} · ${s.desde}</td><td class="valor">${cop(s.inv)}</td>` +
+      `<td class="valor">${miles(s.leads)}</td><td class="valor">${cop(s.cpa)}</td>`;
     tbody.appendChild(tr);
   });
 
   const inv = SEMANAS.reduce((a, s) => a + s.inv, 0);
   const leads = SEMANAS.reduce((a, s) => a + s.leads, 0);
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td>Total</td><td>${cop(inv)}</td><td>${miles(leads)}</td><td>${cop(inv / leads)}</td>`;
+  tr.innerHTML = `<td>Total</td><td class="valor">${cop(inv)}</td><td class="valor">${miles(leads)}</td><td class="valor">${cop(inv / leads)}</td>`;
   tfoot.appendChild(tr);
 }
 

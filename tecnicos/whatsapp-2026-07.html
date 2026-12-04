@@ -4,318 +4,380 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CESDE | WhatsApp de Técnicos · Julio 2026</title>
-<link rel="stylesheet" href="../assets/css/adcom-tokens.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/reporte-tecper.css">
-  <link rel="stylesheet" href="../assets/css/reporte-medios.css">
-  <link rel="stylesheet" href="../assets/css/reporte-performance.css">
+  <link rel="stylesheet" href="../assets/ds/fonts.css">
+  <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
+  <link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+  <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+  <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
+  <style>
+    /* Informe de canal: lecturas en rejilla, barras horizontales y embudo. Lo demás sale de ad-* e in-*. */
+    .in-cuerpo .in-kpis { margin-block: 0 var(--space-6); }
+    .in-cab__t .in-nota { margin-block-start: var(--space-2); }
+    .in-cab .ad-tag, .in-cab .ad-estado { white-space: normal; }
+    .in-hero .rs-canal { margin: var(--space-6) 0 0; }
+    .in-hero .rs-canal .ad-tag { white-space: normal; }
+
+    .rs-portada-lectura { max-width: 72ch; margin-block-start: var(--space-8); background: var(--papel); }
+    .rs-portada-lectura h2 { margin: 0 0 var(--space-2); font-size: 20px; line-height: 1.3; letter-spacing: -.01em; }
+    .rs-portada-lectura p { margin: 0 0 var(--space-2); font-size: 16px; color: var(--tinta-secundaria); }
+    .rs-portada-lectura ul { margin: 0; padding-inline-start: 1.2em; font-size: 16px; color: var(--tinta-secundaria); }
+    .rs-portada-lectura li + li { margin-block-start: var(--space-2); }
+
+    .rs-seis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rs-lecturas { --rs-col: 260px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--rs-col), 100%), 1fr)); gap: var(--space-4); margin-block: var(--space-6) var(--space-10); }
+    .rs-lecturas.rs-dos { --rs-col: 420px; }
+    .rs-lecturas > * { min-width: 0; margin: 0; padding: var(--space-6); max-width: none; }
+    .rs-lecturas .ad-lectura { background: var(--papel); }
+    .rs-lecturas h3 { margin: 0 0 var(--space-2); font-size: 18px; line-height: 1.3; overflow-wrap: break-word; }
+    .rs-lecturas .ad-aviso h3 { color: var(--sumi); }
+    .rs-lecturas p { max-width: none; margin: 0; }
+    .rs-lecturas .in-kpis { margin-block: var(--space-4) 0; }
+    .rs-lecturas .in-destacado { margin: 0; }
+    .rs-k { display: block; margin-block-end: var(--space-2); font-size: 13px; color: var(--tinta-suave); }
+    .in-destacado .rs-k { color: var(--sobre-oscuro-300); }
+    .rs-lecturas .ad-lectura > p:first-of-type:not(:last-child) { margin-block-end: 0; }
+
+    .rs-fig { margin-block: var(--space-6) var(--space-10); }
+    .rs-fig figcaption { display: flex; flex-direction: column; gap: var(--space-2); max-width: 72ch; }
+    .rs-fig figcaption strong { font-size: 16px; font-weight: 500; color: var(--sumi); }
+    .rs-filas { display: flex; flex-direction: column; gap: var(--space-2); }
+    .rs-fila { display: grid; grid-template-columns: 150px minmax(0, 1fr) 120px; align-items: center; gap: var(--space-4); }
+    .rs-fila:focus-visible { outline: 2px solid var(--sumi); outline-offset: 3px; }
+    .rs-fila__n { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--sumi); overflow-wrap: anywhere; }
+    .rs-pista { position: relative; height: 20px; background: var(--crema); border: 1px solid var(--piedra); }
+    .rs-h { height: 100%; background: var(--sumi); }
+    .rs-fila.is-on .rs-h { background: var(--lima); outline: 1px solid var(--sumi); outline-offset: -1px; }
+    .rs-fila__v { font-size: 14px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; color: var(--sumi); }
+
+    .rs-gana { background: var(--lima); }
+    .ad-tabla thead th { white-space: normal; }
+    .in-cuerpo .ad-tabla td:first-child { min-width: 170px; }
+
+    .rs-embudo { display: grid; gap: var(--space-2); max-width: 720px; margin-block: var(--space-6) var(--space-8); }
+    .rs-paso { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px var(--space-4); }
+    .rs-paso span { font-size: 15px; color: var(--tinta-secundaria); }
+    .rs-paso strong { font-family: var(--font-display); font-size: 24px; font-weight: 300; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .rs-paso::after { content: ""; grid-column: 1 / -1; width: var(--v); height: 12px; background: var(--sumi); }
+    .rs-flecha { padding-inline-start: var(--space-4); font-size: 14px; color: var(--tinta-suave); }
+
+    .in-destacado { max-width: none; }
+    .in-destacado p { margin: 0; }
+    .rs-metodo { padding-block-start: var(--space-6); border-top: 1px solid var(--piedra); }
+    .rs-metodo h3 { font-size: 16px; margin-block-end: var(--space-2); }
+    .rs-metodo ul { margin-block: 0 var(--space-6); font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .rs-seis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .rs-fila { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); }
+      .rs-fila__n { grid-column: 1 / -1; }
+      .rs-fila__v { text-align: right; }
+    }
+    @media (max-width: 460px) {
+      .rs-seis { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 </head>
 <body>
-  <header class="report-hero channel-whatsapp">
-    <div class="hero-grid">
-      <div class="hero-main">
-        <span class="cover-kicker">CESDE · Técnicos Laborales · 6 a 28 julio 2026</span>
-        <h1>WhatsApp de Técnicos · Julio 2026</h1>
-        <p class="lead">Informe de desempeño del canal de WhatsApp para Técnicos Laborales: conversaciones, contactos atribuidos y eficiencia por audiencia y pieza.</p>
-        <span class="channel-badge">Datos del canal digital · corte cerrado al 28/07</span>
-        <div class="hero-metrics">
-          <span><strong>395</strong> conversaciones iniciadas</span>
-          <span><strong>$2.036</strong> costo por conversación</span>
-          <span><strong>83</strong> contactos atribuidos</span>
-        </div>
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<header class="ad-nav">
+  <nav class="ad-nav__in" aria-label="Principal">
+    <a class="ad-marca" href="../index.html"><img src="../assets/logos/adcom-wordmark.png" alt="Adcom" width="96" height="22"><i>CESDE &middot; Informe de resultados</i></a>
+    <div class="ad-nav__links"><a href="../index.html">Documentos</a></div>
+  </nav>
+</header>
+<main id="contenido" tabindex="-1">
+  <header class="ad-sec in-hero">
+    <div class="ad-wrap">
+      <p class="ad-eyebrow">CESDE &middot; T&eacute;cnicos Laborales &middot; 6 a 28 julio 2026</p>
+      <h1 class="in-titulo">WhatsApp de T&eacute;cnicos&nbsp;&middot; Julio 2026</h1>
+      <p class="ad-lead in-lead">Informe de desempe&ntilde;o del canal de WhatsApp para T&eacute;cnicos Laborales: conversaciones, contactos atribuidos y eficiencia por audiencia y pieza.</p>
+      <p class="rs-canal"><span class="ad-tag ad-tag--line">Datos del canal digital &middot; corte cerrado al 28/07</span></p>
+      <div class="ad-kpis in-kpis">
+        <div class="ad-kpi"><span class="ad-kpi__l">conversaciones iniciadas</span><span class="ad-kpi__n">395</span></div>
+        <div class="ad-kpi ad-kpi--on"><span class="ad-kpi__l">costo por conversaci&oacute;n</span><span class="ad-kpi__n">$2.036</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">contactos atribuidos</span><span class="ad-kpi__n">83</span></div>
       </div>
-      <aside class="hero-panel">
+      <aside class="ad-lectura rs-portada-lectura">
         <h2>Lectura central</h2>
-        <p>La pauta transformó 928 clics de enlace en 416 conexiones de mensajería y 395 conversaciones iniciadas. Comfama WhatsApp fue la pieza que explicó la mayor parte del resultado.</p>
+        <p>La pauta transform&oacute; 928 clics de enlace en 416 conexiones de mensajer&iacute;a y 395 conversaciones iniciadas. Comfama WhatsApp fue la pieza que explic&oacute; la mayor parte del resultado.</p>
         <ul>
           <li>391 primeras respuestas registradas.</li>
           <li>Costo por contacto atribuido: $9.691.</li>
-          <li>El canal continúa activo.</li>
+          <li>El canal contin&uacute;a activo.</li>
         </ul>
       </aside>
     </div>
   </header>
 
-  <main class="report-shell">
-    <section class="media-section">
-      <div class="section-top">
-        <div class="slide-header"><h2>Resumen ejecutivo</h2></div>
-        <p class="section-note">Resultados acumulados hasta el último día completo. Las conversaciones y los contactos corresponden a resultados registrados por la plataforma.</p>
+  <section class="ad-sec in-cuerpo">
+    <div class="ad-wrap">
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Resumen ejecutivo</h2></div><p class="in-nota">Resultados acumulados hasta el &uacute;ltimo d&iacute;a completo. Las conversaciones y los contactos corresponden a resultados registrados por la plataforma.</p></div>
+
+      <div class="ad-kpis in-kpis rs-seis">
+        <div class="ad-kpi"><span class="ad-kpi__l">Inversi&oacute;n</span><span class="ad-kpi__n">$804.393</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Impresiones</span><span class="ad-kpi__n">120.067</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Alcance</span><span class="ad-kpi__n">39.102</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Tasa de clics</span><span class="ad-kpi__n">1,75%</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Costo por mil impresiones</span><span class="ad-kpi__n">$6.700</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Frecuencia</span><span class="ad-kpi__n">3,07</span></div>
       </div>
 
-      <div class="metric-ribbon">
-        <div class="ribbon-item"><strong>$804.393</strong><span>Inversión</span></div>
-        <div class="ribbon-item"><strong>120.067</strong><span>Impresiones</span></div>
-        <div class="ribbon-item"><strong>39.102</strong><span>Alcance</span></div>
-        <div class="ribbon-item"><strong>1,75%</strong><span>Tasa de clics</span></div>
-        <div class="ribbon-item"><strong>$6.700</strong><span>Costo por mil impresiones</span></div>
-        <div class="ribbon-item"><strong>3,07</strong><span>Frecuencia</span></div>
-      </div>
-
-      <div class="executive-grid">
-        <article class="executive-card dark">
-          <span class="card-kicker">Conversación</span>
-          <h3>WhatsApp sí sostuvo profundidad</h3>
-          <p>De 416 conexiones, 395 se convirtieron en conversaciones iniciadas y 391 obtuvieron primera respuesta según la atribución de Meta.</p>
+      <div class="rs-lecturas">
+        <article class="in-destacado">
+          <span class="rs-k">Conversaci&oacute;n</span>
+          <h3>WhatsApp s&iacute; sostuvo profundidad</h3>
+          <p>De 416 conexiones, 395 se convirtieron en conversaciones iniciadas y 391 obtuvieron primera respuesta seg&uacute;n la atribuci&oacute;n de Meta.</p>
         </article>
-        <article class="executive-card">
-          <span class="card-kicker">Pieza líder</span>
-          <h3>Comfama explicó 77% de los contactos</h3>
+        <article class="ad-lectura">
+          <span class="rs-k">Pieza l&iacute;der</span>
+          <h3>Comfama explic&oacute; 77% de los contactos</h3>
           <p>La pieza produjo 64 de 83 contactos con un costo de $7.651, 21% mejor que el promedio total.</p>
         </article>
-        <article class="executive-card">
-          <span class="card-kicker">Oportunidad</span>
-          <h3>General mostró una señal prometedora</h3>
-          <p>La audiencia general logró 26,5% de contactos sobre conexiones de mensajería, aunque todavía opera con una muestra pequeña.</p>
+        <article class="ad-lectura">
+          <span class="rs-k">Oportunidad</span>
+          <h3>General mostr&oacute; una se&ntilde;al prometedora</h3>
+          <p>La audiencia general logr&oacute; 26,5% de contactos sobre conexiones de mensajer&iacute;a, aunque todav&iacute;a opera con una muestra peque&ntilde;a.</p>
         </article>
       </div>
     </section>
 
-    <section class="media-section">
-      <div class="media-head">
-        <h2>Embudo de WhatsApp</h2>
-        <span class="media-period">Resultados atribuidos por Meta</span>
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Embudo de WhatsApp</h2></div><span class="ad-tag ad-tag--line">Resultados atribuidos por Meta</span></div>
+
+      <div class="rs-embudo" role="img" aria-label="Embudo de resultados">
+        <div class="rs-paso" style="--v:100%"><span>Impresiones</span><strong>120.067</strong></div>
+        <div class="rs-flecha">&darr; 1,75% gener&oacute; clic</div>
+        <div class="rs-paso" style="--v:86%"><span>Clics totales</span><strong>2.100</strong></div>
+        <div class="rs-flecha">&darr; 928 clics de enlace</div>
+        <div class="rs-paso" style="--v:72%"><span>Conexiones de mensajer&iacute;a</span><strong>416</strong></div>
+        <div class="rs-flecha">&darr; 95,0% inici&oacute; conversaci&oacute;n</div>
+        <div class="rs-paso" style="--v:60%"><span>Conversaciones iniciadas</span><strong>395</strong></div>
+        <div class="rs-flecha">&darr; 21,0% registr&oacute; un contacto</div>
+        <div class="rs-paso" style="--v:46%"><span>Contactos atribuidos</span><strong>83</strong></div>
       </div>
 
-      <div class="funnel" role="img" aria-label="Embudo de resultados">
-        <div class="funnel-step width-100"><span>Impresiones</span><strong>120.067</strong></div>
-        <div class="funnel-arrow">↓ 1,75% generó clic</div>
-        <div class="funnel-step width-86"><span>Clics totales</span><strong>2.100</strong></div>
-        <div class="funnel-arrow">↓ 928 clics de enlace</div>
-        <div class="funnel-step width-72"><span>Conexiones de mensajería</span><strong>416</strong></div>
-        <div class="funnel-arrow">↓ 95,0% inició conversación</div>
-        <div class="funnel-step width-60"><span>Conversaciones iniciadas</span><strong>395</strong></div>
-        <div class="funnel-arrow">↓ 21,0% registró un contacto</div>
-        <div class="funnel-step width-46"><span>Contactos atribuidos</span><strong>83</strong></div>
-      </div>
-
-      <div class="stats-grid cols-5">
-        <article class="stat-card"><span class="stat-val">$867</span><span class="stat-label">Costo por clic de enlace</span></article>
-        <article class="stat-card"><span class="stat-val">$1.934</span><span class="stat-label">Costo por conexión</span></article>
-        <article class="stat-card dark"><span class="stat-val">$2.036</span><span class="stat-label">Costo por conversación</span></article>
-        <article class="stat-card"><span class="stat-val">$9.691</span><span class="stat-label">Costo por contacto</span></article>
-        <article class="stat-card"><span class="stat-val">44,8%</span><span class="stat-label">Conexión / clic de enlace</span></article>
+      <div class="ad-kpis in-kpis">
+        <div class="ad-kpi"><span class="ad-kpi__l">Costo por clic de enlace</span><span class="ad-kpi__n">$867</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Costo por conexi&oacute;n</span><span class="ad-kpi__n">$1.934</span></div>
+        <div class="ad-kpi ad-kpi--on"><span class="ad-kpi__l">Costo por conversaci&oacute;n</span><span class="ad-kpi__n">$2.036</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Costo por contacto</span><span class="ad-kpi__n">$9.691</span></div>
+        <div class="ad-kpi"><span class="ad-kpi__l">Conexi&oacute;n / clic de enlace</span><span class="ad-kpi__n">44,8%</span></div>
       </div>
     </section>
 
-    <section class="media-section">
-      <div class="media-head">
-        <h2>Comparación por audiencia</h2>
-        <span class="media-period">2 audiencias activas</span>
-      </div>
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Comparaci&oacute;n por audiencia</h2></div><span class="ad-tag ad-tag--line">2 audiencias activas</span></div>
 
-      <div class="comparison-grid">
-        <article class="comparison-card featured">
-          <h3>Interés en financiación</h3>
-          <p>89,7% de la inversión · principal motor de volumen</p>
-          <div class="comparison-metrics">
-            <div><strong>364</strong><span>Conversaciones</span></div>
-            <div><strong>74</strong><span>Contactos</span></div>
-            <div><strong>$9.753</strong><span>Costo / contacto</span></div>
+      <div class="rs-lecturas rs-dos">
+        <article class="ad-lectura">
+          <h3>Inter&eacute;s en financiaci&oacute;n</h3>
+          <p>89,7% de la inversi&oacute;n &middot; principal motor de volumen</p>
+          <div class="ad-kpis in-kpis">
+            <div class="ad-kpi ad-kpi--on"><span class="ad-kpi__l">Conversaciones</span><span class="ad-kpi__n">364</span></div>
+            <div class="ad-kpi"><span class="ad-kpi__l">Contactos</span><span class="ad-kpi__n">74</span></div>
+            <div class="ad-kpi"><span class="ad-kpi__l">Costo / contacto</span><span class="ad-kpi__n">$9.753</span></div>
           </div>
         </article>
-        <article class="comparison-card">
+        <article class="ad-lectura">
           <h3>Oferta general</h3>
-          <p>10,3% de la inversión · mejor tasa de contacto por conexión</p>
-          <div class="comparison-metrics">
-            <div><strong>31</strong><span>Conversaciones</span></div>
-            <div><strong>9</strong><span>Contactos</span></div>
-            <div><strong>$9.186</strong><span>Costo / contacto</span></div>
+          <p>10,3% de la inversi&oacute;n &middot; mejor tasa de contacto por conexi&oacute;n</p>
+          <div class="ad-kpis in-kpis">
+            <div class="ad-kpi"><span class="ad-kpi__l">Conversaciones</span><span class="ad-kpi__n">31</span></div>
+            <div class="ad-kpi"><span class="ad-kpi__l">Contactos</span><span class="ad-kpi__n">9</span></div>
+            <div class="ad-kpi"><span class="ad-kpi__l">Costo / contacto</span><span class="ad-kpi__n">$9.186</span></div>
           </div>
         </article>
       </div>
 
-      <div class="insight-grid">
-        <article class="insight">
-          <h4>Financiación sostiene la escala</h4>
+      <div class="rs-lecturas rs-dos">
+        <article class="ad-lectura">
+          <h3>Financiaci&oacute;n sostiene la escala</h3>
           <p>Concentra 92% de las conversaciones y 89% de los contactos. Es la audiencia estable sobre la cual se pueden optimizar las piezas.</p>
         </article>
-        <article class="insight warn">
-          <h4>General merece una prueba controlada</h4>
-          <p>Su costo por contacto fue 6% menor y la tasa de contacto por conexión fue superior, pero apenas acumula 9 contactos. Aumentar la inversión gradualmente permitirá validar la señal.</p>
+        <article class="ad-aviso">
+          <h3>General merece una prueba controlada</h3>
+          <p>Su costo por contacto fue 6% menor y la tasa de contacto por conexi&oacute;n fue superior, pero apenas acumula 9 contactos. Aumentar la inversi&oacute;n gradualmente permitir&aacute; validar la se&ntilde;al.</p>
         </article>
       </div>
     </section>
 
-    <section class="media-section">
-      <div class="media-head">
-        <h2>Desempeño por pieza</h2>
-        <span class="media-period">7 piezas con inversión</span>
-      </div>
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Desempe&ntilde;o por pieza</h2></div><span class="ad-tag ad-tag--line">7 piezas con inversi&oacute;n</span></div>
 
-      <div class="table-wrap performance-table">
+      <div class="ad-tabla">
         <table>
-          <thead>
-            <tr>
-              <th>Pieza</th>
-              <th>Audiencia</th>
-              <th class="right">Inversión</th>
-              <th class="right">Conv. WhatsApp</th>
-              <th class="right">Contactos</th>
-              <th class="right">Costo / conv.</th>
-              <th class="right">Costo / contacto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="winner">
-              <td>Comfama WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$489.680</td>
-              <td class="right">296</td>
-              <td class="right">64</td>
-              <td class="right">$1.654</td>
-              <td class="right"><strong>$7.651</strong></td>
-            </tr>
-            <tr>
-              <td>Video WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$196.704</td>
-              <td class="right">59</td>
-              <td class="right">10</td>
-              <td class="right">$3.334</td>
-              <td class="right">$19.670</td>
-            </tr>
-            <tr>
-              <td>General WhatsApp Técnicos</td>
-              <td>General</td>
-              <td class="right">$82.670</td>
-              <td class="right">31</td>
-              <td class="right">9</td>
-              <td class="right">$2.667</td>
-              <td class="right">$9.186</td>
-            </tr>
-            <tr>
-              <td>General WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$12.820</td>
-              <td class="right">3</td>
-              <td class="right">0</td>
-              <td class="right">$4.273</td>
-              <td class="right">—</td>
-            </tr>
-            <tr>
-              <td>Sistecrédito WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$9.387</td>
-              <td class="right">4</td>
-              <td class="right">0</td>
-              <td class="right">$2.347</td>
-              <td class="right">—</td>
-            </tr>
-            <tr>
-              <td>Addi WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$6.752</td>
-              <td class="right">2</td>
-              <td class="right">0</td>
-              <td class="right">$3.376</td>
-              <td class="right">—</td>
-            </tr>
-            <tr>
-              <td>Valcredit WhatsApp</td>
-              <td>Financiación</td>
-              <td class="right">$6.380</td>
-              <td class="right">0</td>
-              <td class="right">0</td>
-              <td class="right">—</td>
-              <td class="right">—</td>
-            </tr>
-          </tbody>
-        </table>
+                  <thead>
+                    <tr>
+                      <th>Pieza</th>
+                      <th>Audiencia</th>
+                      <th class="valor">Inversión</th>
+                      <th class="valor">Conv. WhatsApp</th>
+                      <th class="valor">Contactos</th>
+                      <th class="valor">Costo / conv.</th>
+                      <th class="valor">Costo / contacto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Comfama WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$489.680</td>
+                      <td class="valor">296</td>
+                      <td class="valor">64</td>
+                      <td class="valor">$1.654</td>
+                      <td class="valor rs-gana"><strong>$7.651</strong></td>
+                    </tr>
+                    <tr>
+                      <td>Video WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$196.704</td>
+                      <td class="valor">59</td>
+                      <td class="valor">10</td>
+                      <td class="valor">$3.334</td>
+                      <td class="valor">$19.670</td>
+                    </tr>
+                    <tr>
+                      <td>General WhatsApp Técnicos</td>
+                      <td>General</td>
+                      <td class="valor">$82.670</td>
+                      <td class="valor">31</td>
+                      <td class="valor">9</td>
+                      <td class="valor">$2.667</td>
+                      <td class="valor">$9.186</td>
+                    </tr>
+                    <tr>
+                      <td>General WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$12.820</td>
+                      <td class="valor">3</td>
+                      <td class="valor">0</td>
+                      <td class="valor">$4.273</td>
+                      <td class="valor">—</td>
+                    </tr>
+                    <tr>
+                      <td>Sistecrédito WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$9.387</td>
+                      <td class="valor">4</td>
+                      <td class="valor">0</td>
+                      <td class="valor">$2.347</td>
+                      <td class="valor">—</td>
+                    </tr>
+                    <tr>
+                      <td>Addi WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$6.752</td>
+                      <td class="valor">2</td>
+                      <td class="valor">0</td>
+                      <td class="valor">$3.376</td>
+                      <td class="valor">—</td>
+                    </tr>
+                    <tr>
+                      <td>Valcredit WhatsApp</td>
+                      <td>Financiación</td>
+                      <td class="valor">$6.380</td>
+                      <td class="valor">0</td>
+                      <td class="valor">0</td>
+                      <td class="valor">—</td>
+                      <td class="valor">—</td>
+                    </tr>
+                  </tbody>
+                </table>
       </div>
 
-      <div class="callout">
+      <div class="in-destacado">
         <h3>Comfama es el benchmark creativo</h3>
         <p>La pieza combina volumen y eficiencia: 296 conversaciones, 64 contactos y un costo 21% inferior al promedio. El siguiente ciclo debe conservar sus elementos ganadores: beneficio, claridad y llamado a WhatsApp.</p>
       </div>
     </section>
 
-    <section class="media-section">
-      <div class="media-head">
-        <h2>Comportamiento diario</h2>
-        <span class="media-period">6–28 julio</span>
-      </div>
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Comportamiento diario</h2></div><span class="ad-tag ad-tag--line">6&ndash;28 julio</span></div>
 
-      <figure class="chart-figure">
+      <figure class="ad-figura rs-fig">
         <figcaption>
-          <strong>Contactos atribuidos por día</strong>
-          <span>Se destacan los días con mayor aporte. El 8/07 alcanzó 10 contactos y el 14/07 aportó 9.</span>
+          <strong>Contactos atribuidos por d&iacute;a</strong>
+          <span>Se destacan los d&iacute;as con mayor aporte. El 8/07 alcanz&oacute; 10 contactos y el 14/07 aport&oacute; 9.</span>
         </figcaption>
-        <div class="chart-rows">
-          <div class="bar-row" tabindex="0">
-            <span class="bar-row-name">8 de julio</span>
-            <div class="bar-track"><div class="bar-h green width-100"></div></div>
-            <strong class="bar-row-val">10 contactos</strong>
+        <div class="rs-filas">
+          <div class="rs-fila is-on" tabindex="0">
+            <span class="rs-fila__n">8 de julio</span>
+            <div class="rs-pista"><div class="rs-h" style="width:100%"></div></div>
+            <span class="rs-fila__v">10 contactos</span>
           </div>
-          <div class="bar-row" tabindex="0">
-            <span class="bar-row-name">14 de julio</span>
-            <div class="bar-track"><div class="bar-h green width-90"></div></div>
-            <strong class="bar-row-val">9 contactos</strong>
+          <div class="rs-fila" tabindex="0">
+            <span class="rs-fila__n">14 de julio</span>
+            <div class="rs-pista"><div class="rs-h" style="width:90%"></div></div>
+            <span class="rs-fila__v">9 contactos</span>
           </div>
-          <div class="bar-row" tabindex="0">
-            <span class="bar-row-name">27 de julio</span>
-            <div class="bar-track"><div class="bar-h yellow width-80"></div></div>
-            <strong class="bar-row-val">8 contactos</strong>
+          <div class="rs-fila" tabindex="0">
+            <span class="rs-fila__n">27 de julio</span>
+            <div class="rs-pista"><div class="rs-h" style="width:80%"></div></div>
+            <span class="rs-fila__v">8 contactos</span>
           </div>
-          <div class="bar-row" tabindex="0">
-            <span class="bar-row-name">7 y 15 de julio</span>
-            <div class="bar-track"><div class="bar-h width-60"></div></div>
-            <strong class="bar-row-val">6 contactos</strong>
+          <div class="rs-fila" tabindex="0">
+            <span class="rs-fila__n">7 y 15 de julio</span>
+            <div class="rs-pista"><div class="rs-h" style="width:60%"></div></div>
+            <span class="rs-fila__v">6 contactos</span>
           </div>
         </div>
       </figure>
 
-      <div class="insight-grid">
-        <article class="insight">
+      <div class="rs-lecturas rs-dos">
+        <article class="ad-lectura">
           <h3>La eficiencia no depende solo del gasto</h3>
-          <p>El 27/07 logró 8 contactos con $28.425, mientras días con inversión superior a $50.000 generaron entre 1 y 3. La mezcla de piezas y la intención explican más que el volumen por sí solo.</p>
+          <p>El 27/07 logr&oacute; 8 contactos con $28.425, mientras d&iacute;as con inversi&oacute;n superior a $50.000 generaron entre 1 y 3. La mezcla de piezas y la intenci&oacute;n explican m&aacute;s que el volumen por s&iacute; solo.</p>
         </article>
-        <article class="insight warn">
-          <h4>La inversión bajó en la segunda mitad</h4>
-          <p>Desde el 19/07 el gasto diario descendió. Antes de recuperar escala conviene asegurar que el presupuesto adicional se concentre en Comfama y General Técnicos.</p>
+        <article class="ad-aviso">
+          <h3>La inversi&oacute;n baj&oacute; en la segunda mitad</h3>
+          <p>Desde el 19/07 el gasto diario descendi&oacute;. Antes de recuperar escala conviene asegurar que el presupuesto adicional se concentre en Comfama y General T&eacute;cnicos.</p>
         </article>
       </div>
     </section>
 
-    <section class="media-section">
-      <div class="media-head">
-        <h2>Recomendaciones</h2>
-        <span class="media-period"><span class="status-pill active">Canal activo</span></span>
-      </div>
+    <section class="in-bloque">
+      <div class="in-cab"><div class="in-cab__t"><h2>Recomendaciones</h2></div><span class="ad-estado ad-estado--ok">Canal activo</span></div>
 
-      <div class="recommendation-list">
-        <article class="recommendation">
+      <div class="rs-lecturas rs-dos">
+        <article class="ad-lectura">
           <h3>Proteger y versionar Comfama</h3>
-          <p>Mantener la pieza líder y crear 2–3 variaciones que conserven el beneficio, pero cambien apertura, formato y prueba visual.</p>
+          <p>Mantener la pieza l&iacute;der y crear 2&ndash;3 variaciones que conserven el beneficio, pero cambien apertura, formato y prueba visual.</p>
         </article>
-        <article class="recommendation">
-          <h4>Escalar General de forma gradual</h4>
-          <p>Aumentar la inversión por etapas y evaluar si conserva su costo de $9.186 cuando supere la muestra actual de 9 contactos.</p>
+        <article class="ad-lectura">
+          <h3>Escalar General de forma gradual</h3>
+          <p>Aumentar la inversi&oacute;n por etapas y evaluar si conserva su costo de $9.186 cuando supere la muestra actual de 9 contactos.</p>
         </article>
-        <article class="recommendation">
-          <h4>Replantear el video</h4>
-          <p>Su costo por contacto de $19.670 duplica el promedio. Probar una apertura más directa, el beneficio antes del segundo 3 y un cierre explícito a conversación.</p>
+        <article class="ad-lectura">
+          <h3>Replantear el video</h3>
+          <p>Su costo por contacto de $19.670 duplica el promedio. Probar una apertura m&aacute;s directa, el beneficio antes del segundo 3 y un cierre expl&iacute;cito a conversaci&oacute;n.</p>
         </article>
-        <article class="recommendation">
-          <h4>Unir pauta y atención comercial</h4>
-          <p>Cruzar las 395 conversaciones con tiempos de respuesta, contactos efectivos y matrícula. Esa capa define la calidad real del canal.</p>
+        <article class="ad-lectura">
+          <h3>Unir pauta y atenci&oacute;n comercial</h3>
+          <p>Cruzar las 395 conversaciones con tiempos de respuesta, contactos efectivos y matr&iacute;cula. Esa capa define la calidad real del canal.</p>
         </article>
       </div>
 
-      <div class="method">
-        <h3>Nota metodológica</h3>
-        <ul>
+      <div class="rs-metodo">
+        <h3>Nota metodol&oacute;gica</h3>
+        <ul class="in-lista">
           <li>Fuente: plataforma publicitaria de Meta, cuenta CESDE.</li>
           <li>Periodo: 6 a 28 de julio de 2026. Valores en COP.</li>
           <li>Las conversaciones y los contactos corresponden a resultados atribuidos por la plataforma.</li>
-          <li>Estos resultados pueden diferir del total de contactos útiles o matrículas confirmadas por CESDE.</li>
+          <li>Estos resultados pueden diferir del total de contactos &uacute;tiles o matr&iacute;culas confirmadas por CESDE.</li>
         </ul>
+        <p class="in-fuente">Informe generado para CESDE &middot; corte 28/07/2026.</p>
+        <a class="ad-btn ad-btn--accent in-volver" href="../index.html">&larr; Volver al &iacute;ndice CESDE</a>
       </div>
-      <p class="print-note">Informe generado para CESDE · corte 28/07/2026.</p>
-      <a class="back-link" href="../index.html">&larr; Volver al índice CESDE</a>
     </section>
-  </main>
+
+    </div>
+  </section>
+</main>
+<footer class="ad-foot">
+  <div class="ad-foot__in"><span>Adcom &middot; &Aacute;rea digital</span><span>CESDE &middot; Informe de resultados</span></div>
+</footer>
 </body>
 </html>

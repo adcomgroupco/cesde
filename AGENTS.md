@@ -11,14 +11,25 @@ existente sigue `assets/ds/MIGRACION.md`. Verifica con `python -I herramientas/a
 Los archivos del kit se regeneran con `herramientas/replicar_v2.py` desde `adcom`: no se editan aquí.
 <!-- adcom-v2:fin -->
 
-## Reportes de implementación
+## Documentos en v2
 
-Van en sistema v2. Para uno nuevo, copia el más reciente de su área (por ejemplo
-`tecnicos/black-days-2026-11-26.html`) y cambia solo el contenido. El `<head>` enlaza
-`assets/ds/fonts.css`, `assets/css/adcom-v2.css?v=…` y `assets/css/implementacion.css?v=…`,
-y nada más: sin `<style>` propio, sin Poppins y sin las hojas v1 (`adcom-tokens`,
-`reporte-tecper`, `reporte-pq`). Si falta algo, se agrega a `implementacion.css` con
-tokens y se sube su `?v=` en todos los reportes. Clases propias con prefijo `ri-`
-(`ri-pieza`, `ri-vista`, `ri-grupo`…); estados con `ad-estado`, etiquetas con
-`ad-tag ad-tag--line`, tablas en `ad-tabla`. Verifica con
+Todo documento publicado va en sistema v2: `assets/ds/fonts.css`, `assets/css/adcom-v2.css?v=…`
+e `assets/css/informe.css?v=…` (portada `in-hero`, cuerpo `in-cuerpo`, cabeceras, notas, bloques; prefijo
+`in-`), más la hoja de su tipo. Nunca las hojas v1 (`adcom-tokens`, `ruta.css`, Poppins). Al editar una
+hoja compartida, sube su `?v=` en todas las páginas que la enlazan. Encabezado `ad-nav` con el wordmark,
+pie `ad-foot`, un solo `h1`. Lima solo como relleno con texto sumi, una marca por bloque; un texto nunca
+nombra un color («línea amarilla», «celdas verdes»): nombra la marca («resaltada», «punteada»).
+
+- **Reportes de implementación:** copia el más reciente de su área (por ejemplo
+  `tecnicos/fast-track-2026-12-02.html`) y cambia solo el contenido. Suman `implementacion.css`
+  (prefijo `ri-`: `ri-pieza`, `ri-vista`…) y no llevan `<style>` propio. Si falta algo, se agrega a
+  `implementacion.css` con tokens.
+- **Informes de resultados y tableros:** cada uno trae gráficos propios, así que pueden llevar un
+  `<style>` de página con prefijo `rs-` (tablero: `tb-`), solo tokens. Referencia:
+  `informes/spotify-y-pantallas-2026-06-a-07.html`. Gráficos de Chart.js leen los colores de los tokens.
+- **Planes:** documento por secciones numeradas con índice, sobre `assets/css/plan.css` (mismo vocabulario
+  que tenían las láminas: `stat-card`, `flat-card`, `callout`, `mix-tab`…, bajo `body.pl`). Referencia:
+  `tecnicos/plan-2027-1.html`. `plan-2026-2`, `microcredenciales/plan-2026` y `planes/` siguen en v1.
+
+Estados con `ad-estado`, etiquetas con `ad-tag ad-tag--line`, tablas en `ad-tabla`. Verifica con
 `python -I herramientas/auditar_v2.py <carpeta> --detalle`.

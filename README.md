@@ -14,19 +14,19 @@ Mini-landing de presentación estratégica de pauta digital para CESDE.
 ## Estructura
 ```
 assets/
+  ds/                          ← fuentes y logos del kit v2 (no se editan aquí)
   css/
-    index.css                  ← estilos landing principal
-    ruta.css                   ← estilos presentación interactiva
-    implementacion.css         ← reportes de implementación (sobre adcom-v2.css)
+    adcom-v2.css               ← sistema v2: tokens y componentes ad-* (no se edita aquí)
+    informe.css                ← base de todo documento v2: portada, cuerpo, notas (prefijo in-)
+    implementacion.css         ← piezas de los reportes de implementación (prefijo ri-)
+    plan.css                   ← planes por secciones (antes láminas de ruta.css)
+    portal.css                 ← portada de documentos
+    ruta.css                   ← v1: solo planes que no se han migrado
     legal.css                  ← estilos compartidos privacy + terms
-    linea-de-tiempo-tecper.css ← estilos línea de tiempo TECPER
   js/
-    ruta.js                    ← lógica slides, mapa y filtros
-    linea-de-tiempo-tecper.js  ← series semanales, columnas y tabla
+    ruta.js                    ← v1: láminas, mapa y filtros de los planes sin migrar
+    linea-de-tiempo-tecper.js  ← series semanales, columnas y tabla del historial 2026-2
 index.html
-ruta.html
-ruta-sostenimiento-septiembre.html
-linea-de-tiempo-tecper.html
 legal/privacidad.html
 legal/terminos.html
 tiktokA7w...txt                ← verificación TikTok (no borrar)
@@ -38,7 +38,7 @@ Evolución semanal del CPA de las 37 campañas `TECPERF*` (Medellín, Bello, Rio
 
 | | |
 |---|---|
-| **Cuenta** | ADCOM 2023 - CESDE (`act_236065353543774`) |
+| **Cuenta** | Meta Ads de CESDE |
 | **Ventana** | 6 may — 31 jul 2026 (13 semanas) |
 | **Inversión** | $80.263.177 |
 | **Leads** | 16.097 (`onsite_conversion.lead_grouped`) |
