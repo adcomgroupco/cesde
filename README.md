@@ -21,10 +21,10 @@ assets/
     implementacion.css         ← piezas de los reportes de implementación (prefijo ri-)
     plan.css                   ← planes por secciones (antes láminas de ruta.css)
     portal.css                 ← portada de documentos
-    ruta.css                   ← v1: solo planes que no se han migrado
+    ruta.css                   ← v1: solo recursos/ (audiencias, zonas seguras)
     legal.css                  ← estilos compartidos privacy + terms
   js/
-    ruta.js                    ← v1: láminas, mapa y filtros de los planes sin migrar
+    ruta.js                    ← mapa, acordeón y filtros de tecnicos/plan-2026-2
     linea-de-tiempo-tecper.js  ← series semanales, columnas y tabla del historial 2026-2
 index.html
 legal/privacidad.html

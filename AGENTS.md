@@ -29,7 +29,8 @@ nombra un color («línea amarilla», «celdas verdes»): nombra la marca («res
   `informes/spotify-y-pantallas-2026-06-a-07.html`. Gráficos de Chart.js leen los colores de los tokens.
 - **Planes:** documento por secciones numeradas con índice, sobre `assets/css/plan.css` (mismo vocabulario
   que tenían las láminas: `stat-card`, `flat-card`, `callout`, `mix-tab`…, bajo `body.pl`). Referencia:
-  `tecnicos/plan-2027-1.html`. `plan-2026-2`, `microcredenciales/plan-2026` y `planes/` siguen en v1.
+  `tecnicos/plan-2027-1.html`. Todos los planes están en v2; `planes/chatgpt-ads-2026-11.html` usa la
+  estructura de informe (`in-`) con `<style>` de página `pl-`. Siguen en v1 `recursos/` (`ruta.css`) y `legal/`.
 
 Estados con `ad-estado`, etiquetas con `ad-tag ad-tag--line`, tablas en `ad-tabla`. Verifica con
 `python -I herramientas/auditar_v2.py <carpeta> --detalle`.

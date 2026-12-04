@@ -5,80 +5,106 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Borrador de estrategia de pauta para Microcredenciales CESDE." />
   <title>CESDE | Plan de Microcredenciales · 2026</title>
-  <link rel="stylesheet" href="../assets/css/adcom-tokens.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/ruta.css">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+  <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
+  <link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+  <link rel="stylesheet" href="../assets/css/plan.css?v=20261204-2">
+  <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+  <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
   <style>
-    .investment-layout { display:grid; grid-template-columns:240px 1fr; align-items:center; gap:32px; margin:20px 0 18px }
-    .donut-chart { width:220px; aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--amarillo) 0deg 90deg, var(--negro) 90deg 360deg); display:grid; place-items:center; margin:auto; position:relative }
-    .donut-chart::before { content:""; position:absolute; width:67%; height:67%; border-radius:50%; background:var(--blanco) }
-    .donut-center { position:relative; z-index:1; text-align:center; line-height:1.25 }
-    .donut-center strong { display:block; font-size:1.18rem; color:var(--negro) }
-    .donut-center span { font-size:.73rem; color:var(--gris-medio) }
-    .investment-lines { display:grid; gap:12px }
-    .investment-line { display:grid; grid-template-columns:76px 1fr auto; align-items:center; gap:14px; background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius); padding:15px 18px }
-    .investment-line.primary { background:#fffbea; border-left:5px solid var(--amarillo) }
-    .investment-line.performance { background:#f5f5f5; border-left:5px solid var(--negro) }
-    .investment-pct { font-size:1.8rem; line-height:1; font-weight:700; color:var(--negro) }
-    .investment-line h3 { margin:0 0 3px; font-size:.95rem }
-    .investment-line p { margin:0; font-size:.78rem; line-height:1.4 }
-    .investment-channel { font-size:.68rem; font-weight:700; border-radius:99px; background:var(--blanco); border:1px solid var(--gris-borde); padding:5px 9px; white-space:nowrap }
-    .phase-rail { display:grid; grid-template-columns:1fr 34px 1fr 34px 1fr; align-items:center; margin-top:16px; gap:8px }
-    .phase-stop { background:var(--gris-claro); border:1px solid var(--gris-borde); padding:11px 12px; border-radius:var(--radius); font-size:.75rem; line-height:1.35 }
-    .phase-stop strong { display:block; color:var(--negro); margin-bottom:2px }
-    .phase-stop.future { border-style:dashed; background:var(--blanco) }
-    .phase-connector { height:2px; background:var(--gris-medio); position:relative }
-    .phase-connector::after { content:""; position:absolute; right:-1px; top:-4px; border:5px solid transparent; border-left-color:var(--gris-medio) }
-    .creative-card { background:var(--blanco); border:1px solid var(--gris-borde); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; min-height:245px }
-    .creative-pair { flex:1; min-height:188px; padding:12px; display:grid; grid-template-columns:96px minmax(0,1fr); gap:9px; align-items:center; background:#f4f4f1 }
-    .creative-art { height:168px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; color:#111; border-radius:10px; background:linear-gradient(145deg,#dceeff 0 13%,#f72585 13% 76%,#fff9a8 76% 100%) }
-    .creative-art.feed { height:150px; background:linear-gradient(145deg,#e4f2ff 0 20%,#f72585 20% 74%,#fff9a8 74% 100%) }
-    .creative-art.neutral { background:linear-gradient(145deg,#e4f2ff,#f7f7f8 70%,#ffd400) }
-    .creative-art.conversion { background:linear-gradient(145deg,#fff9a8,#ffe45c 62%,#e4f2ff 63%) }
-    .creative-art .brandline { font-size:.46rem; line-height:1.2; font-weight:700; letter-spacing:.01em }
-    .creative-art .headline { max-width:100%; font-size:.66rem; line-height:1.22; font-weight:500 }
-    .creative-art.feed .headline { font-size:.7rem }
-    .creative-art .headline strong { font-weight:700 }
-    .preview-format { align-self:flex-start; padding:2px 5px; border-radius:99px; background:rgba(255,255,255,.86); font-size:.47rem; line-height:1.3; font-weight:700; text-transform:uppercase }
-    .creative-caption { padding:12px 15px 14px }
-    .creative-caption h3 { margin:0 0 4px; font-size:.93rem }
-    .creative-caption p { margin:0; color:var(--gris-oscuro); font-size:.77rem; font-weight:300 }
-    .file-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px }
-    .file-list code { font:500 .62rem 'Poppins',sans-serif; color:var(--gris-oscuro); background:#f4f4f1; border:1px solid var(--gris-borde); border-radius:5px; padding:3px 6px }
-    .phase-card { position:relative; overflow:hidden }
-    .phase-card .step-number { color:var(--amarillo) }
-    .event-flow { display:flex; align-items:stretch; gap:8px; margin:15px 0 8px }
-    .event-node { flex:1; text-align:center; background:var(--gris-claro); border:1px solid var(--gris-borde); padding:12px 9px; border-radius:var(--radius); font-size:.79rem }
-    .event-arrow { align-self:center; font-size:1.2rem; font-weight:700; color:var(--gris-oscuro) }
-    .note-box { background:var(--gris-claro); border-left:4px solid var(--amarillo); padding:13px 16px; margin-top:16px; border-radius:0 var(--radius) var(--radius) 0 }
-    .future-box { border:1px dashed var(--gris-medio); border-radius:var(--radius); padding:15px 18px; margin-top:18px; display:flex; gap:14px; align-items:flex-start }
-    .future-box .tag { flex:0 0 auto }
-    .source-note a { color:inherit }
-    @media(max-width:760px) { .investment-layout { grid-template-columns:1fr; gap:15px } .donut-chart { width:160px } .investment-line { grid-template-columns:60px 1fr; gap:9px } .investment-channel { grid-column:2; justify-self:start } .phase-rail { grid-template-columns:1fr; } .phase-connector { width:2px; height:16px; margin:auto } .phase-connector::after { right:-4px; top:auto; bottom:-1px; transform:rotate(90deg) } .event-flow { flex-direction:column } .event-arrow { transform:rotate(90deg) } .creative-card { min-height:210px } .creative-pair { grid-template-columns:82px minmax(0,1fr); padding:9px; gap:7px } .creative-art { height:150px } .creative-art.feed { height:136px } }
+    /* Plan de Microcredenciales: inversión, fases y esquemas de piezas (solo tokens) */
+    .investment-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: var(--space-8); margin: var(--space-6) 0 var(--space-4) }
+    .donut-chart { position: relative; display: grid; place-items: center; width: 220px; aspect-ratio: 1; margin: auto }
+    .donut-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg) }
+    .donut-center { position: relative; z-index: 1; text-align: center; line-height: 1.25 }
+    .donut-center strong { display: block; font-family: var(--font-display); font-size: 22px; font-weight: 500 }
+    .donut-center span { font-size: 13px; color: var(--tinta-suave) }
+    .investment-lines { display: grid; gap: 12px }
+    .investment-line { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-6); background: var(--papel); border: 1px solid var(--piedra); border-inline-start: 3px solid var(--sumi); border-radius: var(--radius-card) }
+    .investment-line.primary .investment-pct { align-self: center; justify-self: start; padding-inline: 6px; background: var(--lima) }
+    .investment-pct { font-family: var(--font-display); font-size: 30px; font-weight: 400; line-height: 1 }
+    .investment-line h3 { margin: 0 0 3px; font-size: 17px }
+    .investment-line p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--tinta-secundaria) }
+    .investment-channel { padding: 2px 10px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; white-space: nowrap }
+    .phase-rail { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: center; gap: 8px; margin-top: var(--space-4) }
+    .phase-stop { padding: 12px 14px; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card); font-size: 14px; line-height: 1.4; color: var(--tinta-secundaria) }
+    .phase-stop strong { display: block; margin-bottom: 2px; font-weight: 500; color: var(--sumi) }
+    .phase-stop.future { background: transparent; border-style: dashed; border-color: var(--piedra-borde) }
+    .phase-connector { position: relative; height: 1px; background: var(--sumi) }
+    .phase-connector::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left-color: var(--sumi) }
+    .creative-card { display: flex; flex-direction: column; min-height: 245px; overflow: hidden; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card) }
+    .creative-pair { flex: 1; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 9px; align-items: center; min-height: 188px; padding: 12px; background: var(--crema) }
+    .creative-art { display: flex; flex-direction: column; justify-content: space-between; height: 168px; padding: 10px; overflow: hidden; border-radius: var(--radius-input); background: var(--sumi); color: var(--washi) }
+    .creative-art.feed { height: 150px }
+    .creative-art.neutral { background: var(--papel); color: var(--sumi); border: 1px solid var(--piedra-borde) }
+    .creative-art.conversion { background: var(--papel); color: var(--sumi); border: 1px solid var(--sumi) }
+    .creative-art .brandline { font-size: 8px; line-height: 1.2; font-weight: 600 }
+    .creative-art .headline { max-width: 100%; font-family: var(--font-display); font-size: 11px; line-height: 1.22; font-weight: 500 }
+    .creative-art.feed .headline { font-size: 12px }
+    .creative-art .headline strong { font-weight: 700 }
+    .preview-format { align-self: flex-start; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--washi); color: var(--sumi); font-size: 9px; line-height: 1.3; font-weight: 600 }
+    .creative-caption { padding: 12px 16px 14px }
+    .creative-caption h3 { margin: 0 0 4px; font-size: 16px }
+    .creative-caption p { margin: 0; font-size: 14px; color: var(--tinta-secundaria) }
+    .file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px }
+    .file-list code { padding: 2px 6px; background: var(--crema); border: 1px solid var(--piedra); border-radius: var(--radius-input); font: 500 12px var(--font-body); color: var(--tinta-secundaria) }
+    .phase-card { position: relative; overflow: hidden }
+    .event-flow { display: flex; align-items: stretch; gap: 8px; margin: var(--space-4) 0 8px }
+    .event-node { flex: 1; padding: 12px 10px; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card); text-align: center; font-size: 14px }
+    .event-arrow { align-self: center; font-size: 18px; color: var(--tinta-suave) }
+    .note-box { margin-top: var(--space-4); padding: 13px 16px; background: var(--crema); border-inline-start: 3px solid var(--sumi) }
+    .future-box { display: flex; gap: 14px; align-items: flex-start; margin-top: 18px; padding: var(--space-4) var(--space-6); border: 1px dashed var(--piedra-borde); border-radius: var(--radius-card) }
+    .future-box .tag { flex: 0 0 auto }
+    .source-note a { color: inherit }
+    @media (max-width: 760px) {
+      .investment-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4) }
+      .donut-chart { width: 160px }
+      .investment-line { grid-template-columns: 60px minmax(0, 1fr); gap: 9px }
+      .investment-channel { grid-column: 2; justify-self: start }
+      .phase-rail { grid-template-columns: minmax(0, 1fr) }
+      .phase-connector { width: 1px; height: 16px; margin: auto }
+      .phase-connector::after { right: -4px; top: auto; bottom: -1px; transform: rotate(90deg) }
+      .event-flow { flex-direction: column }
+      .event-arrow { transform: rotate(90deg) }
+      .creative-pair { grid-template-columns: 82px minmax(0, 1fr); padding: 9px; gap: 7px }
+      .creative-art { height: 150px }
+      .creative-art.feed { height: 136px }
+    }
   </style>
 </head>
-<body>
-  <button class="index-toggle-btn" onclick="toggleIndex()">Índice</button>
-  <div class="index-modal" id="indexModal">
-    <button class="index-close" onclick="toggleIndex()">×</button>
-    <h2>Microcredenciales</h2>
-    <ul class="index-list" id="indexList"></ul>
-  </div>
-
-  <div id="presentation-container">
-    <section class="slide slide-cover active" data-title="Portada">
-      <div class="slide-inner">
-        <div class="cover-kicker">CESDE · Ruta de pauta — Borrador 01</div>
-        <h1>Plan de Microcredenciales · 2026</h1>
-        <p class="body-text">Una primera ruta para presentar Microcredenciales y captar interesados en el piloto de <strong>Automatización Inteligente de Procesos</strong>.</p>
+<body class="pl">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <header class="ad-nav"><nav class="ad-nav__in" aria-label="Principal">
+    <a class="ad-marca" href="../index.html"><img src="../assets/logos/adcom-wordmark.png" alt="Adcom" width="96" height="22"><i>CESDE · Plan de Microcredenciales</i></a>
+    <div class="ad-nav__links"><a href="#indice">Índice</a><a href="../index.html">Documentos</a></div></nav></header>
+  <main id="contenido" tabindex="-1">
+        <header class="ad-sec in-hero">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow">CESDE · Ruta de pauta — Borrador 01</p>
+        <h1 class="in-titulo">Plan de Microcredenciales · 2026</h1>
+        <p class="ad-lead in-lead">Una primera ruta para presentar Microcredenciales y captar interesados en el piloto de <strong>Automatización Inteligente de Procesos</strong>.</p>
         <p class="source-note" style="margin-top:22px">Propuesta inicial · Meta como canal de lanzamiento · TikTok sujeto a una siguiente etapa y a una inversión que permita sostenerlo.</p>
       </div>
-    </section>
+    </header>
 
-    <section class="slide" data-title="Dos objetivos, una ruta">
-      <div class="slide-inner">
+    <nav class="pl-indice" id="indice" aria-label="Secciones">
+      <div class="ad-wrap">
+        <h2 class="pl-indice__t">Contenido</h2>
+        <ol>
+          <li><a href="#s02"><span>02</span>Dos objetivos, una ruta</a></li>
+          <li><a href="#s03"><span>03</span>Distribución de inversión</a></li>
+          <li><a href="#s04"><span>04</span>Etapas de ejecución</a></li>
+          <li><a href="#s05"><span>05</span>Piezas · posicionamiento de categoría</a></li>
+          <li><a href="#s06"><span>06</span>Piezas · captación del piloto</a></li>
+          <li><a href="#s07"><span>07</span>Landing, Zoho y medición</a></li>
+          <li><a href="#s08"><span>08</span>Control, aprendizaje y siguiente decisión</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <section class="ad-sec pl-sec" id="s02" data-title="Dos objetivos, una ruta">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">02 · Dos objetivos, una ruta</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Dos objetivos, una ruta</h2></div></div>
           <div class="slide-desc-col"><p class="subtext">Construir comprensión de categoría y convertir el interés en registros.</p><p class="body-text">Microcredenciales necesita explicar qué reconoce y por qué le sirve a una persona; el curso piloto necesita una invitación concreta para inscribirse. La pauta separa esos trabajos y lleva primero al público desde el concepto hacia la oferta.</p></div>
@@ -94,12 +120,13 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Distribución de inversión">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s03" data-title="Distribución de inversión">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">03 · Distribución de inversión</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Distribución de inversión</h2></div></div><div class="slide-desc-col"><p class="subtext">Concentrar la primera etapa en Meta para evitar dispersar una bolsa pequeña.</p><p class="body-text">Los porcentajes se aplican al presupuesto disponible para pauta. El monto final y la duración del vuelo se cierran al confirmar la inversión aprobada para medios.</p></div></div>
         <div class="content-area">
           <div class="investment-layout" aria-label="Gráfica de distribución de pauta: 25 por ciento posicionamiento y 75 por ciento captación en Meta">
-            <div class="donut-chart" role="img" aria-label="Gráfica circular: 25% posicionamiento, 75% captación"><div class="donut-center"><strong>100%</strong><span>pauta inicial<br>en Meta</span></div></div>
+            <div class="donut-chart" role="img" aria-label="Gráfica circular: 25% posicionamiento, 75% captación"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--sumi)" stroke-width="7"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--lima)" stroke-width="7" stroke-dasharray="25 75"/></svg><div class="donut-center"><strong>100%</strong><span>pauta inicial<br>en Meta</span></div></div>
             <div class="investment-lines">
               <div class="investment-line primary"><span class="investment-pct">25%</span><div><h3>Presentar Microcredenciales</h3><p>Alcance y reproducciones de video · preparar audiencias de interacción.</p></div><span class="investment-channel">DESCUBRIMIENTO</span></div>
               <div class="investment-line performance"><span class="investment-pct">75%</span><div><h3>Captar interesados en el piloto</h3><p>Automatización Inteligente de Procesos · optimizar a Lead cuando Zoho y el evento estén validados.</p></div><span class="investment-channel">CONVERSIÓN</span></div>
@@ -111,8 +138,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Etapas de ejecución">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s04" data-title="Etapas de ejecución">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">04 · Etapas de ejecución</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Etapas de ejecución</h2></div></div><div class="slide-desc-col"><p class="subtext">Dejar lista la conversión, lanzar, aprender y escalar lo que responda.</p><p class="body-text">Las etapas siguen el recorrido real de la persona y usan las piezas recibidas según su propósito: primero categoría, luego el curso como respuesta directa.</p></div></div>
         <div class="content-area">
           <div class="steps-grid">
@@ -128,8 +156,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Piezas · posicionamiento de categoría">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s05" data-title="Piezas · posicionamiento de categoría">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">05 · Piezas · posicionamiento de categoría</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Piezas · categoría</h2></div></div><div class="slide-desc-col"><p class="subtext">Tres pares Story / Feed para presentar el valor de Microcredenciales.</p><p class="body-text">La ruta aprovecha los ángulos distintos de las piezas recibidas para probar qué puerta de entrada genera atención: reconocer una habilidad, demostrarla o seguir avanzando.</p></div></div>
         <div class="content-area"><div class="cards-3">
           <article class="creative-card"><div class="creative-pair"><div class="creative-art category"><span class="preview-format">Story</span><span class="brandline">CESDE · COMFAMA</span><span class="headline">¿Tienes habilidades que todavía no has podido <strong>demostrar?</strong><br>Hazlas visibles.</span></div><div class="creative-art feed category"><span class="preview-format">Feed</span><span class="brandline">CESDE · COMFAMA</span><span class="headline">¿Tienes habilidades que todavía no has podido <strong>demostrar?</strong><br>Hazlas visibles.</span></div></div><div class="creative-caption"><h3>01 · Reconocer y demostrar</h3><p>Presentar el valor de la categoría.</p><div class="file-list"><code>1/hs-1.jpg</code><code>1/post-1.jpg</code></div></div></article>
@@ -139,8 +168,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Piezas · captación del piloto">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s06" data-title="Piezas · captación del piloto">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">06 · Piezas · captación del piloto</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Piezas · curso piloto</h2></div></div><div class="slide-desc-col"><p class="subtext">Dos pares Story / Feed para llevar a registro con una oferta concreta.</p><p class="body-text">Estas piezas hablan del freno —creer que automatizar exige programar— y de la aplicación. Mantener el texto del anuncio, la landing y el formulario alineados con nivel básico, duración y modalidad.</p></div></div>
         <div class="content-area"><div class="cards-3">
           <article class="creative-card"><div class="creative-pair"><div class="creative-art conversion"><span class="preview-format">Story</span><span class="brandline">CESDE · MICROCREDENCIALES</span><span class="headline">¿Crees que para automatizar necesitas saber programar?<br><strong>Nivel básico</strong></span></div><div class="creative-art feed conversion"><span class="preview-format">Feed</span><span class="brandline">CESDE · MICROCREDENCIALES</span><span class="headline">¿Crees que para automatizar necesitas saber programar?<br><strong>Nivel básico</strong></span></div></div><div class="creative-caption"><h3>01 · Derribar la barrera técnica</h3><p>Presentar automatización desde nivel básico.</p><div class="file-list"><code>2/hs-1-pauta.jpg</code><code>2/post-1-pauta.jpg</code></div></div></article>
@@ -150,8 +180,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Landing, Zoho y medición">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s07" data-title="Landing, Zoho y medición">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">07 · Landing, Zoho y medición</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Landing y medición</h2></div></div><div class="slide-desc-col"><p class="subtext">Sin una señal de éxito, Meta no distingue visitas de registros completados.</p><p class="body-text">Hoy el formulario parece estar servido por Zoho y no se observa una página de gracias. También hay botones que llevan a recorridos distintos. Resolver esa experiencia es parte del arranque de pauta.</p></div></div>
         <div class="content-area">
           <div class="event-flow" aria-label="Flujo de conversión medible"><div class="event-node"><strong>Anuncio</strong><br>UTM por campaña y pieza</div><div class="event-arrow">→</div><div class="event-node"><strong>Landing CESDE</strong><br>GTM + Meta Pixel</div><div class="event-arrow">→</div><div class="event-node"><strong>Zoho</strong><br>envío validado</div><div class="event-arrow">→</div><div class="event-node"><strong>Gracias</strong><br>evento Lead</div></div>
@@ -166,8 +197,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Control, aprendizaje y siguiente decisión">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s08" data-title="Control, aprendizaje y siguiente decisión">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">08 · Control, aprendizaje y siguiente decisión</p>
         <div class="slide-top-section"><div class="slide-title-col"><div class="slide-header"><h2>Control y siguiente decisión</h2></div></div><div class="slide-desc-col"><p class="subtext">Medir lo que ayude a decidir si el curso conecta con su público.</p><p class="body-text">El informe debe unir inversión, comportamiento de la landing y seguimiento de los registros. Los resultados iniciales son señales de aprendizaje, no una promesa de matrículas.</p></div></div>
         <div class="content-area">
           <div class="table-wrap"><table><thead><tr><th>Momento</th><th>Qué revisar</th><th>Decisión</th></tr></thead><tbody>
@@ -181,26 +213,7 @@
         </div>
       </div>
     </section>
-  </div>
-
-  <div class="nav-controls"><button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Anterior</button><button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente</button></div>
-  <div class="slide-counter" id="slideCounter"></div><div class="progress-bar" id="progressBar"></div>
-  <script>
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    let currentSlide = 0;
-    function updateSlide() {
-      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-      document.getElementById('prevBtn').disabled = currentSlide === 0;
-      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
-      document.getElementById('progressBar').style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
-      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + slides.length;
-    }
-    function changeSlide(dir) { const next = currentSlide + dir; if (next >= 0 && next < slides.length) { currentSlide = next; updateSlide(); } }
-    function goToSlide(i) { currentSlide = i; updateSlide(); toggleIndex(false); }
-    function toggleIndex(force) { const modal = document.getElementById('indexModal'); const open = typeof force === 'boolean' ? force : !modal.classList.contains('open'); modal.classList.toggle('open', open); }
-    function buildIndex() { const list = document.getElementById('indexList'); slides.forEach((s, i) => { const li = document.createElement('li'); li.textContent = String(i + 1).padStart(2, '0') + ' · ' + s.dataset.title; li.onclick = () => goToSlide(i); list.appendChild(li); }); }
-    document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') changeSlide(1); if (e.key === 'ArrowLeft') changeSlide(-1); if (e.key === 'Escape') toggleIndex(false); });
-    buildIndex(); updateSlide();
-  </script>
+  </main>
+  <footer class="ad-foot"><div class="ad-foot__in"><span>Adcom · Área digital</span><span>CESDE · Plan de Microcredenciales</span></div></footer>
 </body>
 </html>

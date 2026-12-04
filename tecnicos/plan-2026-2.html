@@ -4,32 +4,261 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CESDE | Plan de Técnicos · 2026-2</title>
-<link rel="stylesheet" href="../assets/css/adcom-tokens.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="../assets/css/ruta.css">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+  <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
+  <link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+  <link rel="stylesheet" href="../assets/css/plan.css?v=20261204-2">
+  <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+  <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    /* Piezas propias del plan 2026-2 (cifras, gráficos, mapa y flows). Solo tokens.
+       Medios: Meta lima con borde sumi, Google sumi, TikTok tinta suave, branding tinta tenue, otro piedra. */
+    .pl-sec { --sup: var(--papel); }
+    .pl-sec:nth-of-type(even) { --sup: var(--washi); }
+    .pl .content-area > .callout { margin-block-start: var(--space-6); }
+    .pl .content-area > .table-wrap + .table-wrap { margin-block-start: var(--space-4); }
+    .pl .table-wrap td.right { white-space: nowrap; }
+    .pl .table-wrap thead th.right, .pl .table-wrap thead th.center { white-space: nowrap; }
+    #s09 .table-wrap table { min-width: 980px; }
+    #s09 .table-wrap th, #s09 .table-wrap td { padding: 10px 8px; }
+    #s09 .table-wrap td:nth-child(2) { min-width: 200px; }
+    #s09 .table-wrap td:nth-child(8) { min-width: 150px; }
+    #s09 .table-wrap td.right, #s09 .table-wrap td.center, #s09 .table-wrap td:nth-child(4) { white-space: nowrap; }
+    .pl .panel-box :is(h4, h5), .pl .j-box :is(h4, h5) { margin: 0 0 6px; font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--tinta-suave); }
+    .pl .source-note { max-width: 72ch; }
+
+    /* Colores categóricos de medio */
+    .dot { display: inline-block; flex: none; width: 14px; height: 14px; border: 1px solid var(--sumi); background: var(--lima); }
+    .dot.black { background: var(--sumi); }
+    .dot.gray { background: var(--tinta-suave); }
+    .dot.lightgray { background: var(--tinta-tenue); }
+    .dot.spotify { background: var(--piedra-borde); }
+    .brand-card .dot { background: var(--tinta-tenue); }
+    .brand-card .dot.spotify { background: var(--piedra-borde); }
+
+    /* Mix: dona y barras */
+    .visual-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); margin-block-end: var(--space-6); }
+    .donut-card, .bars-card, .brand-card, .map-side { min-width: 0; padding: var(--space-6); background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-panel); }
+    .donut-card h3, .bars-card h3, .brand-card h3, .map-side h3 { margin: 0 0 var(--space-4); }
+    .donut { position: relative; width: min(100%, 220px); margin: 0 auto var(--space-4); aspect-ratio: 1; }
+    .donut svg { display: block; width: 100%; height: 100%; }
+    .donut path { stroke: var(--sumi); stroke-width: 1.5; stroke-linejoin: round; }
+    .donut .c-meta { fill: var(--lima); }
+    .donut .c-google { fill: var(--sumi); }
+    .donut .c-tiktok { fill: var(--tinta-suave); }
+    .donut .c-brand { fill: var(--tinta-tenue); }
+    .donut-total { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 30px; font-weight: 500; letter-spacing: -.02em; color: var(--sumi); }
+    .legend { display: grid; gap: var(--space-2); }
+    .legend-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; font-size: 15px; }
+    .legend-row strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+    .legend.inline { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-block-end: var(--space-4); }
+    .legend.inline .legend-row { grid-template-columns: 14px auto; }
+    .bars-card .bar-fill { background: var(--lima); border: 1px solid var(--sumi); }
+    .bars-card .bar-fill.black { background: var(--sumi); }
+    .bars-card .bar-fill.gray { background: var(--tinta-suave); }
+    .bars-card .bar-fill.lightgray { background: var(--tinta-tenue); }
+    .bars-card .bar-track { height: 18px; }
+    .bar-row > strong { font-weight: 500; }
+    .bar-row > strong:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Mes a mes */
+    .month-visual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-4); margin-block-end: var(--space-4); }
+    .month-card { display: flex; flex-direction: column; min-width: 0; padding: var(--space-4); background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-card); }
+    .month-card h3 { margin: 0; font-size: 16px; font-weight: 500; color: var(--tinta-suave); }
+    .month-total { margin: 2px 0 var(--space-4); font-family: var(--font-display); font-size: 26px; font-weight: 400; line-height: 1.1; letter-spacing: -.02em; }
+    .stack { display: flex; align-items: flex-end; gap: 4px; height: 110px; border-bottom: 1px solid var(--sumi); }
+    .stack span { flex: 1; min-width: 0; min-height: 6px; height: var(--h); border: 1px solid var(--sumi); border-bottom: 0; }
+    .stack span[style*="--h:0%"] { min-height: 0; border: 0; }
+    .stack .meta { background: var(--lima); }
+    .stack .google { background: var(--sumi); }
+    .stack .tiktok { background: var(--tinta-suave); }
+    .stack .brand { background: var(--tinta-tenue); }
+
+    /* Proyección */
+    .projection-visual { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--space-6); margin-block-end: var(--space-6); align-items: start; }
+    .lead-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--space-4); }
+    .lead-metric { padding: var(--space-6) var(--space-4); background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-card); }
+    .lead-metric strong { display: block; font-family: var(--font-display); font-size: clamp(26px, 2.8vw, 36px); font-weight: 400; line-height: 1.05; letter-spacing: -.02em; }
+    .lead-metric span { display: block; margin-block-start: var(--space-2); font-size: 14px; color: var(--tinta-suave); }
+    .funnel-mini { padding: var(--space-6); background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-panel); }
+    .funnel-mini h3 { margin: 0 0 var(--space-4); }
+    .funnel-step { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: var(--space-2) auto; padding: 0 var(--space-2); border: 1px solid var(--sumi); background: var(--lima); color: var(--sumi); font-size: 14px; font-weight: 500; text-align: center; }
+    .funnel-step.s2 { width: 78%; background: var(--sumi); color: var(--washi); }
+    .funnel-step.s3 { width: 56%; background: var(--tinta-suave); color: var(--washi); }
+    .funnel-step.s4 { width: 36%; background: var(--piedra-borde); color: var(--sumi); }
+
+    /* Audiencias */
+    .bp-audiences { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-top: 1px solid var(--piedra); }
+    .bp-aud-title { margin-block-end: var(--space-2); font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+    .bp-aud-rows { display: grid; gap: var(--space-2); }
+    .bp-aud-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+    .bp-aud-prov { flex: none; margin-block-start: 2px; padding: 1px 8px; background: var(--sumi); color: var(--washi); border-radius: var(--radius-input); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .bp-aud-pills { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .bp-aud-pills span { padding: 1px 8px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-pill); font-size: 12px; line-height: 1.6; color: var(--tinta-secundaria); }
+    .pl .flat-card .bp-aud-claim { margin: var(--space-4) 0 0; padding-inline-start: var(--space-2); border-inline-start: 2px solid var(--sumi); font-size: 13px; line-height: 1.5; color: var(--tinta-suave); }
+    .bp-providers-note { margin-block: var(--space-6) var(--space-4); padding: var(--space-4) var(--space-6); background: var(--crema); border: 1px solid var(--piedra); border-radius: var(--radius-card); font-size: 14px; line-height: 1.55; color: var(--tinta-secundaria); }
+    .bp-providers-note strong { color: var(--sumi); font-weight: 500; }
+
+    /* Acordeón de segmentaciones */
+    .journey-container { margin-block-start: var(--space-4); }
+    .acc-item { background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-card); }
+    .acc-item + .acc-item { margin-block-start: var(--space-2); }
+    .acc-item.open { border-color: var(--sumi); }
+    .acc-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: var(--target-cta); padding: 12px var(--space-6); font-size: 16px; font-weight: 500; cursor: pointer; }
+    .acc-header:hover { background: var(--crema); }
+    .acc-icon { flex: none; font-size: 22px; line-height: 1; color: var(--tinta-suave); }
+    .acc-content { display: none; padding: 0 var(--space-6) var(--space-6); }
+    .acc-item.open .acc-content { display: block; }
+    .j-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); padding-block-start: var(--space-4); border-top: 1px solid var(--piedra); }
+    .j-box { padding: var(--space-4); background: var(--crema); border: 1px solid var(--piedra); border-radius: var(--radius-card); }
+    .pl .j-box p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--sumi); }
+
+    /* Mapa DOOH */
+    .map-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .85fr); gap: var(--space-6); align-items: stretch; }
+    #doohMap { min-height: 460px; border: 1px solid var(--piedra); border-radius: var(--radius-panel); background: var(--crema); overflow: hidden; }
+    #doohMap .leaflet-tile-pane { filter: grayscale(1); }
+    #doohMap.leaflet-container { font-family: var(--font-body); font-size: 14px; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { box-shadow: none; border: 1px solid var(--piedra-borde); background: var(--papel); color: var(--sumi); }
+    .leaflet-popup-content-wrapper { border-radius: var(--radius-card); }
+    .leaflet-popup-content a { color: var(--sumi); text-underline-offset: 3px; }
+    .dooh-pin span { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--sumi); border-radius: var(--radius-circle); background: var(--sumi); color: var(--washi); font-family: var(--font-body); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .dooh-pin.is-active span, .dooh-pin:hover span { background: var(--lima); color: var(--sumi); }
+    .map-side { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); }
+    .pl .content-area .map-list { margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    .pl .content-area .map-list li { position: relative; margin: 0; padding: 8px 0 8px 20px; border-bottom: 1px solid var(--piedra); font-size: 14px; }
+    .pl .content-area .map-list li:last-child { border-bottom: 0; }
+    .map-list li::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 15px; width: 8px; height: 8px; border: 1.5px solid var(--sumi); border-radius: var(--radius-circle); background: var(--washi); }
+    .map-btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target-cta); padding: 0 var(--space-6); background: var(--sumi); color: var(--washi); border-radius: var(--radius-input); font-weight: 500; text-align: center; text-decoration: none; }
+    .map-btn:hover { background: var(--lima); color: var(--sumi); outline: 1px solid var(--sumi); }
+
+    /* Priorización */
+    .program-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-4); }
+    .priority-strip { display: grid; grid-template-columns: 3fr 2fr 1fr; height: 12px; margin: 0 0 var(--space-6); border: 1px solid var(--sumi); background: var(--crema); overflow: hidden; }
+    .priority-strip span:nth-child(1) { background: var(--sumi); }
+    .priority-strip span:nth-child(2) { background: var(--tinta-tenue); }
+    .priority-strip span:nth-child(3) { background: var(--piedra-borde); }
+    .stats-grid.three { margin-block-end: var(--space-6); }
+
+    /* Flows: filtros, KPI y filas */
+    .flow-summary, .brandflow-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin-block-end: var(--space-4); border: 1px solid var(--piedra); border-radius: var(--radius-panel); background: var(--sup); overflow: hidden; }
+    .flow-kpi, .brandflow-kpi { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: var(--space-4) var(--space-6); border-inline-end: 1px solid var(--piedra); }
+    .flow-kpi:last-child, .brandflow-kpi:last-child { border-inline-end: 0; }
+    .flow-kpi span, .brandflow-kpi span { font-size: 13px; color: var(--tinta-suave); }
+    .flow-kpi strong, .brandflow-kpi strong { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 28px); font-weight: 400; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .flow-shell, .brandflow-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+    .flow-sidebar, .brandflow-sidebar { min-width: 0; padding: var(--space-6); background: var(--sup); border: 1px solid var(--piedra); border-radius: var(--radius-panel); }
+    .flow-sidebar h3, .brandflow-sidebar h3 { margin: 0 0 var(--space-4); }
+    .flow-control { margin-block-end: var(--space-4); }
+    .flow-control label { display: block; margin-block-end: 6px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+    .flow-control input, .flow-control select { width: 100%; min-height: var(--target-min); padding: 8px 14px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-input); background: var(--papel); color: var(--sumi); font: inherit; font-size: 15px; }
+    .flow-control input::placeholder { color: var(--tinta-suave); }
+    .brandflow-sidebar p { margin: 0 0 var(--space-4); font-size: 14px; line-height: 1.55; color: var(--tinta-secundaria); }
+    .brandflow-sidebar p strong { color: var(--sumi); font-weight: 500; }
+    .mini-legend, .brand-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: var(--space-4); }
+    .mini-pill, .brand-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 1px 10px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; color: var(--sumi); }
+    .flow-board { min-width: 0; border: 1px solid var(--piedra); border-radius: var(--radius-panel); background: var(--sup); overflow: hidden; }
+    .flow-head, .flow-row { display: grid; grid-template-columns: minmax(180px, 1.1fr) 84px minmax(220px, 1.2fr) 72px 72px 64px; gap: 12px; align-items: center; }
+    .flow-head { padding: 12px var(--space-4); border-bottom: 1px solid var(--sumi); font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+    .flow-head > :nth-child(2), .flow-head > :nth-child(4), .flow-head > :nth-child(5) { text-align: right; }
+    .flow-head > :nth-child(6) { text-align: center; }
+    #flowRows { max-height: 470px; overflow: auto; }
+    .flow-row { padding: 12px var(--space-4); border-bottom: 1px solid var(--piedra); }
+    .flow-row:hover { background: var(--crema); }
+    .flow-row:last-child { border-bottom: 0; }
+    .flow-program strong { display: block; margin-block-end: 4px; font-size: 15px; font-weight: 500; line-height: 1.3; }
+    .flow-program small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta-suave); }
+    .flow-invest, .flow-leads, .flow-cpl, .flow-status { font-size: 15px; font-weight: 500; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .flow-status { text-align: center; }
+    .media-stack { display: grid; gap: 6px; }
+    .media-line { display: grid; grid-template-columns: 52px minmax(0, 1fr) 64px; gap: var(--space-2); align-items: center; font-size: 13px; color: var(--tinta-secundaria); }
+    .media-track { height: 10px; background: var(--crema); }
+    .media-fill { height: 100%; background: var(--lima); border: 1px solid var(--sumi); }
+    .media-line:nth-child(2) .media-fill { background: var(--sumi); }
+    .media-line:nth-child(3) .media-fill { background: var(--tinta-suave); }
+    .media-value { font-weight: 500; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .flow-empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--tinta-suave); }
+
+    /* Flow branding */
+    .brandflow-board { display: grid; gap: var(--space-4); min-width: 0; }
+    .brandflow-board .brandflow-kpis { margin-block-end: 0; }
+    .brandflow-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: var(--space-4); }
+    .brand-card .touchpoint-map { margin-block-start: var(--space-2); }
+    .brand-card .touchpoint { background: var(--crema); }
+    .brand-month-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 64px; gap: var(--space-4); align-items: center; padding: 10px 0; border-bottom: 1px solid var(--piedra); }
+    .brand-month-row:last-child { border-bottom: 0; }
+    .brand-month-row strong { font-size: 15px; font-weight: 500; }
+    .brand-month-row small { font-size: 14px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+    .brand-month-track { display: flex; height: 20px; border: 1px solid var(--sumi); background: var(--crema); overflow: hidden; }
+    .brand-month-track span { height: 100%; }
+    .brand-month-track .dooh { background: var(--tinta-tenue); }
+    .brand-month-track .spotify { background: var(--piedra-borde); }
+    .brandflow-list { display: grid; gap: var(--space-2); max-height: 355px; overflow: auto; }
+    .brandflow-item { display: grid; grid-template-columns: minmax(0, 1fr) 86px 40px; gap: var(--space-4); align-items: center; padding: 10px var(--space-4); background: var(--crema); border: 1px solid var(--piedra); border-radius: var(--radius-card); }
+    .brandflow-item strong { display: block; margin-block-end: 2px; font-size: 14px; font-weight: 500; line-height: 1.3; }
+    .brandflow-item small { font-size: 13px; color: var(--tinta-suave); }
+    .brandflow-item .num { font-size: 13px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 980px) {
+      .flow-shell, .brandflow-layout, .map-layout, .projection-visual, .brandflow-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .flow-head { display: none; }
+      .flow-row { grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; gap: var(--space-2) var(--space-4); }
+      .flow-program { grid-column: 1 / -1; }
+      .media-stack { grid-column: 1 / -1; order: 5; }
+      .flow-invest, .flow-leads, .flow-cpl, .flow-status { text-align: left; }
+      .flow-invest::before, .flow-leads::before, .flow-cpl::before, .flow-status::before { display: block; font-size: 12px; font-weight: 400; color: var(--tinta-suave); }
+      .flow-invest::before { content: "Inversión"; }
+      .flow-leads::before { content: "Leads"; }
+      .flow-cpl::before { content: "CPL"; }
+      .flow-status::before { content: "Vigente"; }
+      .brand-month-row { grid-template-columns: minmax(0, 1fr) 64px; gap: var(--space-2) var(--space-4); }
+      .brand-month-track { grid-column: 1 / -1; order: 3; }
+      .flow-kpi, .brandflow-kpi { border-inline-end: 0; border-bottom: 1px solid var(--piedra); }
+      .flow-kpi:last-child, .brandflow-kpi:last-child { border-bottom: 0; }
+      .brandflow-item { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .brandflow-item .num { text-align: left; }
+      #doohMap { min-height: 360px; }
+    }
+  </style>
 </head>
-<body>
-  <button class="index-toggle-btn" onclick="toggleIndex()">Índice</button>
-  <div class="index-modal" id="indexModal">
-    <button class="index-close" onclick="toggleIndex()">×</button>
-    <h2>Ruta estratégica</h2>
-    <ul class="index-list" id="indexList"></ul>
-  </div>
-
-  <div id="presentation-container">
-    <section class="slide slide-cover active" data-title="Portada">
-      <div class="slide-inner">
-        <div class="cover-kicker">CESDE · Ruta Estratégica de Pauta Digital</div>
-        <h1>Plan de Técnicos · 2026-2</h1>
-        <p class="body-text">Ruta de inversión, medios, audiencias y priorización de programas bajo un presupuesto total de <strong>$169.000.000</strong>.</p>
+<body class="pl">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <header class="ad-nav"><nav class="ad-nav__in" aria-label="Principal">
+    <a class="ad-marca" href="../index.html"><img src="../assets/logos/adcom-wordmark.png" alt="Adcom" width="96" height="22"><i>CESDE · Plan de Técnicos</i></a>
+    <div class="ad-nav__links"><a href="#indice">Índice</a><a href="../index.html">Documentos</a></div></nav></header>
+  <main id="contenido" tabindex="-1">
+        <header class="ad-sec in-hero">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow">CESDE · Ruta Estratégica de Pauta Digital</p>
+        <h1 class="in-titulo">Plan de Técnicos · 2026-2</h1>
+        <p class="ad-lead in-lead">Ruta de inversión, medios, audiencias y priorización de programas bajo un presupuesto total de <strong>$169.000.000</strong>.</p>
       </div>
-    </section>
+    </header>
 
-    <section class="slide" data-title="Objetivo estratégico">
-      <div class="slide-inner">
+    <nav class="pl-indice" id="indice" aria-label="Secciones">
+      <div class="ad-wrap">
+        <h2 class="pl-indice__t">Contenido</h2>
+        <ol>
+          <li><a href="#s02"><span>02</span>Objetivo estratégico</a></li>
+          <li><a href="#s03"><span>03</span>Enfoque por funnel</a></li>
+          <li><a href="#s04"><span>04</span>Mix de medios</a></li>
+          <li><a href="#s05"><span>05</span>Inversión mensual</a></li>
+          <li><a href="#s06"><span>06</span>Proyección de resultados</a></li>
+          <li><a href="#s07"><span>07</span>Buyer personas y segmentaciones</a></li>
+          <li><a href="#s08"><span>08</span>Ruta DOOH</a></li>
+          <li><a href="#s09"><span>09</span>Priorización de programas</a></li>
+          <li><a href="#s10"><span>10</span>Flow inversión por programa</a></li>
+          <li><a href="#s11"><span>11</span>Flow branding</a></li>
+          <li><a href="#s12"><span>12</span>Siguientes pasos</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <section class="ad-sec pl-sec" id="s02" data-title="Objetivo estratégico">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">02 · Objetivo estratégico</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Objetivo</h2></div></div>
           <div class="slide-desc-col">
@@ -44,7 +273,7 @@
             <div class="stat-card"><span class="stat-val">$20M</span><span class="stat-label">Branding</span><span class="stat-note">DOOH · Spotify</span></div>
             <div class="stat-card"><span class="stat-val">~1.778</span><span class="stat-label">Matrículas proyectadas</span><span class="stat-note">Escenario 5% lead → matrícula</span></div>
           </div>
-          <div class="callout" style="margin-top:24px">
+          <div class="callout">
             <h3>Lectura estratégica</h3>
             <p>El reto no es solo aumentar el volumen de leads. La ruta debe mejorar la calidad del contacto, ordenar la inversión por programa y activar una presión comercial suficiente para convertir el interés en matrícula.</p>
           </div>
@@ -52,8 +281,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Enfoque por funnel">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s03" data-title="Enfoque por funnel">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">03 · Enfoque por funnel</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Funnel</h2></div></div>
           <div class="slide-desc-col">
@@ -84,8 +314,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Mix de medios">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s04" data-title="Mix de medios">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">04 · Mix de medios</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Mix de medios</h2></div></div>
           <div class="slide-desc-col">
@@ -97,7 +328,7 @@
           <div class="visual-board">
             <div class="donut-card">
               <h3>Participación del presupuesto</h3>
-              <div class="donut" aria-label="Distribución de inversión total"></div>
+              <div class="donut" role="img" aria-label="Distribución de inversión total"><svg viewBox="0 0 220 220" aria-hidden="true" focusable="false"><path class="c-meta" d="M110.00 10.00A100 100 0 1 1 35.83 177.07L64.01 151.58A62 62 0 1 0 110.00 48.00Z"/><path class="c-google" d="M35.83 177.07A100 100 0 0 1 17.26 72.60L52.50 86.81A62 62 0 0 0 64.01 151.58Z"/><path class="c-tiktok" d="M17.26 72.60A100 100 0 0 1 42.47 36.25L68.13 64.27A62 62 0 0 0 52.50 86.81Z"/><path class="c-brand" d="M42.47 36.25A100 100 0 0 1 110.00 10.00L110.00 48.00A62 62 0 0 0 68.13 64.27Z"/></svg><span class="donut-total">$169M</span></div>
               <div class="legend">
                 <div class="legend-row"><span class="dot"></span><span>Meta Ads</span><strong>63,3%</strong></div>
                 <div class="legend-row"><span class="dot black"></span><span>Google Ads</span><strong>17,8%</strong></div>
@@ -107,7 +338,7 @@
             </div>
             <div class="bars-card">
               <h3>Inversión por medio</h3>
-              <div class="bar-list" style="margin-top:18px">
+              <div class="bar-list">
                 <div class="bar-row"><strong>Meta</strong><div class="bar-track"><div class="bar-fill" style="--w:100%"></div></div><strong>$107,0M</strong></div>
                 <div class="bar-row"><strong>Google</strong><div class="bar-track"><div class="bar-fill black" style="--w:28%"></div></div><strong>$30,0M</strong></div>
                 <div class="bar-row"><strong>TikTok</strong><div class="bar-track"><div class="bar-fill gray" style="--w:11.2%"></div></div><strong>$12,0M</strong></div>
@@ -170,8 +401,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Inversión mensual">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s05" data-title="Inversión mensual">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">05 · Inversión mensual</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Mes a mes</h2></div></div>
           <div class="slide-desc-col">
@@ -187,11 +419,11 @@
             <div class="month-card"><h3>Julio</h3><div class="month-total">$46,7M</div><div class="stack"><span class="meta" style="--h:67%"></span><span class="google" style="--h:19%"></span><span class="tiktok" style="--h:8%"></span><span class="brand" style="--h:6%"></span></div></div>
             <div class="month-card"><h3>Agosto</h3><div class="month-total">$9,5M</div><div class="stack"><span class="meta" style="--h:64%"></span><span class="google" style="--h:18%"></span><span class="tiktok" style="--h:7%"></span><span class="brand" style="--h:11%"></span></div></div>
           </div>
-          <div class="legend" style="grid-template-columns:repeat(4,auto); justify-content:start; gap:18px; margin-bottom:18px">
-            <div class="legend-row" style="grid-template-columns:14px auto"><span class="dot"></span><span>Meta</span></div>
-            <div class="legend-row" style="grid-template-columns:14px auto"><span class="dot black"></span><span>Google</span></div>
-            <div class="legend-row" style="grid-template-columns:14px auto"><span class="dot gray"></span><span>TikTok</span></div>
-            <div class="legend-row" style="grid-template-columns:14px auto"><span class="dot lightgray"></span><span>Branding</span></div>
+          <div class="legend inline">
+            <div class="legend-row"><span class="dot"></span><span>Meta</span></div>
+            <div class="legend-row"><span class="dot black"></span><span>Google</span></div>
+            <div class="legend-row"><span class="dot gray"></span><span>TikTok</span></div>
+            <div class="legend-row"><span class="dot lightgray"></span><span>Branding</span></div>
           </div>
           <div class="table-wrap">
             <table>
@@ -205,7 +437,7 @@
               </tbody>
             </table>
           </div>
-          <div class="table-wrap" style="margin-top:18px">
+          <div class="table-wrap">
             <table>
               <thead><tr><th>Mes</th><th class="right">DOOH</th><th class="right">Spotify Ads</th><th class="right">Total branding</th><th>Lectura</th></tr></thead>
               <tbody>
@@ -221,8 +453,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Proyección de resultados">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s06" data-title="Proyección de resultados">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">06 · Proyección de resultados</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Proyección</h2></div></div>
           <div class="slide-desc-col">
@@ -238,7 +471,7 @@
               <div class="lead-metric"><strong>2.133</strong><span>Matrículas al 6%</span></div>
             </div>
             <div class="funnel-mini">
-              <h3 style="margin-bottom:10px">Lectura de conversión</h3>
+              <h3>Lectura de conversión</h3>
               <div class="funnel-step">Leads generados · 35.556</div>
               <div class="funnel-step s2">Contactados / calificados</div>
               <div class="funnel-step s3">Inscritos en proceso</div>
@@ -253,7 +486,7 @@
               </tbody>
             </table>
           </div>
-          <div class="callout" style="margin-top:20px">
+          <div class="callout">
             <h3>Condición de cumplimiento</h3>
             <p>El escenario de matrículas depende de contactabilidad, velocidad de respuesta, intensidad comercial, calidad de base y claridad del proceso de admisión. La pauta puede optimizar CPL, pero el resultado final se consolida cuando el lead avanza comercialmente.</p>
           </div>
@@ -261,8 +494,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Buyer personas y segmentaciones">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s07" data-title="Buyer personas y segmentaciones">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">07 · Buyer personas y segmentaciones</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Audiencias</h2></div></div>
           <div class="slide-desc-col">
@@ -345,8 +579,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Ruta DOOH">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s08" data-title="Ruta DOOH">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">08 · Ruta DOOH</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>DOOH</h2></div></div>
           <div class="slide-desc-col">
@@ -372,8 +607,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Priorización de programas">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s09" data-title="Priorización de programas">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">09 · Priorización de programas</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Programas</h2></div></div>
           <div class="slide-desc-col">
@@ -389,7 +625,7 @@
             <button class="filter-btn" onclick="filterPrograms('P3', this)">Prioridad P3</button>
           </div>
           <div class="priority-strip"><span title="P1"></span><span title="P2"></span><span title="P3"></span></div>
-          <div class="stats-grid three" style="margin-bottom:20px">
+          <div class="stats-grid three">
             <div class="stat-card"><span class="stat-val">P1</span><span class="stat-label">Escalar volumen</span><span class="stat-note">Mayor meta, mayor capacidad y mayor potencial digital.</span></div>
             <div class="stat-card"><span class="stat-val">P2</span><span class="stat-label">Captura eficiente</span><span class="stat-note">Programas relevantes con inversión controlada.</span></div>
             <div class="stat-card"><span class="stat-val">P3</span><span class="stat-label">Activación táctica</span><span class="stat-note">Cupos limitados, nichos o metas menores.</span></div>
@@ -436,8 +672,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Flow inversión por programa">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s10" data-title="Flow inversión por programa">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">10 · Flow inversión por programa</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Flow final</h2></div></div>
           <div class="slide-desc-col">
@@ -455,14 +692,14 @@
           <div class="flow-shell">
             <aside class="flow-sidebar">
               <h3>Filtros de lectura</h3>
-              <div class="flow-control"><label>Buscar programa o sede</label><input id="flowSearch" type="search" placeholder="Ej. Software, Bello, Salud" oninput="renderFlow()"></div>
-              <div class="flow-control"><label>Prioridad</label><select id="flowPriority" onchange="renderFlow()"><option value="all">Todas</option><option value="P1">P1 · Alta presión</option><option value="P2">P2 · Captura eficiente</option><option value="P3">P3 · Soporte táctico</option></select></div>
-              <div class="flow-control"><label>Sede / escuela</label><select id="flowSede" onchange="renderFlow()"><option value="all">Todas</option></select></div>
-              <div class="flow-control"><label>Medio dominante</label><select id="flowDominant" onchange="renderFlow()"><option value="all">Todos</option><option value="Meta">Meta</option><option value="Google">Google</option><option value="TikTok">TikTok</option></select></div>
+              <div class="flow-control"><label for="flowSearch">Buscar programa o sede</label><input id="flowSearch" type="search" placeholder="Ej. Software, Bello, Salud" oninput="renderFlow()"></div>
+              <div class="flow-control"><label for="flowPriority">Prioridad</label><select id="flowPriority" onchange="renderFlow()"><option value="all">Todas</option><option value="P1">P1 · Alta presión</option><option value="P2">P2 · Captura eficiente</option><option value="P3">P3 · Soporte táctico</option></select></div>
+              <div class="flow-control"><label for="flowSede">Sede / escuela</label><select id="flowSede" onchange="renderFlow()"><option value="all">Todas</option></select></div>
+              <div class="flow-control"><label for="flowDominant">Medio dominante</label><select id="flowDominant" onchange="renderFlow()"><option value="all">Todos</option><option value="Meta">Meta</option><option value="Google">Google</option><option value="TikTok">TikTok</option></select></div>
               <div class="mini-legend"><span class="mini-pill">P1 = mayor empuje</span><span class="mini-pill">P2 = eficiencia</span><span class="mini-pill">P3 = soporte</span></div>
             </aside>
             <div class="flow-board">
-              <div class="flow-head"><div>Programa / sede</div><div>Inversion</div><div>Medios</div><div style="text-align:right">Leads</div><div style="text-align:right">CPL</div><div style="text-align:center">Vigente</div></div>
+              <div class="flow-head"><div>Programa / sede</div><div>Inversion</div><div>Medios</div><div>Leads</div><div>CPL</div><div>Vigente</div></div>
               <div id="flowRows"></div>
             </div>
           </div>
@@ -471,8 +708,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Flow branding">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s11" data-title="Flow branding">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">11 · Flow branding</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Flow branding</h2></div></div>
           <div class="slide-desc-col">
@@ -484,9 +722,9 @@
           <div class="brandflow-layout">
             <aside class="brandflow-sidebar">
               <h3>Filtros de lectura</h3>
-              <div class="flow-control"><label>Mes</label><select id="brandMonth" onchange="renderBrandFlow()"><option value="all">Todos</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option></select></div>
-              <div class="flow-control"><label>Formato</label><select id="brandFormat" onchange="renderBrandFlow()"><option value="all">Todos</option><option value="DOOH">DOOH</option><option value="Spotify">Spotify</option></select></div>
-              <div class="flow-control"><label>Zona</label><select id="brandZone" onchange="renderBrandFlow()"><option value="all">Todas</option><option>Bello</option><option>Medellín</option><option>Itagüí</option><option>Rionegro</option></select></div>
+              <div class="flow-control"><label for="brandMonth">Mes</label><select id="brandMonth" onchange="renderBrandFlow()"><option value="all">Todos</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option></select></div>
+              <div class="flow-control"><label for="brandFormat">Formato</label><select id="brandFormat" onchange="renderBrandFlow()"><option value="all">Todos</option><option value="DOOH">DOOH</option><option value="Spotify">Spotify</option></select></div>
+              <div class="flow-control"><label for="brandZone">Zona</label><select id="brandZone" onchange="renderBrandFlow()"><option value="all">Todas</option><option>Bello</option><option>Medellín</option><option>Itagüí</option><option>Rionegro</option></select></div>
               <p><strong>Rol:</strong> aumentar recordación y cercanía territorial en zonas de influencia, mientras performance convierte el interés en leads.</p>
               <div class="brand-chip-row"><span class="brand-chip">$14,0M DOOH</span><span class="brand-chip">$6,0M Spotify</span></div>
             </aside>
@@ -522,8 +760,9 @@
       </div>
     </section>
 
-    <section class="slide" data-title="Siguientes pasos">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s12" data-title="Siguientes pasos">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">12 · Siguientes pasos</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Siguientes pasos</h2></div></div>
           <div class="slide-desc-col">
@@ -547,14 +786,8 @@
         </div>
       </div>
     </section>
-  </div>
-
-  <div class="nav-controls">
-    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Anterior</button>
-    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente</button>
-  </div>
-  <div class="slide-counter" id="slideCounter"></div>
-  <div class="progress-bar" id="progressBar"></div>
+  </main>
+  <footer class="ad-foot"><div class="ad-foot__in"><span>Adcom · Área digital</span><span>CESDE · Plan de Técnicos</span></div></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../assets/js/ruta.js"></script>

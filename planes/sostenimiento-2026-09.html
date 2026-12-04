@@ -4,108 +4,95 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CESDE | Plan de sostenimiento · Septiembre 2026</title>
-<link rel="stylesheet" href="../assets/css/adcom-tokens.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/ruta.css">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+  <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
+  <link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+  <link rel="stylesheet" href="../assets/css/plan.css?v=20261204-2">
+  <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+  <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
   <style>
+    /* Plan de sostenimiento: selector de escenario, calendario, presupuesto y banco de piezas (solo tokens).
+       Medios: Meta captación lima, Google sumi, Meta posicionamiento tinta-tenue, TikTok tinta-suave. */
+    :root { --c-metac: var(--lima); --c-goog: var(--sumi); --c-metap: var(--tinta-tenue); --c-ttk: var(--tinta-suave) }
+
     /* --- Selector de escenario --- */
-    .scn-dock { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); z-index:120;
-      display:flex; flex-direction:column; align-items:center; gap:5px }
-    .scn-label { font-size:.75rem; font-weight:700;
-      color:var(--fg-muted); background:var(--blanco); padding:0 8px }
-    .scn-switch { display:flex; gap:6px; background:var(--gris-claro); border:1px solid var(--gris-borde);
-      border-radius:var(--radius); padding:5px; box-shadow:var(--shadow-sm) }
-    .scn-switch button { border:none; background:transparent; font-family:'Poppins'; font-weight:600;
-      font-size:.85rem; color:var(--gris-oscuro); padding:8px 18px; border-radius:var(--radius); cursor:pointer; transition:all .2s }
-    .scn-switch button.active { background:var(--negro); color:var(--amarillo) }
-    body[data-scn="a"] .only-b, body[data-scn="b"] .only-a { display:none !important }
-    .scn-hint { display:flex; align-items:center; gap:10px; background:var(--amarillo-soft);
-      border:1px solid var(--amarillo); border-radius:var(--radius); padding:11px 18px; margin-bottom:18px;
-      font-size:.86rem; color:var(--negro); font-weight:500 }
-    .scn-hint strong { font-weight:700 }
+    .scn-dock { position: fixed; bottom: var(--space-6); left: 50%; z-index: 120; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translateX(-50%) }
+    .scn-label { padding: 0 8px; background: var(--washi); font-size: 13px; color: var(--tinta-suave) }
+    .scn-switch { display: flex; gap: 4px; padding: 4px; background: var(--papel); border: 1px solid var(--sumi); border-radius: var(--radius-pill) }
+    .scn-switch button { min-height: var(--target-min); padding: 8px 18px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--sumi); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer }
+    .scn-switch button.active { background: var(--lima) }
+    body[data-scn="a"] .only-b, body[data-scn="b"] .only-a { display: none !important }
+    .scn-hint { margin-bottom: 18px; padding: 11px 18px; background: var(--crema); border-inline-start: 3px solid var(--sumi); font-size: 15px; color: var(--sumi) }
+    .scn-hint strong { font-weight: 600 }
 
     /* --- Escenarios en portada --- */
-    .cover-scn { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px; width:100%; max-width:760px; text-align:left }
-    .cover-scn-card { background:var(--blanco); border:1px solid var(--gris-borde); border-top:5px solid var(--amarillo);
-      border-radius:var(--radius); padding:20px 24px; box-shadow:var(--shadow-sm) }
-    .cover-scn-card .k { font-size:.75rem; font-weight:700; color:var(--fg-muted)}
-    .cover-scn-card .v { display:block; font-size:2rem; font-weight:700; color:var(--negro); line-height:1.1; margin:4px 0 6px }
-    .cover-scn-card p { font-size:.82rem; font-weight:300; font-style:normal; margin:0; color:var(--gris-oscuro) }
+    .cover-scn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-4); width: 100%; max-width: 760px; margin-top: var(--space-8); text-align: left }
+    .cover-scn-card { padding: var(--space-4) var(--space-6); background: var(--papel); border: 1px solid var(--piedra); border-top: 2px solid var(--sumi); border-radius: var(--radius-card) }
+    .cover-scn-card .k { font-size: 13px; color: var(--tinta-suave) }
+    .cover-scn-card .v { display: block; margin: 4px 0 6px; font-family: var(--font-display); font-size: 32px; font-weight: 400; line-height: 1.1 }
+    .cover-scn-card p { margin: 0; font-size: 14px; color: var(--tinta-secundaria) }
 
     /* --- Calendario --- */
-    .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:6px }
-    .cal-h { font-size:.75rem; color:var(--gris-medio);
-      text-align:center; font-weight:700; padding-bottom:2px }
-    .cal-d { background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius-sm);
-      padding:7px 8px 9px; min-height:76px; display:flex; flex-direction:column; gap:4px }
-    .cal-d.empty { background:transparent; border:none; min-height:0 }
-    .cal-d.fest { border-color:var(--amarillo); border-width:2px; background:var(--amarillo-soft) }
-    .cal-n { font-weight:700; font-size:.82rem; color:var(--negro); line-height:1 }
-    .cal-t { font-size:.75rem; color:var(--gris-medio); line-height:1.2; margin-top:-1px }
-    .cal-bars { margin-top:auto; display:flex; flex-direction:column; gap:3px }
-    .cal-b { height:5px; border-radius:0 }
-    .cal-b.metac { background:#ffd400 }
-    .cal-b.goog  { background:#111 }
-    .cal-b.metap { background:#9E7B00 }
-    .cal-b.ttk   { background:#8C8C8C }
-    .cal-legend { display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; font-size:.8rem; font-weight:600; color:var(--gris-oscuro) }
-    .cal-legend span.k { display:inline-block; width:22px; height:6px; border-radius:0; margin-right:7px; vertical-align:middle }
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px }
+    .cal-h { padding-bottom: 2px; text-align: center; font-size: 13px; color: var(--tinta-suave) }
+    .cal-d { display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 7px 8px 9px; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-input) }
+    .cal-d.empty { min-height: 0; background: transparent; border: 0 }
+    .cal-d.fest { border: 1px dashed var(--sumi); background: var(--crema) }
+    .cal-n { font-size: 14px; font-weight: 500; line-height: 1 }
+    .cal-t { margin-top: -1px; font-size: 12px; line-height: 1.2; color: var(--tinta-suave) }
+    .cal-bars { display: flex; flex-direction: column; gap: 3px; margin-top: auto }
+    .cal-b { height: 5px }
+    .cal-b.metac { background: var(--c-metac); outline: 1px solid var(--sumi); outline-offset: -1px }
+    .cal-b.goog { background: var(--c-goog) }
+    .cal-b.metap { background: var(--c-metap) }
+    .cal-b.ttk { background: var(--c-ttk) }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: var(--space-4); font-size: 14px; color: var(--tinta-secundaria) }
+    .cal-legend span.k { display: inline-block; width: 22px; height: 6px; margin-right: 7px; vertical-align: middle }
 
     /* --- Fila de presupuesto --- */
-    .bud-row { display:grid; grid-template-columns:1.5fr 2.4fr .9fr .8fr; gap:14px; align-items:center;
-      background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius);
-      padding:13px 18px; margin-bottom:9px }
-    .bud-row .lbl strong { display:block; font-size:1rem }
-    .bud-row .lbl small { color:var(--gris-medio); font-size:.75rem }
-    .bud-track { height:12px; background:#e9e9ec; border-radius:var(--radius-sm); overflow:hidden }
-    .bud-fill { height:100%; border-radius:var(--radius-sm); background:var(--amarillo); width:var(--w) }
-    .bud-fill.goog { background:#111 } .bud-fill.metap { background:#9E7B00 } .bud-fill.ttk { background:#8C8C8C }
-    .bud-row .amt { text-align:right; font-weight:700; color:var(--negro); font-size:1.02rem }
-    .bud-row .pct2 { text-align:right; font-weight:700; color:var(--gris-medio); font-size:.9rem }
-    .bud-total { display:grid; grid-template-columns:1.5fr 2.4fr .9fr .8fr; gap:14px; padding:12px 18px;
-      border-top:2px solid var(--negro); margin-top:4px; font-weight:700; color:var(--negro) }
-    .bud-total .amt, .bud-total .pct2 { text-align:right }
-    @media(max-width:992px){ .bud-row,.bud-total{ grid-template-columns:1fr 1fr } .bud-track{ grid-column:1/-1 } }
+    .bud-row { display: grid; grid-template-columns: 1.5fr 2.4fr .9fr .8fr; gap: 14px; align-items: center; margin-bottom: 8px; padding: 13px 18px; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card) }
+    .bud-row .lbl strong { display: block; font-size: 16px; font-weight: 500 }
+    .bud-row .lbl small { font-size: 13px; color: var(--tinta-suave) }
+    .bud-track { height: 12px; overflow: hidden; background: var(--crema) }
+    .bud-fill { width: var(--w); height: 100%; background: var(--c-metac); outline: 1px solid var(--sumi); outline-offset: -1px }
+    .bud-fill.goog { background: var(--c-goog); outline: 0 } .bud-fill.metap { background: var(--c-metap); outline: 0 } .bud-fill.ttk { background: var(--c-ttk); outline: 0 }
+    .bud-row .amt { text-align: right; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums }
+    .bud-row .pct2 { text-align: right; font-size: 14px; color: var(--tinta-suave); font-variant-numeric: tabular-nums }
+    .bud-total { display: grid; grid-template-columns: 1.5fr 2.4fr .9fr .8fr; gap: 14px; margin-top: 4px; padding: 12px 18px; border-top: 1px solid var(--sumi); font-weight: 500 }
+    .bud-total .amt, .bud-total .pct2 { text-align: right; font-variant-numeric: tabular-nums }
+    @media (max-width: 992px) { .bud-row, .bud-total { grid-template-columns: 1fr 1fr } .bud-track { grid-column: 1 / -1 } }
 
     /* --- Banco de piezas --- */
-    .asset-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:8px }
-    .asset-card { background:var(--gris-claro); border:1px solid var(--gris-borde);
-      border-radius:var(--radius); padding:16px 18px }
-    .asset-card h4 { font-size:.95rem; margin-bottom:4px }
-    .asset-card .fmt { font-size:.75rem; color:var(--gris-medio); font-weight:700 }
-    .asset-card p { font-size:.82rem; font-weight:300; margin:8px 0 0 }
-    .asset-card.video { border-left-color:#9E7B00 }
-    .asset-card.est { border-left-color:#ffd400 }
-    .asset-card.car { border-left-color:#111 }
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-top: 8px }
+    .asset-card { padding: var(--space-4) 18px; background: var(--papel); border: 1px solid var(--piedra); border-inline-start: 3px solid var(--piedra-borde); border-radius: var(--radius-card) }
+    .asset-card h4 { margin: 0 0 4px; font-size: 16px }
+    .asset-card .fmt { font-size: 13px; color: var(--tinta-suave) }
+    .asset-card p { margin: 8px 0 0; font-size: 14px; color: var(--tinta-secundaria) }
+    .asset-card.video { border-inline-start-color: var(--tinta-tenue) }
+    .asset-card.est { border-inline-start-color: var(--sumi) }
+    .asset-card.car { border-inline-start-color: var(--tinta-suave) }
 
     /* --- Tabla comparativa A/B --- */
-    table.cmp { min-width:720px }
-    table.cmp td.scnA { background:#FFFBF0 }
-    table.cmp th.scnA { background:var(--amarillo); color:var(--negro) }
-    table.cmp th.scnB {color:var(--fg-muted);border-bottom:1px solid var(--rule-strong)}
+    table.cmp { min-width: 720px }
+    table.cmp td.scnA { background: var(--crema) }
+    table.cmp th.scnA { background: var(--lima); color: var(--sumi) }
+    table.cmp th.scnB { color: var(--tinta-suave) }
 
-    @media(max-width:992px){ .asset-grid{ grid-template-columns:1fr 1fr } .cover-scn{ grid-template-columns:1fr } }
-    @media(max-width:576px){ .asset-grid{ grid-template-columns:1fr } .scn-dock{ bottom:auto; top:76px } }
+    @media (max-width: 576px) { .scn-dock { bottom: var(--space-4) } }
   </style>
 </head>
-<body data-scn="a">
-  <button class="index-toggle-btn" onclick="toggleIndex()">Índice</button>
-  <div class="index-modal" id="indexModal">
-    <button class="index-close" onclick="toggleIndex()">×</button>
-    <h2>Sostenimiento septiembre</h2>
-    <ul class="index-list" id="indexList"></ul>
-  </div>
+<body class="pl" data-scn="a">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <header class="ad-nav"><nav class="ad-nav__in" aria-label="Principal">
+    <a class="ad-marca" href="../index.html"><img src="../assets/logos/adcom-wordmark.png" alt="Adcom" width="96" height="22"><i>CESDE · Plan de sostenimiento</i></a>
+    <div class="ad-nav__links"><a href="#indice">Índice</a><a href="../index.html">Documentos</a></div></nav></header>
+  <main id="contenido" tabindex="-1">
 
-  <div id="presentation-container">
-
-    <!-- 01 · Portada -->
-    <section class="slide slide-cover active" data-title="Portada">
-      <div class="slide-inner">
-        <div class="cover-kicker">CESDE · Campaña de sostenimiento</div>
-        <h1>Plan de sostenimiento · Septiembre 2026</h1>
-        <p class="body-text">Posicionamiento en Meta y TikTok y captación general en Meta y Google, corriendo en paralelo todo el mes. Sin semanas encendidas y semanas apagadas.</p>
+    <header class="ad-sec in-hero">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow">CESDE · Campaña de sostenimiento</p>
+        <h1 class="in-titulo">Plan de sostenimiento&nbsp;· Septiembre 2026</h1>
+        <p class="ad-lead in-lead">Posicionamiento en Meta y TikTok y captación general en Meta y Google, corriendo en paralelo todo el mes. Sin semanas encendidas y semanas apagadas.</p>
         <div class="cover-scn">
           <div class="cover-scn-card">
             <span class="k">Escenario A</span>
@@ -120,11 +107,29 @@
         </div>
         <p class="source-note" style="margin-top:18px">Este documento presenta los <strong>dos escenarios en paralelo</strong>. El selector inferior cambia las cifras de todo el documento entre A y B.</p>
       </div>
-    </section>
+    </header>
 
-    <!-- 02 · Qué sostenemos -->
-    <section class="slide" data-title="Qué sostenemos">
-      <div class="slide-inner">
+    <nav class="pl-indice" id="indice" aria-label="Secciones">
+      <div class="ad-wrap">
+        <h2 class="pl-indice__t">Contenido</h2>
+        <ol>
+          <li><a href="#s02"><span>02</span>Qué sostenemos</a></li>
+          <li><a href="#s03"><span>03</span>Principio: continuidad plana</a></li>
+          <li><a href="#s04"><span>04</span>Calendario de septiembre</a></li>
+          <li><a href="#s05"><span>05</span>Los dos escenarios</a></li>
+          <li><a href="#s06"><span>06</span>Detalle de inversión</a></li>
+          <li><a href="#s07"><span>07</span>Rol de cada medio</a></li>
+          <li><a href="#s08"><span>08</span>Banco de piezas</a></li>
+          <li><a href="#s09"><span>09</span>Proyección</a></li>
+          <li><a href="#s10"><span>10</span>Riesgos y decisiones</a></li>
+          <li><a href="#s11"><span>11</span>Siguientes pasos</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <section class="ad-sec pl-sec" id="s02" data-title="Qué sostenemos">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">02 · Qué sostenemos</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Objetivo</h2></div></div>
           <div class="slide-desc-col">
@@ -164,9 +169,9 @@
       </div>
     </section>
 
-    <!-- 03 · Principio -->
-    <section class="slide" data-title="Principio: continuidad plana">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s03" data-title="Principio: continuidad plana">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">03 · Principio: continuidad plana</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Arquitectura</h2></div></div>
           <div class="slide-desc-col">
@@ -197,9 +202,9 @@
       </div>
     </section>
 
-    <!-- 04 · Calendario -->
-    <section class="slide" data-title="Calendario de septiembre">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s04" data-title="Calendario de septiembre">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">04 · Calendario de septiembre</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Calendario</h2></div></div>
           <div class="slide-desc-col">
@@ -249,19 +254,19 @@
             <div class="cal-d empty"></div><div class="cal-d empty"></div><div class="cal-d empty"></div><div class="cal-d empty"></div>
           </div>
           <div class="cal-legend">
-            <div><span class="k" style="background:#ffd400"></span>Meta · Captación general</div>
-            <div><span class="k" style="background:#111"></span>Google · Search</div>
-            <div><span class="k" style="background:#9E7B00"></span>Meta · Posicionamiento</div>
-            <div><span class="k" style="background:#8C8C8C"></span>TikTok · Posicionamiento</div>
+            <div><span class="k" style="background:var(--c-metac);outline:1px solid var(--sumi);outline-offset:-1px"></span>Meta · Captación general</div>
+            <div><span class="k" style="background:var(--c-goog)"></span>Google · Search</div>
+            <div><span class="k" style="background:var(--c-metap)"></span>Meta · Posicionamiento</div>
+            <div><span class="k" style="background:var(--c-ttk)"></span>TikTok · Posicionamiento</div>
           </div>
           <p class="source-note">Meta captación, Meta posicionamiento y Google Search corren del 1 al 30 en los dos escenarios. TikTok: del 26 al 30 en el escenario A y del 21 al 30 en el B, siempre en bloque continuo. Septiembre 2026 no tiene festivos en Colombia.</p>
         </div>
       </div>
     </section>
 
-    <!-- 05 · Comparativo A vs B -->
-    <section class="slide" data-title="Los dos escenarios">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s05" data-title="Los dos escenarios">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">05 · Los dos escenarios</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>A vs B</h2></div></div>
           <div class="slide-desc-col">
@@ -296,9 +301,9 @@
       </div>
     </section>
 
-    <!-- 06 · Detalle del escenario -->
-    <section class="slide" data-title="Detalle de inversión">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s06" data-title="Detalle de inversión">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">06 · Detalle de inversión</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Inversión</h2></div></div>
           <div class="slide-desc-col">
@@ -331,9 +336,9 @@
       </div>
     </section>
 
-    <!-- 07 · Rol por medio -->
-    <section class="slide" data-title="Rol de cada medio">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s07" data-title="Rol de cada medio">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">07 · Rol de cada medio</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Medios</h2></div></div>
           <div class="slide-desc-col">
@@ -392,14 +397,14 @@
               </div>
             </div>
           </div>
-          <p class="source-note">CPL y CPM de referencia tomados de los cierres TECPER 2026-2 de Meta y TikTok. Google no tiene histórico cargado en el repositorio: sus cifras son estimación.</p>
+          <p class="source-note">CPL y CPM de referencia tomados de los cierres de Técnicos 2026-2 de Meta y TikTok. Google no tiene histórico cargado en el repositorio: sus cifras son estimación.</p>
         </div>
       </div>
     </section>
 
-    <!-- 08 · Banco de piezas -->
-    <section class="slide" data-title="Banco de piezas">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s08" data-title="Banco de piezas">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">08 · Banco de piezas</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Piezas</h2></div></div>
           <div class="slide-desc-col">
@@ -416,7 +421,7 @@
             <div class="asset-card est"><span class="fmt">Estática 01</span><h4>Captación</h4><p>Anuncio principal de la campaña general de Meta, en 4:5 y 1:1.</p></div>
             <div class="asset-card est"><span class="fmt">Estática 02</span><h4>Captación</h4><p>Variante en el mismo conjunto para lectura comparada de CTR.</p></div>
             <div class="asset-card car"><span class="fmt">Carrusel</span><h4>Captación</h4><p>Portafolio de programas dentro de la campaña general de Meta.</p></div>
-            <div class="asset-card" style="border-left-color:#ccc"><span class="fmt">Google Search</span><h4>Sin pieza</h4><p>Solo anuncios responsivos y extensiones. No consume banco.</p></div>
+            <div class="asset-card" style="border-inline-start-color:var(--piedra-borde)"><span class="fmt">Google Search</span><h4>Sin pieza</h4><p>Solo anuncios responsivos y extensiones. No consume banco.</p></div>
           </div>
           <div class="next-note" style="margin-top:22px">
             <div class="callout-mini"><h3>La continuidad juega a favor del inventario</h3><p>Al repartir el mismo dinero en 30 días, la frecuencia se acumula lento: el techo de 2,5 se alcanza al final del mes y no en la primera semana. Siete piezas rinden mucho mejor en goteo que concentradas en unos pocos días.</p></div>
@@ -426,9 +431,9 @@
       </div>
     </section>
 
-    <!-- 09 · Proyección -->
-    <section class="slide" data-title="Proyección">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s09" data-title="Proyección">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">09 · Proyección</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Proyección</h2></div></div>
           <div class="slide-desc-col">
@@ -476,9 +481,9 @@
       </div>
     </section>
 
-    <!-- 10 · Riesgos -->
-    <section class="slide" data-title="Riesgos y decisiones">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s10" data-title="Riesgos y decisiones">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">10 · Riesgos y decisiones</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Riesgos</h2></div></div>
           <div class="slide-desc-col">
@@ -523,9 +528,9 @@
       </div>
     </section>
 
-    <!-- 11 · Siguientes pasos -->
-    <section class="slide" data-title="Siguientes pasos">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s11" data-title="Siguientes pasos">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">11 · Siguientes pasos</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Ejecución</h2></div></div>
           <div class="slide-desc-col">
@@ -558,45 +563,11 @@
       <button id="scnA" class="active" onclick="setScn('a')">A · $2,5M</button>
       <button id="scnB" onclick="setScn('b')">B · $5,0M</button>
     </div>
-  </div>
-
-  <div class="nav-controls">
-    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Anterior</button>
-    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente</button>
-  </div>
-  <div class="slide-counter" id="slideCounter"></div>
-  <div class="progress-bar" id="progressBar"></div>
+  </main>
+  <footer class="ad-foot"><div class="ad-foot__in"><span>Adcom · Área digital</span><span>CESDE · Plan de sostenimiento</span></div></footer>
 
   <script>
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    let currentSlide = 0;
 
-    function updateSlide() {
-      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-      document.getElementById('prevBtn').disabled = currentSlide === 0;
-      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
-      document.getElementById('progressBar').style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
-      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + slides.length
-    }
-    function changeSlide(dir) {
-      const next = currentSlide + dir;
-      if (next >= 0 && next < slides.length) { currentSlide = next; updateSlide() }
-    }
-    function goToSlide(i) { currentSlide = i; updateSlide(); toggleIndex(false) }
-    function toggleIndex(force) {
-      const modal = document.getElementById('indexModal');
-      const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
-      modal.classList.toggle('open', open)
-    }
-    function buildIndex() {
-      const list = document.getElementById('indexList');
-      slides.forEach((s, i) => {
-        const li = document.createElement('li');
-        li.textContent = String(i + 1).padStart(2, '0') + ' · ' + s.dataset.title;
-        li.onclick = () => goToSlide(i);
-        list.appendChild(li)
-      })
-    }
     function showMix(id, btn) {
       document.querySelectorAll('.mix-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
@@ -609,14 +580,9 @@
       document.getElementById('scnB').classList.toggle('active', s === 'b')
     }
     document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') changeSlide(1);
-      if (e.key === 'ArrowLeft') changeSlide(-1);
-      if (e.key === 'Escape') toggleIndex(false);
       if (e.key === 'a' || e.key === 'A') setScn('a');
       if (e.key === 'b' || e.key === 'B') setScn('b')
     });
-    buildIndex();
-    updateSlide();
   </script>
 </body>
 </html>

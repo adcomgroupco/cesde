@@ -1,6 +1,4 @@
-﻿    const slides = Array.from(document.querySelectorAll('.slide'));
-    let currentSlide = 0;
-    let mapInitialized = false;
+﻿    let mapInitialized = false;
     const locations = [
 {name:"Centro Comercial Puerta del Norte - Bello",lat:6.3386,lng:-75.5446},
 {name:"Centro Comercial Fabricato - Bello",lat:6.337,lng:-75.5603},
@@ -18,34 +16,6 @@
 {name:"Centro Comercial San Nicolás - Rionegro",lat:6.151,lng:-75.3741}
 ];
 
-    function updateSlide() {
-      slides.forEach((slide, index) => slide.classList.toggle('active', index === currentSlide));
-      document.getElementById('prevBtn').disabled = currentSlide === 0;
-      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
-      document.getElementById('progressBar').style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
-      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slides.length}`;
-      const activeTitle = slides[currentSlide].dataset.title || '';
-      if (activeTitle === 'Ruta DOOH') setTimeout(initMap, 250);
-    }
-    function changeSlide(dir) {
-      const next = currentSlide + dir;
-      if (next >= 0 && next < slides.length) { currentSlide = next; updateSlide(); }
-    }
-    function goToSlide(index) { currentSlide = index; updateSlide(); toggleIndex(false); }
-    function toggleIndex(force) {
-      const modal = document.getElementById('indexModal');
-      const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
-      modal.classList.toggle('open', open);
-    }
-    function buildIndex() {
-      const list = document.getElementById('indexList');
-      slides.forEach((slide, i) => {
-        const li = document.createElement('li');
-        li.textContent = `${String(i+1).padStart(2,'0')} · ${slide.dataset.title}`;
-        li.onclick = () => goToSlide(i);
-        list.appendChild(li);
-      });
-    }
     function showMix(id, btn) {
       document.querySelectorAll('.mix-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
@@ -55,7 +25,19 @@
     function toggleAcc(header) {
       const item = header.parentElement;
       item.classList.toggle('open');
-      header.querySelector('.acc-icon').textContent = item.classList.contains('open') ? 'âˆ’' : '+';
+      const open = item.classList.contains('open');
+      header.setAttribute('aria-expanded', open ? 'true' : 'false');
+      header.querySelector('.acc-icon').textContent = open ? '−' : '+';
+    }
+    function initAcc() {
+      document.querySelectorAll('.acc-header').forEach(h => {
+        h.setAttribute('role', 'button');
+        h.setAttribute('tabindex', '0');
+        h.setAttribute('aria-expanded', h.parentElement.classList.contains('open') ? 'true' : 'false');
+        h.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAcc(h); }
+        });
+      });
     }
 
     function filterPrograms(priority, btn) {
@@ -66,20 +48,35 @@
       });
     }
     function initMap() {
-      if (mapInitialized || typeof L === 'undefined') return;
+      const el = document.getElementById('doohMap');
+      if (mapInitialized || !el || typeof L === 'undefined') return;
       mapInitialized = true;
-      const map = L.map('doohMap').setView([6.235, -75.56], 10);
+      const map = L.map(el).setView([6.235, -75.56], 10);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; OpenStreetMap'
       }).addTo(map);
       const bounds = [];
       locations.forEach((loc, idx) => {
-        const marker = L.marker([loc.lat, loc.lng]).addTo(map);
+        const icon = L.divIcon({
+          className: 'dooh-pin',
+          html: '<span>' + (idx + 1) + '</span>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -16]
+        });
+        const marker = L.marker([loc.lat, loc.lng], {icon, title: loc.name, keyboard: true}).addTo(map);
         marker.bindPopup(`<strong>${idx+1}. ${loc.name}</strong><br><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.name)}">Abrir en Google Maps</a>`);
+        marker.on('popupopen', e => e.target.getElement().classList.add('is-active'));
+        marker.on('popupclose', e => e.target.getElement().classList.remove('is-active'));
         bounds.push([loc.lat, loc.lng]);
       });
       map.fitBounds(bounds, {padding:[30,30]});
+      // El mapa ya no vive en una lámina oculta, pero el diseño puede cambiar de tamaño al cargar fuentes o girar la pantalla.
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => { map.invalidateSize(); map.fitBounds(bounds, {padding:[30,30]}); }).observe(el);
+      }
+      window.addEventListener('load', () => map.invalidateSize());
     }
 
     const flowData = [
@@ -721,12 +718,7 @@
         }).join('') || '<div class="flow-empty">No hay pantallas con esos filtros.</div>';
       }
     }
-    document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') changeSlide(1);
-      if (e.key === 'ArrowLeft') changeSlide(-1);
-      if (e.key === 'Escape') toggleIndex(false);
-    });
-    buildIndex();
     renderFlow();
     renderBrandFlow();
-    updateSlide();
+    initMap();
+    initAcc();

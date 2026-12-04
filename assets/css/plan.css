@@ -61,6 +61,7 @@
 .pl .tag.gray { background: var(--crema); border-color: var(--piedra); color: var(--tinta-secundaria); }
 .pl .status-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 10px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; }
 .pl .status-pill.ok { border-color: var(--sumi); }
+.pl .status-pill.warn { border-style: dashed; border-color: var(--sumi); }
 
 /* ---------- Línea de tiempo */
 .pl .timeline-container { display: grid; gap: var(--space-4); padding-inline-start: var(--space-6); border-inline-start: 1px solid var(--sumi); }
@@ -76,6 +77,8 @@
 .pl .mix-tab { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); min-height: var(--target-cta); padding: 12px 18px; border: 1px solid var(--piedra-borde); border-radius: var(--radius-card); background: transparent; color: var(--sumi); font: inherit; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
 .pl .mix-tab:hover { border-color: var(--sumi); }
 .pl .mix-tab.active { background: var(--lima); border-color: var(--sumi); }
+.pl .mix-tab .pct { font-family: var(--font-display); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pl .panel-header-badge { display: inline-block; margin-block-end: var(--space-4); padding: 2px 12px; border-radius: var(--radius-pill); background: var(--sumi); color: var(--washi); font-family: var(--font-display); font-size: 17px; font-weight: 500; }
 .pl .mix-panel-container { min-width: 0; padding: var(--space-6); background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-panel); }
 .pl-sec:nth-of-type(even) .mix-panel-container { background: var(--washi); }
 .pl .mix-panel { display: none; }
