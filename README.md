@@ -53,17 +53,19 @@ Evolución semanal del CPA de las 37 campañas `TECPERF*` (Medellín, Bello, Rio
 
 ## Organización de documentos
 
-La portada es [index.html](index.html). Agrupa por área (Técnicos, Empresas, ...) y, dentro de
-Técnicos y Empresas, por periodo o por tipo. Lo más reciente va primero. El tipo de cada ficha
-se reconoce por su ícono: ruta = plan, imagen = anuncios y creatividades, gráfico = resultados,
-reloj = historial, tabla = contactos.
+La portada es [index.html](index.html), en sistema v2 (`assets/css/portal.css` sobre
+`adcom-v2.css`). Agrupa por área (Técnicos, Empresas, ...) y, dentro de Técnicos y Empresas,
+por periodo o por tipo. Lo más reciente va primero. Cada documento es una fila con su ícono
+(ruta = plan, imagen = anuncios y creatividades, gráfico = resultados, reloj = historial,
+tabla = contactos), el tipo encima del título y el botón «Abrir».
 La portada tiene buscador y filtros por tipo (planes, anuncios, resultados), y marca como
 «Reciente» lo que tenga `data-fecha` de los últimos 7 días.
 
-**Para agregar un documento:** guardarlo en la carpeta de su área, copiar una ficha de `index.html`
-dentro del bloque que corresponda (periodo o tipo), cambiar `href` y título, y poner `data-tipo`
-(`planes`, `anuncios` o `resultados`) según su ícono. Si es nuevo, agregar `data-fecha="AAAA-MM-DD"`.
-Luego sumarlo a la tabla de abajo y actualizar los contadores de los menús.
+**Para agregar un documento:** guardarlo en la carpeta de su área y copiar un `<li>` de
+`index.html` dentro del bloque que corresponda (periodo o tipo): cambiar `href`, título, el
+texto del tipo (`ad-fila__k`), el ícono (`#i-…`) y `data-tipo` (`planes`, `anuncios`,
+`resultados` u `otros`). Si es nuevo, agregar `data-fecha="AAAA-MM-DD"`. Los contadores del
+menú, de los filtros y de cada bloque se calculan solos. Luego sumarlo a la tabla de abajo.
 
 Los documentos nuevos se guardan en la carpeta de su área con nombre en minúsculas, guiones y
 fecha `AAAA-MM` o `AAAA-MM-DD`, y se enlazan desde la portada en su grupo. El nombre del cliente

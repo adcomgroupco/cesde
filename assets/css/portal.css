@@ -1,0 +1,51 @@
+/* Portal de documentos de CESDE · capa propia sobre adcom-v2.css (prefijo pt-).
+   Encabezado, portada, filas, chips, estados y pie vienen de los componentes ad-*.
+   Solo tokens del sistema. Al editar esta hoja, sube ?v= en index.html. */
+
+html { scroll-padding-top: calc(var(--nav-height) + var(--space-4)); }
+body { margin: 0; background: var(--washi); color: var(--sumi); }
+[hidden] { display: none !important; }
+.pt-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Encabezado: accesos por área con su cuenta */
+.ad-nav__links { gap: var(--space-2) var(--space-6); }
+.ad-nav__links a:hover { color: var(--sumi); }
+.ad-nav__links b { margin-left: 4px; font-weight: 400; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+
+/* Portada: titular, buscador y filtros */
+.pt-hero { border-bottom: 1px solid var(--piedra); }
+.pt-controles { display: grid; gap: var(--space-4); max-width: 760px; margin-block-start: var(--space-10); }
+.pt-buscar { display: grid; gap: var(--space-2); font-size: 14px; color: var(--tinta-secundaria); }
+.pt-buscar .ad-input { width: 100%; box-sizing: border-box; font-size: 17px; }
+.pt-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pt-chips .ad-chip { display: inline-flex; align-items: baseline; gap: 6px; }
+.pt-chips small { font-size: 13px; color: var(--tinta-suave); }
+.pt-n { font-variant-numeric: tabular-nums; color: var(--tinta-secundaria); }
+.pt-estado { min-height: 1.5em; margin: 0; font-size: 14px; color: var(--tinta-suave); }
+
+/* Áreas: la cabecera a un lado, fija mientras se recorre la lista */
+.pt-cab { margin: 0; }
+.pt-cab h2 { font-size: clamp(30px, 3.6vw, 44px); }
+.pt-cuenta { font-size: 14px; color: var(--tinta-suave) !important; }
+@media (min-width: 901px) { .pt-cab { position: sticky; top: calc(var(--nav-height) + var(--space-8)); } }
+.pt-bloque + .pt-bloque { margin-block-start: var(--space-12); }
+.pt-rail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
+.pt-rail h3 { margin: 0; font-size: 22px; line-height: 1.2; letter-spacing: -.015em; }
+.pt-rail small { font-size: 14px; color: var(--tinta-suave); }
+
+/* Filas: ícono del tipo, tipo y título, y la acción */
+.pt-grupo .ad-fila { padding: var(--space-4) 0; gap: var(--space-4) var(--space-6); }
+.pt-grupo .ad-fila__t { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.25; }
+.pt-grupo .ad-fila .ad-go { justify-self: end; }
+.pt-ico { width: 24px; height: 24px; fill: none; stroke: var(--tinta-secundaria); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.pt-reciente { margin-left: var(--space-2); padding: 0 8px; font-size: 12px; line-height: 20px; vertical-align: 1px; }
+.pt-vacio { margin: 0; padding-block: var(--space-16); color: var(--tinta-secundaria); }
+
+@media (max-width: 900px) {
+  .ad-nav__links { width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-block-end: var(--space-2); }
+}
+@media (max-width: 640px) {
+  .pt-grupo .ad-fila { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); }
+  .pt-grupo .ad-fila .ad-go { grid-column: auto; padding: 0 14px; }
+  .pt-chips small { display: none; }
+}
