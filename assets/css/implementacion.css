@@ -1,0 +1,108 @@
+/* Reportes de implementación de CESDE · capa propia sobre adcom-v2.css (prefijo ri-).
+   Reemplaza el apilado v1 (adcom-tokens + reporte-tecper + reporte-pq) y los <style>
+   que cada reporte copiaba del anterior. Solo tokens del sistema; encabezado, portada,
+   cifras, tablas, estados, lecturas y pie vienen de los componentes ad-*.
+   Al editar esta hoja, sube ?v= en todas las páginas que la enlazan. */
+
+body { background: var(--washi); color: var(--sumi); }
+
+/* ---------- Portada */
+.ri-hero { padding-block: clamp(48px, 7vw, 96px) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--piedra); }
+.ri-hero .ad-eyebrow { margin: 0 0 var(--space-4); }
+.ri-titulo { margin: 0; max-width: 26ch; font-size: clamp(36px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.03em; overflow-wrap: break-word; }
+.ri-lead { max-width: 64ch; margin: var(--space-6) 0 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--tinta-secundaria); }
+.ri-kpis { margin-block-start: var(--space-10); grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.ri-nowrap { white-space: nowrap; }
+.ri-kpis .ad-kpi { padding: var(--space-4) var(--space-6); }
+.ri-kpis .ad-kpi__n { font-size: clamp(24px, 2.6vw, 36px); white-space: nowrap; overflow-wrap: normal; }
+
+/* ---------- Cuerpo */
+.ri-cuerpo { padding-block: clamp(40px, 5vw, 64px) clamp(56px, 6vw, 80px); }
+.ri-cuerpo h2 { margin: 0 0 var(--space-4); font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: -.02em; }
+.ri-cuerpo h3 { margin: 0 0 var(--space-4); font-size: clamp(19px, 1.8vw, 22px); line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ri-cuerpo p { max-width: 72ch; }
+.ri-cuerpo ul, .ri-lista { max-width: 72ch; margin: var(--space-4) 0 var(--space-6); padding-inline-start: 1.2em; color: var(--tinta-secundaria); }
+.ri-cuerpo li + li { margin-block-start: var(--space-2); }
+.ri-cuerpo li strong { color: var(--sumi); }
+
+.ri-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2) var(--space-8); margin-block-end: var(--space-6); }
+.ri-cab__t h2 { margin: 0; }
+.ri-nota { max-width: 68ch; margin: 0 0 var(--space-6); font-size: 15px; color: var(--tinta-secundaria); }
+.ri-cab .ri-nota { margin: 0; }
+.ri-fuente { margin-block-start: var(--space-4); font-size: 14px; color: var(--tinta-suave); }
+
+/* Bloques y grupos: separados por línea piedra, no por cajas */
+.ri-bloque { padding-block-end: var(--space-10); }
+.ri-bloque + .ri-bloque, .ri-grupo + .ri-grupo { padding-block-start: var(--space-10); border-top: 1px solid var(--piedra); }
+.ri-grupo { padding-block-end: var(--space-10); }
+.ri-grupo__cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4); margin-block-end: var(--space-6); padding-block-end: var(--space-4); border-bottom: 1px solid var(--sumi); }
+.ri-grupo__cab h2, .ri-grupo__t { margin: 0; }
+.ri-grupo__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ri-subgrupo { margin-block-end: var(--space-10); }
+
+/* Tablas: la .ad-tabla del sistema; aquí solo el ancho mínimo para que en móvil se desplace y no se aplaste */
+.ri-cuerpo .ad-tabla { margin-block: var(--space-6) var(--space-10); }
+.ri-cuerpo .ad-tabla table { min-width: 640px; }
+
+/* Destacado: lo que antes era el recuadro negro */
+.ri-destacado { margin-block: 0 var(--space-10); padding: var(--space-6) var(--space-8); background: var(--negro-escena); color: var(--sobre-oscuro-200); border-radius: var(--radius-panel); }
+.ri-destacado h3 { color: var(--sobre-oscuro-100); }
+.ri-destacado p, .ri-destacado li { color: var(--sobre-oscuro-200); }
+.ri-destacado strong { color: var(--sobre-oscuro-100); }
+
+/* ---------- Piezas: una vista por anuncio creativo */
+.ri-piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-6); }
+.ri-piezas--dos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.ri-pieza { display: flex; flex-direction: column; min-width: 0; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card); overflow: hidden; }
+.ri-vista { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: start; gap: var(--space-2); padding: var(--space-2); background: var(--crema); border-bottom: 1px solid var(--piedra); }
+.ri-vista--dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ri-vista--una { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.ri-vista__post, .ri-vista__historia { display: block; position: relative; overflow: hidden; background: var(--piedra); border-radius: var(--radius-input); }
+.ri-vista__post { aspect-ratio: 1 / 1; }
+.ri-vista__historia { aspect-ratio: 9 / 16; }
+.ri-vista--dos .ri-vista__post { aspect-ratio: 4 / 5; }
+.ri-vista--dos.ri-vista--cuadrada .ri-vista__post { aspect-ratio: 1 / 1; }
+.ri-vista--una .ri-vista__historia { width: min(100%, 260px); }
+.ri-vista__feed { aspect-ratio: 4 / 5; }
+.ri-vista img, .ri-vista video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ri-vista__historia img { object-position: top; }
+.ri-vista video { background: var(--sumi); }
+/* Video sin historia aparte: un solo vertical centrado */
+.ri-pieza--video .ri-vista:not(:has(.ri-vista__historia)) { display: block; }
+.ri-pieza--video .ri-vista:not(:has(.ri-vista__historia)) .ri-vista__post { width: min(100%, 292px); aspect-ratio: 9 / 16; margin-inline: auto; }
+.ri-carrusel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--sumi); border-bottom: 1px solid var(--piedra); }
+.ri-carrusel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Marca de video: círculo sumi con triángulo washi, dibujado sin imagen */
+.ri-es-video::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: var(--radius-circle); background: var(--sumi); opacity: .8; }
+.ri-es-video::before { content: ""; position: absolute; z-index: 1; inset: 50% auto auto 50%; margin: -8px 0 0 -5px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--washi); }
+
+.ri-pieza__info { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.ri-pieza__nombre { font-family: var(--font-display); font-size: 17px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.ri-pieza__conjunto { font-size: 14px; line-height: 1.45; color: var(--tinta-secundaria); overflow-wrap: anywhere; }
+.ri-pieza__variante { font-size: 13px; color: var(--tinta-suave); }
+.ri-pieza__texto { margin: 0; font-size: 14px; line-height: 1.55; color: var(--tinta-secundaria); overflow-wrap: anywhere; }
+.ri-pieza__enlace { font-size: 14px; }
+.ri-etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: var(--space-2); }
+.ri-etiquetas .ad-tag--line { font-size: 13px; line-height: 22px; border-color: var(--piedra-borde); color: var(--tinta-secundaria); }
+
+/* Reporte de inicio 2026-2: miniaturas cuadradas, sin texto */
+.ri-piezas--miniaturas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: var(--space-4); }
+.ri-miniatura { aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; background: var(--crema); }
+.ri-miniatura img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ri-piezas--miniaturas .ri-pieza__nombre { padding: var(--space-2) var(--space-4) var(--space-4); font-family: var(--font-body); font-size: 13px; color: var(--tinta-secundaria); }
+
+/* ---------- Volver */
+.ri-volver { margin-block-start: var(--space-10); }
+
+@media (max-width: 620px) {
+  .ri-vista { grid-template-columns: minmax(0, 1fr) 78px; }
+  .ri-vista--dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ri-destacado { padding: var(--space-6); }
+  .ri-kpis .ad-kpi { padding: var(--space-4); }
+}
+
+@media print {
+  .ad-nav, .skip-link, .ri-volver { display: none; }
+  .ri-pieza, .ri-grupo__cab { break-inside: avoid; }
+  .ri-piezas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

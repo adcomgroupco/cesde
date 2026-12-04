@@ -17,14 +17,12 @@ assets/
   css/
     index.css                  ← estilos landing principal
     ruta.css                   ← estilos presentación interactiva
-    reporte.css                ← estilos reporte de anuncios
+    implementacion.css         ← reportes de implementación (sobre adcom-v2.css)
     legal.css                  ← estilos compartidos privacy + terms
     linea-de-tiempo-tecper.css ← estilos línea de tiempo TECPER
   js/
     ruta.js                    ← lógica slides, mapa y filtros
     linea-de-tiempo-tecper.js  ← series semanales, columnas y tabla
-pages/
-  reporte-implementacion.html
 index.html
 ruta.html
 ruta-sostenimiento-septiembre.html
