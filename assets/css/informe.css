@@ -1,0 +1,63 @@
+/* Informes y reportes de CESDE · base común sobre adcom-v2.css (prefijo in-).
+   Portada con cifras, cuerpo, cabeceras de sección, bloques, grupos, tablas y destacado.
+   La usan los reportes de implementación (con implementacion.css para las piezas) y los
+   informes de resultados. Solo tokens. Al editarla, sube ?v= en todas las páginas que la enlazan. */
+
+body { background: var(--washi); color: var(--sumi); }
+
+/* ---------- Portada */
+.in-hero { padding-block: clamp(48px, 7vw, 96px) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--piedra); }
+.in-hero .ad-eyebrow { margin: 0 0 var(--space-4); }
+.in-titulo { margin: 0; max-width: 26ch; font-size: clamp(36px, 5.4vw, 64px); line-height: 1.05; letter-spacing: -.03em; overflow-wrap: break-word; }
+.in-lead { max-width: 64ch; margin: var(--space-6) 0 0; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--tinta-secundaria); }
+.in-kpis { margin-block-start: var(--space-10); grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.in-nowrap { white-space: nowrap; }
+.in-kpis .ad-kpi { padding: var(--space-4) var(--space-6); }
+.in-kpis .ad-kpi__n { font-size: clamp(24px, 2.6vw, 36px); white-space: nowrap; overflow-wrap: normal; }
+
+/* ---------- Cuerpo */
+.in-cuerpo { padding-block: clamp(40px, 5vw, 64px) clamp(56px, 6vw, 80px); }
+.in-cuerpo h2 { margin: 0 0 var(--space-4); font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: -.02em; }
+.in-cuerpo h3 { margin: 0 0 var(--space-4); font-size: clamp(19px, 1.8vw, 22px); line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.in-cuerpo p { max-width: 72ch; }
+.in-cuerpo ul, .in-lista { max-width: 72ch; margin: var(--space-4) 0 var(--space-6); padding-inline-start: 1.2em; color: var(--tinta-secundaria); }
+.in-cuerpo li + li { margin-block-start: var(--space-2); }
+.in-cuerpo li strong { color: var(--sumi); }
+
+.in-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-2) var(--space-8); margin-block-end: var(--space-6); }
+.in-cab__t h2 { margin: 0; }
+.in-nota { max-width: 68ch; margin: 0 0 var(--space-6); font-size: 15px; color: var(--tinta-secundaria); }
+.in-cab .in-nota { margin: 0; }
+.in-fuente { margin-block-start: var(--space-4); font-size: 14px; color: var(--tinta-suave); }
+
+/* Bloques y grupos: separados por línea piedra, no por cajas */
+.in-bloque { padding-block-end: var(--space-10); }
+.in-bloque + .in-bloque, .in-grupo + .in-grupo { padding-block-start: var(--space-10); border-top: 1px solid var(--piedra); }
+.in-grupo { padding-block-end: var(--space-10); }
+.in-grupo__cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4); margin-block-end: var(--space-6); padding-block-end: var(--space-4); border-bottom: 1px solid var(--sumi); }
+.in-grupo__cab h2, .in-grupo__t { margin: 0; }
+.in-grupo__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.in-subgrupo { margin-block-end: var(--space-10); }
+
+/* Tablas: la .ad-tabla del sistema; aquí solo el ancho mínimo para que en móvil se desplace y no se aplaste */
+.in-cuerpo .ad-tabla { margin-block: var(--space-6) var(--space-10); }
+.in-cuerpo .ad-tabla table { min-width: 640px; }
+
+/* Destacado: lo que antes era el recuadro negro */
+.in-destacado { margin-block: 0 var(--space-10); padding: var(--space-6) var(--space-8); background: var(--negro-escena); color: var(--sobre-oscuro-200); border-radius: var(--radius-panel); }
+.in-destacado h3 { color: var(--sobre-oscuro-100); }
+.in-destacado p, .in-destacado li { color: var(--sobre-oscuro-200); }
+.in-destacado strong { color: var(--sobre-oscuro-100); }
+
+/* ---------- Volver */
+.in-volver { margin-block-start: var(--space-10); }
+
+@media (max-width: 620px) {
+  .in-destacado { padding: var(--space-6); }
+  .in-kpis .ad-kpi { padding: var(--space-4); }
+}
+
+@media print {
+  .ad-nav, .skip-link, .in-volver { display: none; }
+  .in-grupo__cab, .in-destacado, .ad-kpis, .ad-tabla { break-inside: avoid; }
+}
