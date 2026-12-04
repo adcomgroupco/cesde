@@ -4,159 +4,192 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CESDE | Plan de Técnicos · 2027-1</title>
-<link rel="stylesheet" href="../assets/css/adcom-tokens.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/ruta.css">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+  <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
+  <link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+  <link rel="stylesheet" href="../assets/css/plan.css?v=20261204">
+  <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+  <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
   <style>
-    /* Paleta de datos validada (dataviz validate_palette.js, modo claro, pares adyacentes) */
+    /* Gráficos propios del plan 2027-1 (prefijo iv-). Solo tokens.
+       Medios: Meta en lima (lo primero que hay que ver), Google sumi, TikTok tinta, branding gris, UGC/EGC piedra. */
     :root {
-      --c-meta:#eda100; --c-google:#2a78d6; --c-tiktok:#1baf7a; --c-dooh:#4a3aa7; --c-ugc:#e87ba4;
-      --c-off:#c9c7c0; --ink:#111; --ink-2:#52514e; --ink-3:#8a8983; --grid:#ecebe7; --surface:#fcfcfb;
-      --ok:#0ca30c; --warn:#fab219;
+      --c-meta: var(--lima); --c-google: var(--sumi); --c-tiktok: var(--tinta-suave); --c-dooh: var(--tinta-tenue); --c-ugc: var(--piedra-borde);
+      --c-off: var(--crema); --ink: var(--sumi); --ink-2: var(--tinta-secundaria); --ink-3: var(--tinta-suave); --grid: var(--piedra); --surface: var(--papel);
     }
-    th.right, th.center { white-space:nowrap }
-    .iv-card { background:var(--surface); border:1px solid var(--gris-borde); border-radius:var(--radius); padding:20px 22px }
-    .iv-card h3 { font-size:1rem; margin-bottom:4px }
-    .iv-card .iv-sub { font-size:.8rem; color:var(--ink-3); margin-bottom:14px }
-    .iv-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px }
-    .iv-grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px }
-    .iv-legend { display:flex; flex-wrap:wrap; gap:6px 18px; margin:10px 0 4px; font-size:.8rem; font-weight:600; color:var(--ink-2) }
-    .iv-legend span { display:inline-flex; align-items:center; gap:7px }
-    .iv-legend i { width:12px; height:12px; border-radius:3px; display:inline-block }
-    .sw-meta{background:var(--c-meta)} .sw-google{background:var(--c-google)} .sw-tiktok{background:var(--c-tiktok)}
-    .sw-dooh{background:var(--c-dooh)} .sw-ugc{background:var(--c-ugc)} .sw-off{background:var(--c-off)}
+    th.right, th.center { white-space: nowrap }
+    .iv-card { min-width: 0; padding: var(--space-6); background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-panel) }
+    .pl-sec:nth-of-type(even) .iv-card { background: var(--washi) }
+    .iv-card h3 { margin: 0 0 4px; font-size: 18px }
+    .iv-card .iv-sub { margin: 0 0 var(--space-4); font-size: 14px; color: var(--ink-3) }
+    .iv-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--space-6) }
+    .iv-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4) }
+    .iv-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 4px; font-size: 14px; color: var(--ink-2) }
+    .iv-legend span { display: inline-flex; align-items: center; gap: 7px }
+    .iv-legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--sumi) }
+    .sw-meta { background: var(--c-meta) } .sw-google { background: var(--c-google) } .sw-tiktok { background: var(--c-tiktok) }
+    .sw-dooh { background: var(--c-dooh) } .sw-ugc { background: var(--c-ugc) } .sw-off { background: var(--c-off) }
 
     /* Barra 100% apilada */
-    .iv-stack-row { display:grid; grid-template-columns:92px 1fr; gap:14px; align-items:center; margin-bottom:12px }
-    .iv-stack-row > strong { font-size:.85rem; color:var(--ink) }
-    .iv-stack { display:flex; gap:2px; height:38px }
-    .iv-stack > div { flex:var(--v) 1 0; min-width:0; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden }
-    .iv-stack > div:first-child { border-radius:4px 0 0 4px } .iv-stack > div:last-child { border-radius:0 4px 4px 0 }
-    .iv-stack .on-dark { color:#fff }
-    .iv-stack-notes { display:grid; grid-template-columns:92px 1fr; gap:14px; font-size:.75rem; color:var(--ink-3) }
+    .iv-stack-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-4); align-items: center; margin-bottom: 12px }
+    .iv-stack-row > strong { font-size: 14px; font-weight: 500 }
+    .iv-stack { display: flex; gap: 2px; height: 40px }
+    .iv-stack > div { flex: var(--v) 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--sumi) }
+    .iv-stack .on-dark, .iv-col-bar .on-dark { color: var(--washi) }
+    .iv-stack-notes { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-4); font-size: 13px; color: var(--ink-3) }
 
     /* Columnas apiladas por mes */
-    .iv-cols { display:grid; grid-template-columns:repeat(5,1fr); gap:18px; align-items:end; height:280px; padding:0 4px; border-bottom:1px solid var(--ink-3); position:relative }
-    .iv-col { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch }
-    .iv-col-total { text-align:center; font-weight:700; color:var(--ink); font-size:.95rem; margin-bottom:6px }
-    .iv-col-bar { height:calc(var(--t) / 54 * 230px); display:flex; flex-direction:column-reverse; gap:2px }
-    .iv-col-bar > div { flex:var(--v) 1 0; min-height:0; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; color:var(--ink) }
-    .iv-col-bar > div:last-child { border-radius:4px 4px 0 0 }
-    .iv-col-bar .on-dark { color:#fff }
-    .iv-col-labels { display:grid; grid-template-columns:repeat(5,1fr); gap:18px; padding:8px 4px 0; text-align:center }
-    .iv-col-labels strong { display:block; color:var(--ink); font-size:.9rem }
-    .iv-col-labels small { display:block; color:var(--ink-3); font-size:.72rem; line-height:1.35 }
-    .iv-tramos { display:grid; grid-template-columns:3fr 2fr; gap:18px; padding:10px 4px 0 }
-    .iv-tramo { border-top:3px solid var(--ink); padding-top:6px; text-align:center; font-size:.8rem; font-weight:700; color:var(--ink) }
-    .iv-tramo span { color:var(--ink-3); font-weight:500 }
+    .iv-cols { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: end; height: 280px; padding: 0 4px; border-bottom: 1px solid var(--sumi) }
+    .iv-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch }
+    .iv-col-total { margin-bottom: 6px; text-align: center; font-size: 15px; font-weight: 500 }
+    .iv-col-bar { height: calc(var(--t) / 54 * 230px); display: flex; flex-direction: column-reverse; gap: 2px }
+    .iv-col-bar > div { flex: var(--v) 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--sumi) }
+    .iv-col-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; padding: 8px 4px 0; text-align: center }
+    .iv-col-labels strong { display: block; font-size: 15px; font-weight: 500 }
+    .iv-col-labels small { display: block; font-size: 12px; line-height: 1.35; color: var(--ink-3) }
+    .iv-tramos { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; padding: 10px 4px 0 }
+    .iv-tramo { padding-top: 6px; border-top: 2px solid var(--sumi); text-align: center; font-size: 14px; font-weight: 500 }
+    .iv-tramo span { font-weight: 400; color: var(--ink-3) }
 
     /* Barras pareadas (peso en meta vs peso en inversión) */
-    .iv-pair { display:grid; grid-template-columns:110px 1fr; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--grid) }
-    .iv-pair:last-child { border-bottom:none }
-    .iv-pair > strong { font-size:.88rem; color:var(--ink) }
-    .iv-pair-bars { display:grid; gap:4px }
-    .iv-pair-line { display:grid; grid-template-columns:1fr 64px; gap:8px; align-items:center }
-    .iv-pair-track { height:14px }
-    .iv-pair-fill { height:100%; width:var(--w); border-radius:0 4px 4px 0 }
-    .iv-pair-fill.meta-share { background:var(--c-off) } .iv-pair-fill.inv-share { background:var(--ink) }
-    .iv-pair-line span { font-size:.78rem; font-weight:700; color:var(--ink); text-align:right }
-    .iv-pair-line span.muted { color:var(--ink-2); font-weight:600 }
+    .iv-pair { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--grid) }
+    .iv-pair:last-child { border-bottom: none }
+    .iv-pair > strong { font-size: 15px; font-weight: 500 }
+    .iv-pair-bars { display: grid; gap: 4px }
+    .iv-pair-line { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; align-items: center }
+    .iv-pair-track { height: 14px }
+    .iv-pair-fill { height: 100%; width: var(--w) }
+    .iv-pair-fill.meta-share { background: var(--piedra-borde) } .iv-pair-fill.inv-share { background: var(--sumi) }
+    .iv-pair-line span { font-size: 13px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums }
+    .iv-pair-line span.muted { font-weight: 400; color: var(--ink-2) }
 
     /* Tarjetas por sede */
-    .iv-sede { background:var(--gris-claro); border:1px solid var(--gris-borde); border-top:4px solid var(--ink); border-radius:var(--radius); padding:16px 18px }
-    .iv-sede h4 { font-size:1rem; margin-bottom:2px }
-    .iv-sede .big { display:block; font-size:1.6rem; font-weight:700; color:var(--ink); line-height:1.1; margin:8px 0 2px }
-    .iv-sede dl { display:grid; grid-template-columns:1fr auto; gap:3px 10px; margin-top:10px; font-size:.78rem }
-    .iv-sede dt { color:var(--ink-3) } .iv-sede dd { margin:0; font-weight:700; color:var(--ink); text-align:right }
+    .iv-sede { min-width: 0; padding: var(--space-4) var(--space-6); background: var(--papel); border: 1px solid var(--piedra); border-top: 2px solid var(--sumi); border-radius: var(--radius-card) }
+    .pl-sec:nth-of-type(even) .iv-sede { background: var(--washi) }
+    .iv-sede h4 { margin: 0 0 2px; font-size: 17px }
+    .iv-sede .big { display: block; margin: 8px 0 2px; font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1.1 }
+    .iv-sede dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 10px 0 0; font-size: 14px }
+    .iv-sede dt { color: var(--ink-3) } .iv-sede dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums }
 
     /* Dispersión */
-    .iv-scatter-wrap { overflow-x:auto }
-    .iv-scatter { width:100%; min-width:640px; height:auto; display:block }
-    .iv-scatter text { font-family:'Poppins',sans-serif }
-    .iv-dot { cursor:pointer; transition:opacity .2s }
-    .iv-dot.dim { opacity:.12 }
-    .iv-quads { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px }
-    .iv-quad { background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius); padding:12px 14px; font-size:.8rem; line-height:1.45 }
-    .iv-quad strong { display:block; color:var(--ink); font-size:.86rem; margin-bottom:3px }
+    .iv-scatter-wrap { overflow-x: auto }
+    .iv-scatter { display: block; width: 100%; min-width: 640px; height: auto }
+    .iv-scatter text { font-family: var(--font-body) }
+    .iv-dot { cursor: pointer; transition: opacity .2s }
+    .iv-dot.dim { opacity: .12 }
+    .iv-quads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-top: var(--space-4) }
+    .iv-quad { padding: 12px 14px; background: var(--crema); border: 1px solid var(--piedra); border-radius: var(--radius-card); font-size: 14px; line-height: 1.45; color: var(--ink-2) }
+    .iv-quad strong { display: block; margin-bottom: 3px; font-size: 15px; font-weight: 500; color: var(--sumi) }
 
     /* Flow por programa */
-    .iv-flow-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px }
-    .iv-flow-kpis div { background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius); padding:12px 14px }
-    .iv-flow-kpis span { display:block; font-size:.72rem; font-weight:700; color:var(--ink-3) }
-    .iv-flow-kpis strong { font-size:1.35rem; color:var(--ink) }
-    .iv-filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px }
-    .iv-filters .sep { width:1px; background:var(--gris-borde); margin:0 4px }
-    .iv-bar-cell { display:grid; grid-template-columns:1fr 62px; gap:8px; align-items:center }
-    .iv-bar-cell .t { height:10px }
-    .iv-bar-cell .f { height:100%; background:var(--c-meta); border-radius:0 4px 4px 0; width:var(--w) }
-    .iv-bar-cell b { font-size:.82rem; color:var(--ink); text-align:right }
-    .iv-flow-scroll { max-height:430px; overflow:auto }
-    .iv-flow-scroll table { min-width:960px }
-    .iv-flow-scroll thead th { position:sticky; top:0; background:var(--blanco); z-index:1 }
-    .iv-down { color:#176a35; font-weight:700 }
+    .iv-flow-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0; margin-bottom: var(--space-4); border: 1px solid var(--piedra); border-radius: var(--radius-panel); background: var(--papel); overflow: hidden }
+    .iv-flow-kpis div { padding: 12px var(--space-4); border-inline-end: 1px solid var(--piedra) }
+    .iv-flow-kpis div:last-child { border-inline-end: 0 }
+    .iv-flow-kpis span { display: block; font-size: 13px; color: var(--ink-3) }
+    .iv-flow-kpis strong { font-family: var(--font-display); font-size: 24px; font-weight: 400 }
+    .iv-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px }
+    .iv-filters .sep { width: 1px; margin: 0 4px; background: var(--piedra-borde) }
+    .iv-bar-cell { display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 8px; align-items: center }
+    .iv-bar-cell .t { height: 10px; background: var(--crema) }
+    .iv-bar-cell .f { height: 100%; width: var(--w); background: var(--sumi) }
+    .iv-bar-cell b { font-size: 14px; font-weight: 500; text-align: right }
+    .iv-flow-scroll { max-height: 430px; overflow: auto }
+    .iv-flow-scroll table { min-width: 960px }
+    .iv-flow-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--papel) }
+    .iv-down { font-weight: 500; color: var(--sumi) }
 
     /* Mapa de calor de viabilidad */
-    table.iv-heat { min-width:640px }
-    table.iv-heat td.cell { text-align:center; font-weight:700; font-size:.92rem; color:var(--ink) }
-    table.iv-heat td.cell small { display:block; font-weight:600; font-size:.7rem }
-    table.iv-heat td.ok { background:#dff3df !important; box-shadow:inset 0 0 0 2px var(--ok) }
-    table.iv-heat td.near { background:#fff1cc !important; box-shadow:inset 0 0 0 2px var(--warn) }
-    table.iv-heat td.no { background:var(--gris-claro) !important; color:var(--ink-3) }
-    table.iv-heat { table-layout:fixed }
-    table.iv-heat tr.iv-base td:first-child { box-shadow:inset 4px 0 0 var(--ink) }
-    .iv-formula { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap }
-    .iv-f-box { flex:1 1 120px; background:var(--gris-claro); border:1px solid var(--gris-borde); border-radius:var(--radius); padding:12px 14px; text-align:center }
-    .iv-f-box span { display:block; font-size:.74rem; font-weight:700; color:var(--ink-3) }
-    .iv-f-box strong { display:block; font-size:1.2rem; color:var(--ink); line-height:1.3 }
-    .iv-f-box small { display:block; font-size:.72rem; color:var(--ink-2) }
-    .iv-f-box.var { border:2px solid var(--amarillo); background:var(--amarillo-soft) }
-    .iv-f-box.goal { background:var(--ink) } .iv-f-box.goal strong { color:var(--amarillo) } .iv-f-box.goal span,.iv-f-box.goal small { color:#d9d9d9 }
-    .iv-op { display:flex; align-items:center; font-size:1.5rem; font-weight:700; color:var(--ink-2) }
-    .iv-example { margin:14px 0 0; font-size:.95rem; color:var(--ink-2) }
-    @media(max-width:992px){ .iv-op { display:none } }
+    table.iv-heat { min-width: 640px; table-layout: fixed }
+    table.iv-heat td.cell { text-align: center; font-size: 15px; font-weight: 500 }
+    table.iv-heat td.cell small { display: block; font-size: 12px; font-weight: 400 }
+    table.iv-heat td.ok { background: var(--lima); outline: 1px solid var(--sumi); outline-offset: -1px }
+    table.iv-heat td.near { background: var(--crema); outline: 1px dashed var(--sumi); outline-offset: -1px }
+    table.iv-heat td.no { background: transparent; color: var(--ink-3) }
+    table.iv-heat tr.iv-base td:first-child { border-inline-start: 3px solid var(--sumi) }
+    .iv-sw-ok { background: var(--lima); border: 1px solid var(--sumi) }
+    .iv-sw-near { background: var(--crema); border: 1px dashed var(--sumi) }
+    .iv-sw-no { background: transparent; border: 1px solid var(--piedra-borde) }
+    .iv-sw-dot { background: var(--tinta-secundaria); border-radius: var(--radius-circle) }
+    .iv-sw-nuevo { background: var(--papel); border: 1.5px dashed var(--tinta-secundaria); border-radius: var(--radius-circle) }
+    .iv-formula { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap }
+    .iv-f-box { flex: 1 1 120px; padding: 12px 14px; background: var(--papel); border: 1px solid var(--piedra); border-radius: var(--radius-card); text-align: center }
+    .iv-f-box span { display: block; font-size: 13px; color: var(--ink-3) }
+    .iv-f-box strong { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 500; line-height: 1.3 }
+    .iv-f-box small { display: block; font-size: 12px; color: var(--ink-2) }
+    .iv-f-box.var { border-color: var(--sumi) }
+    .iv-f-box.goal { background: var(--lima); border-color: var(--sumi) }
+    .iv-op { display: flex; align-items: center; font-size: 22px; font-weight: 500; color: var(--ink-2) }
+    .iv-example { margin: 14px 0 0; font-size: 15px; color: var(--ink-2) }
 
     /* Tooltip */
-    #ivTip { position:fixed; z-index:3000; pointer-events:none; background:var(--ink); color:#fff; font-size:.78rem; line-height:1.45; padding:9px 12px; border-radius:8px; max-width:280px; box-shadow:0 6px 18px rgba(0,0,0,.18) }
-    #ivTip b { color:var(--amarillo) }
-    [data-tip] { cursor:default }
+    #ivTip { position: fixed; z-index: 3000; max-width: 280px; padding: 9px 12px; pointer-events: none; background: var(--sumi); color: var(--sobre-oscuro-100); border-radius: var(--radius-card); font-size: 13px; line-height: 1.45 }
+    #ivTip b { font-weight: 600 }
+    [data-tip] { cursor: default }
 
-    @media(max-width:992px){
-      .iv-grid-2,.iv-grid-4,.iv-quads,.iv-flow-kpis { grid-template-columns:1fr 1fr }
-      .iv-cols,.iv-col-labels { gap:8px }
+    /* Metas de branding por sede */
+    .iv-metas td.cell { text-align: right; font-variant-numeric: tabular-nums }
+
+    @media (max-width: 992px) {
+      .iv-op { display: none }
+      .iv-cols, .iv-col-labels { gap: 8px }
     }
-    @media(max-width:576px){
-      .iv-grid-2,.iv-grid-4,.iv-quads,.iv-flow-kpis { grid-template-columns:1fr }
-      .iv-stack-row,.iv-stack-notes { grid-template-columns:1fr }
-      .iv-stack > div { font-size:.62rem }
-      .iv-col-bar > div { font-size:.6rem }
+    @media (max-width: 576px) {
+      .iv-stack-row, .iv-stack-notes { grid-template-columns: minmax(0, 1fr) }
+      .iv-stack > div { font-size: 11px }
+      .iv-col-bar > div { font-size: 10px }
+      .iv-flow-kpis div { border-inline-end: 0; border-bottom: 1px solid var(--piedra) }
     }
   </style>
 </head>
-<body>
-  <button class="index-toggle-btn" onclick="toggleIndex()">Índice</button>
-  <div class="index-modal" id="indexModal">
-    <button class="index-close" onclick="toggleIndex()">×</button>
-    <h2>Ruta TECPER</h2>
-    <ul class="index-list" id="indexList"></ul>
-  </div>
+<body class="pl">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <header class="ad-nav"><nav class="ad-nav__in" aria-label="Principal">
+    <a class="ad-marca" href="../index.html"><img src="../assets/logos/adcom-wordmark.png" alt="Adcom" width="96" height="22"><i>CESDE · Plan de Técnicos</i></a>
+    <div class="ad-nav__links"><a href="#indice">Índice</a><a href="../index.html">Documentos</a></div></nav></header>
+  <main id="contenido" tabindex="-1">
 
-  <div id="presentation-container">
-
-    <!-- 01 · Portada -->
-    <section class="slide slide-cover active" data-title="Portada">
-      <div class="slide-inner">
-        <div class="cover-kicker">CESDE · Ruta TECPER — Próximo periodo</div>
-        <h1>Plan de Técnicos · 2027-1</h1>
-        <p class="body-text">2026-2 dejó cinco reportes de resultado y un hallazgo central: el formulario, la foto y el mensaje mueven el costo por lead más que el presupuesto. Esta ruta parte de ahí para el siguiente periodo de TECPER — sin repetir de cero lo que ya se validó y sin esconder lo que todavía falta por cerrar.</p>
-        <p class="source-note" style="margin-top:18px">Meta 2027-1: <strong>3.743 estudiantes nuevos</strong> en 38 líneas · Presupuesto: <strong>$189M</strong> ($93M oct–dic + $96M ene–feb) · Sedes: Medellín, Bello, Rionegro y <strong>Urabá (nueva)</strong>. Las secciones 12 a 20 detallan meta, inversión y viabilidad.</p>
+    <header class="ad-sec in-hero">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow">CESDE · Técnicos laborales · Próximo periodo</p>
+        <h1 class="in-titulo">Plan de Técnicos · 2027-1</h1>
+        <p class="ad-lead in-lead">2026-2 dejó cinco reportes de resultado y un hallazgo central: el formulario, la foto y el mensaje mueven el costo por lead más que el presupuesto. Esta ruta parte de ahí para el siguiente periodo de Técnicos, sin repetir de cero lo que ya se validó y sin esconder lo que todavía falta por cerrar.</p>
+        <p class="source-note">Meta 2027-1: <strong>3.743 estudiantes nuevos</strong> en 38 líneas · Presupuesto: <strong>$189M</strong> ($93M oct–dic + $96M ene–feb) · Sedes: Medellín, Bello, Rionegro y <strong>Urabá (nueva)</strong>. Las secciones 14 a 22 detallan meta, inversión y viabilidad.</p>
       </div>
-    </section>
+    </header>
 
-    <!-- 02 · De dónde venimos -->
-    <section class="slide" data-title="De dónde venimos">
-      <div class="slide-inner">
+    <nav class="pl-indice" id="indice" aria-label="Secciones del plan">
+      <div class="ad-wrap">
+        <h2 class="pl-indice__t">Contenido</h2>
+        <ol>
+          <li><a href="#s02"><span>02</span>De dónde venimos</a></li>
+          <li><a href="#s03"><span>03</span>Aprendizajes que se vuelven reglas</a></li>
+          <li><a href="#s04"><span>04</span>Apuesta estratégica del periodo</a></li>
+          <li><a href="#s05"><span>05</span>Ángulos de comunicación</a></li>
+          <li><a href="#s06"><span>06</span>Creatividad, formatos y ángulos de venta</a></li>
+          <li><a href="#s07"><span>07</span>Formatos de captación</a></li>
+          <li><a href="#s08"><span>08</span>Generación de demanda vs. branding</a></li>
+          <li><a href="#s09"><span>09</span>Branding: YouTube, ChatGPT y testimonial</a></li>
+          <li><a href="#s10"><span>10</span>Branding: mensaje de marca</a></li>
+          <li><a href="#s11"><span>11</span>Branding: metas y medición</a></li>
+          <li><a href="#s12"><span>12</span>Programas: escalar, sostener, renovar</a></li>
+          <li><a href="#s13"><span>13</span>Rol de medios</a></li>
+          <li><a href="#s14"><span>14</span>Meta, oferta y presupuesto del periodo</a></li>
+          <li><a href="#s15"><span>15</span>Inversión: marco general</a></li>
+          <li><a href="#s16"><span>16</span>Inversión por medio</a></li>
+          <li><a href="#s17"><span>17</span>Flow mensual por medio</a></li>
+          <li><a href="#s18"><span>18</span>Inversión por sede</a></li>
+          <li><a href="#s19"><span>19</span>Pesos por programa: relevancia y dificultad</a></li>
+          <li><a href="#s20"><span>20</span>Flow de inversión por programa</a></li>
+          <li><a href="#s21"><span>21</span>Retos de la inversión</a></li>
+          <li><a href="#s22"><span>22</span>Viabilidad y reglas de reasignación</a></li>
+          <li><a href="#s23"><span>23</span>Decisiones pendientes y próximos pasos</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <section class="ad-sec pl-sec" id="s02" data-title="De dónde venimos">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">02 · De dónde venimos</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Cierre 2026-2</h2></div></div>
           <div class="slide-desc-col">
@@ -166,7 +199,7 @@
         </div>
         <div class="content-area">
           <div class="stats-grid">
-            <div class="stat-card"><span class="stat-val">16.029</span><span class="stat-label">Leads generados</span><span class="stat-note">TECPER, may–jul 2026</span></div>
+            <div class="stat-card"><span class="stat-val">16.029</span><span class="stat-label">Leads generados</span><span class="stat-note">Técnicos, may–jul 2026</span></div>
             <div class="stat-card"><span class="stat-val">-68%</span><span class="stat-label">Costo por contacto</span><span class="stat-note">Pico $8.475 (jun) → cierre $2.694 (jul)</span></div>
             <div class="stat-card"><span class="stat-val">5 sem.</span><span class="stat-label">Mejora sostenida</span><span class="stat-note">Sin reversión desde el 30 de junio</span></div>
             <div class="stat-card"><span class="stat-val">5.295</span><span class="stat-label">Leads en 2 semanas</span><span class="stat-note">Últimas 2 de julio, casi el doble de todo mayo</span></div>
@@ -179,9 +212,9 @@
       </div>
     </section>
 
-    <!-- 03 · Reglas de juego -->
-    <section class="slide" data-title="Aprendizajes que se vuelven reglas">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s03" data-title="Aprendizajes que se vuelven reglas">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">03 · Aprendizajes que se vuelven reglas</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Reglas</h2></div></div>
           <div class="slide-desc-col">
@@ -226,9 +259,9 @@
       </div>
     </section>
 
-    <!-- 04 · Apuesta estratégica -->
-    <section class="slide" data-title="Apuesta estratégica del periodo">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s04" data-title="Apuesta estratégica del periodo">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">04 · Apuesta estratégica del periodo</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Apuesta</h2></div></div>
           <div class="slide-desc-col">
@@ -277,9 +310,9 @@
       </div>
     </section>
 
-    <!-- 05 · Ángulos de comunicación -->
-    <section class="slide" data-title="Ángulos de comunicación">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s05" data-title="Ángulos de comunicación">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">05 · Ángulos de comunicación</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Ángulos</h2></div></div>
           <div class="slide-desc-col">
@@ -312,7 +345,7 @@
             <div class="flat-card">
               <span class="tag light">Ángulo 05</span>
               <h3>"Esto te espera al salir"</h3>
-              <p style="font-size:.9rem;font-weight:300"><strong>Prueba de empleabilidad.</strong> Cero piezas de egresado en toda la cuenta hoy: el vacío de contenido más repetido entre los reportes del semestre. Testimonial corto, formato UGC/EGC, de un egresado real trabajando en lo que estudió.</p>
+              <p style="font-size:.9rem;font-weight:300"><strong>Prueba de empleabilidad.</strong> Cero piezas de egresado en toda la cuenta hoy: el vacío de contenido más repetido entre los reportes del semestre. Testimonial corto y producido, de un egresado real trabajando en lo que estudió: es la pieza pagada del branding (sección 10). El formato UGC/EGC cuenta la misma historia, solo en orgánico.</p>
             </div>
             <div class="flat-card">
               <span class="tag gray">Ángulo 06</span>
@@ -324,9 +357,9 @@
       </div>
     </section>
 
-    <!-- 06 · Creatividad, formatos y ángulos de venta -->
-    <section class="slide" data-title="Creatividad, formatos y ángulos de venta">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s06" data-title="Creatividad, formatos y ángulos de venta">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">06 · Creatividad, formatos y ángulos de venta</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Creatividad</h2></div></div>
           <div class="slide-desc-col">
@@ -354,9 +387,9 @@
       </div>
     </section>
 
-    <!-- 07 · Formatos de captación -->
-    <section class="slide" data-title="Formatos de captación">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s07" data-title="Formatos de captación">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">07 · Formatos de captación</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Captación</h2></div></div>
           <div class="slide-desc-col">
@@ -387,14 +420,14 @@
       </div>
     </section>
 
-    <!-- 08 · Demanda vs. branding -->
-    <section class="slide" data-title="Generación de demanda vs. branding">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s08" data-title="Generación de demanda vs. branding">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">08 · Generación de demanda vs. branding</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Demanda / Branding</h2></div></div>
           <div class="slide-desc-col">
             <p class="subtext">Branding táctico + contenido orgánico UGC/EGC</p>
-            <p class="body-text">La capa de branding se simplifica a dos frentes: branding puntual en los momentos que deciden la matrícula (YouTube y ChatGPT Ads, detallados en la sección siguiente) y contenido orgánico tipo UGC/EGC en Meta y TikTok — más barato de producir, más auténtico, y resuelve directamente el vacío de testimoniales que ningún reporte del semestre logró llenar (Ángulo 05).</p>
+            <p class="body-text">La capa de branding se simplifica a dos frentes: branding puntual en los momentos que deciden la matrícula (YouTube y ChatGPT Ads, detallados en la sección siguiente) y contenido orgánico tipo UGC/EGC en Meta y TikTok, que no se pauta. El vacío de testimoniales que ningún reporte del semestre logró llenar (Ángulo 05) se cubre por los dos lados: un testimonial producido con egresados reales para la pauta de branding y el mismo relato en UGC/EGC para el orgánico.</p>
           </div>
         </div>
         <div class="content-area">
@@ -404,7 +437,7 @@
           </div>
           <div class="touchpoint-map" style="margin-top:22px">
             <div class="touchpoint"><h4>1. Reconocimiento — Branding táctico</h4><p>Puntual, no continuo: concentrado en los momentos clave del calendario de matrícula (grados en diciembre, decisión en enero) y en las zonas de mayor densidad de cada sede, sincronizado esta vez con la semana real de decisión.</p></div>
-            <div class="touchpoint"><h4>2. Consideración — Orgánico UGC/EGC (Meta + TikTok)</h4><p>Testimoniales reales de egresados y estudiantes actuales, en formato nativo de cada plataforma y sin producción costosa. Es contenido de marca y prueba social a la vez, y llena el hueco de empleabilidad que hoy no tiene ninguna pieza.</p></div>
+            <div class="touchpoint"><h4>2. Consideración — Orgánico UGC/EGC (Meta + TikTok)</h4><p>Testimoniales reales de egresados y estudiantes actuales, en formato nativo de cada plataforma y sin producción costosa. Es contenido de marca y prueba social a la vez, y llena el hueco de empleabilidad que hoy no tiene ninguna pieza. No lleva pauta: lo que se pauta es el testimonial producido.</p></div>
             <div class="touchpoint"><h4>3. Captura — Performance</h4><p>Meta, Google y TikTok siguen siendo el motor de leads. Branding no se atribuye como lead directo: su producto es audiencia, recordación y prueba social, y su KPI no es CPL.</p></div>
           </div>
           <div class="callout" style="margin-top:22px">
@@ -415,14 +448,14 @@
       </div>
     </section>
 
-    <!-- 09 · Branding -->
-    <section class="slide" data-title="Branding: YouTube, ChatGPT y testimonial">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s09" data-title="Branding: YouTube, ChatGPT y testimonial">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">09 · Branding: YouTube, ChatGPT y testimonial</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Branding</h2></div></div>
           <div class="slide-desc-col">
             <p class="subtext">YouTube, ChatGPT y un testimonial, en las dos ventanas de decisión</p>
-            <p class="body-text">En 2026-2 el audio y las pantallas dieron cobertura cara y sin repetición. Los <strong>$13M</strong> de branding se rehacen: YouTube ocupa el lugar de Spotify, ChatGPT Ads pone la marca en la conversación donde se decide qué estudiar y un testimonial UGC de egresado es la pieza que carga el mensaje. Las pantallas exteriores salen del plan porque con ~$3M mensuales solo cubren 1 o 2 pantallas, y ese dinero pasa a alcance en Meta.</p>
+            <p class="body-text">En 2026-2 el audio y las pantallas dieron cobertura cara y sin repetición. Los <strong>$13M</strong> de branding se rehacen: YouTube ocupa el lugar de Spotify, ChatGPT Ads pone la marca en la conversación donde se decide qué estudiar y un testimonial producido con un egresado real es la pieza que carga el mensaje; el UGC se queda en orgánico. Las pantallas exteriores salen del plan porque con ~$3M mensuales solo cubren 1 o 2 pantallas, y ese dinero pasa a alcance en Meta.</p>
           </div>
         </div>
         <div class="content-area">
@@ -436,7 +469,7 @@
             <table>
               <thead><tr><th>Frente</th><th>Dic</th><th>Ene</th><th>Total</th><th>Rol y cómo se mide</th></tr></thead>
               <tbody>
-                <tr><td><strong>YouTube</strong><br><small>Reemplaza a Spotify</small></td><td>$2,5M</td><td>$4,0M</td><td><strong>$6,5M</strong></td><td>Video de alcance en Medellín, Bello, Rionegro y Urabá, con el testimonial UGC como pieza principal. Se mide en alcance único, frecuencia de 2 a 3 y vistas completas, no en CPL. La cuenta no tiene campañas de video en el último año: el costo por mil y por vista se fija con el planificador de alcance de Google antes de aprobar.</td></tr>
+                <tr><td><strong>YouTube</strong><br><small>Reemplaza a Spotify</small></td><td>$2,5M</td><td>$4,0M</td><td><strong>$6,5M</strong></td><td>Video de alcance en Medellín, Bello, Rionegro y Urabá, con el testimonial producido como pieza principal. Se mide en alcance único, frecuencia de 2 a 3 y vistas completas, no en CPL. La cuenta no tiene campañas de video en el último año: el costo por mil y por vista se fija con el planificador de alcance de Google antes de aprobar.</td></tr>
                 <tr><td><strong>ChatGPT Ads</strong><br><small>Canal nuevo</small></td><td>$1,5M</td><td>$2,5M</td><td><strong>$4,0M</strong></td><td>Presencia en la conversación donde la persona compara programas. Con este monto la prueba se limita a los programas de mayor volumen, menos campañas que en la propuesta de $9,5M. Se mide contra el CRM, no contra lo que reporte la plataforma.</td></tr>
                 <tr><td><strong>Alcance en Meta</strong><br><small>Lo que no va a pantallas</small></td><td>$1,0M</td><td>$1,5M</td><td><strong>$2,5M</strong></td><td>El mismo testimonial en Reels y Stories sobre las zonas de cada sede, con objetivo de alcance. Usa el formato vertical, el placement más eficiente de la cuenta en 2026-2 (Stories). El costo por mil se confirma en la primera ventana contra los $120.030 de las pantallas. Quienes ven el video quedan en un público para el remarketing de enero. Se mide en alcance, frecuencia y reproducciones, no en CPL.</td></tr>
                 <tr><td><strong>Total branding</strong></td><td><strong>$5,0M</strong></td><td><strong>$8,0M</strong></td><td><strong>$13,0M</strong></td><td>Mismo monto y mismas dos ventanas del plan: grados (diciembre) y decisión (enero).</td></tr>
@@ -462,14 +495,145 @@
       </div>
     </section>
 
-    <!-- 10 · Programas -->
-    <section class="slide" data-title="Programas: escalar, sostener, renovar">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s10" data-title="Branding: mensaje de marca">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">10 · Branding: mensaje de marca</p>
+        <div class="slide-top-section">
+          <div class="slide-title-col"><div class="slide-header"><h2>Mensaje de marca</h2></div></div>
+          <div class="slide-desc-col">
+            <p class="subtext">Una idea, tres pilares y un tono distinto en cada ventana</p>
+            <p class="body-text">En 2026-2 el branding compró cobertura sin decir algo propio. Este periodo todo lo que corre en YouTube, alcance en Meta y ChatGPT Ads sale de la misma idea, y la pieza pagada es un testimonial producido con egresados reales. Performance sigue hablando de financiación y cupos; branding habla de lo que pasa después de estudiar.</p>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="callout">
+            <h3>Idea central: «Estudiaste en CESDE. Hoy trabajas en lo tuyo.»</h3>
+            <p>Es la prueba de empleabilidad que la cuenta no tiene (Ángulo 05), contada por egresados reales en su lugar de trabajo y en su ciudad. La promesa se demuestra con personas, no con cifras de la institución.</p>
+          </div>
+          <div class="cards-3" style="margin-top:22px">
+            <div class="flat-card"><span class="tag">Pilar 1</span><h3>Empleabilidad con nombre propio</h3><p>Un egresado real, trabajando en lo que estudió, cuenta cuánto tardó y qué cambió en su vida. Viene del Ángulo 05 y es el centro de la pieza.</p></div>
+            <div class="flat-card"><span class="tag">Pilar 2</span><h3>En tu ciudad</h3><p>Cada versión nombra la sede y muestra un lugar reconocible de Medellín, Bello, Rionegro o Urabá. Viene del Ángulo 06: en Rionegro el mismo video costó más del doble cuando no era local.</p></div>
+            <div class="flat-card"><span class="tag">Pilar 3</span><h3>No vas solo</h3><p>Un asesor acompaña la elección del programa y la forma de pagarlo. En branding se dice como acompañamiento, sin montos ni descuentos; las cifras de financiación quedan para performance (Ángulo 01).</p></div>
+          </div>
+          <h3 style="margin:26px 0 10px">Cómo cambia el mensaje entre las dos ventanas</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th></th><th>Diciembre · grados</th><th>Enero · decisión</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Para quién</strong></td><td>Bachilleres que se gradúan y sus familias (core joven, 15–23 años)</td><td>Quienes están comparando opciones: core joven, trabajador aspiracional (24–35) y adultos que vuelven a estudiar (35+)</td></tr>
+                <tr><td><strong>Pregunta que responde</strong></td><td>«Me gradué, ¿y ahora qué?»</td><td>«¿Dónde estudio este año y cómo lo pago?»</td></tr>
+                <tr><td><strong>Egresado en la pieza</strong></td><td>Joven, de un programa motor: Software, Arte Culinario o Pastelería</td><td>Se suma un egresado adulto, con el Ángulo 04 («Nunca es tarde»)</td></tr>
+                <tr><td><strong>Tono</strong></td><td>Celebración y futuro cercano</td><td>Decisión: concreto, con fecha de inicio de clases</td></tr>
+                <tr><td><strong>Cierre de la pieza</strong></td><td>«Conoce los programas de tu sede»</td><td>«Habla con un asesor», el puente al remarketing de performance del mismo mes</td></tr>
+                <tr><td><strong>ChatGPT Ads</strong></td><td>Respuestas a qué técnico estudiar, cuánto dura y en qué se trabaja al salir</td><td>Respuestas sobre inicio de clases, sedes y financiación con asesor</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cards-2" style="margin-top:22px">
+            <div class="flat-card">
+              <h3>La pieza: un testimonial producido, no UGC</h3>
+              <ul>
+                <li>Grabado por un equipo de producción, con guion aprobado por CESDE y autorización firmada de cada egresado. El contenido UGC/EGC no se pauta: se queda en orgánico.</li>
+                <li>Dos o tres egresados reales: uno joven de un programa motor, uno adulto y, si se consigue, uno de Rionegro o Urabá para las versiones locales.</li>
+                <li>Estructura de 30 segundos: el egresado en su trabajo (0–5 s), qué estudió y cuánto tardó en trabajar (5–20 s), sede y cierre de marca (20–30 s).</li>
+                <li>Cortes: 30 y 15 segundos horizontales para YouTube, 6 segundos para bumper y 15 segundos en vertical 9:16 para Reels y Stories.</li>
+                <li>La producción sale de la línea UGC/EGC (sección 16), que no lleva pauta.</li>
+              </ul>
+            </div>
+            <div class="flat-card">
+              <h3>Lo que el branding no dice</h3>
+              <p>Descuentos, cupos y fechas de cierre. Son mensajes de performance (Ángulos 01 y 02): en branding desgastan la idea y repiten lo que ya pauta Meta.</p>
+              <h3 style="margin-top:22px">Si el testimonial no está listo en diciembre</h3>
+              <p>La ventana de grados arranca con un video del programa grabado en la sede (Ángulo 03, «Así se ve estudiar aquí») y el testimonial entra en enero, la ventana que más pesa ($8,0M).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-sec pl-sec" id="s11" data-title="Branding: metas y medición">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">11 · Branding: metas y medición</p>
+        <div class="slide-top-section">
+          <div class="slide-title-col"><div class="slide-header"><h2>Metas y medición</h2></div></div>
+          <div class="slide-desc-col">
+            <p class="subtext">Cuánta gente, cuántas veces y cómo se sabe si movió la matrícula</p>
+            <p class="body-text">Cada frente tiene una meta de alcance, un mínimo para seguir y una fecha de corte. Ninguno se mide en CPL: el resultado se lee en búsquedas de marca y en leads y matrículas por zona en el CRM, el cruce que 2026-2 dejó pendiente.</p>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-val">~106.000</span><span class="stat-label">Personas alcanzadas en diciembre</span><span class="stat-note">YouTube y alcance en Meta, sumados por frente</span></div>
+            <div class="stat-card"><span class="stat-val">~165.000</span><span class="stat-label">Personas alcanzadas en enero</span><span class="stat-note">La ventana de decisión, con $8,0M</span></div>
+            <div class="stat-card"><span class="stat-val">2 a 3</span><span class="stat-label">Frecuencia por ventana</span><span class="stat-note">Contra 1,02 de Spotify en 2026-2</span></div>
+            <div class="stat-card"><span class="stat-val">15 dic</span><span class="stat-label">Primer corte</span><span class="stat-note">Define cuánto sube cada frente en enero</span></div>
+          </div>
+          <h3 style="margin:26px 0 10px">Metas por frente y ventana</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Frente</th><th>Ventana</th><th class="right">Inversión</th><th class="right">Costo por mil de referencia</th><th class="right">Impresiones</th><th class="right">Personas (frecuencia 2,5)</th><th>Mínimo para seguir</th></tr></thead>
+              <tbody>
+                <tr><td><strong>YouTube</strong></td><td>Dic</td><td class="right">$2,5M</td><td class="right">$15.000</td><td class="right">~167.000</td><td class="right">~66.500</td><td>Costo por mil hasta $20.000 y 25% o más de vistas completas</td></tr>
+                <tr><td><strong>YouTube</strong></td><td>Ene</td><td class="right">$4,0M</td><td class="right">$15.000</td><td class="right">~267.000</td><td class="right">~106.500</td><td>Frecuencia de 2 a 3 en cada sede</td></tr>
+                <tr><td><strong>Alcance en Meta</strong></td><td>Dic</td><td class="right">$1,0M</td><td class="right">$10.200</td><td class="right">~98.000</td><td class="right">~39.000</td><td>10.000 personas o más que vieron 15 segundos del video, para el remarketing de enero</td></tr>
+                <tr><td><strong>Alcance en Meta</strong></td><td>Ene</td><td class="right">$1,5M</td><td class="right">$10.200</td><td class="right">~147.000</td><td class="right">~59.000</td><td>Frecuencia de 2 a 3, sin pasar de 4</td></tr>
+                <tr><td><strong>ChatGPT Ads</strong></td><td>Dic</td><td class="right">$1,5M</td><td class="right">—</td><td class="right">—</td><td class="right">—</td><td>Contactos con parámetro de ChatGPT en el CRM antes del corte</td></tr>
+                <tr><td><strong>ChatGPT Ads</strong></td><td>Ene</td><td class="right">$2,5M</td><td class="right">—</td><td class="right">—</td><td class="right">—</td><td>Costo por contacto en el CRM no mayor al doble del de Google Search de Técnicos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="source-note">El costo por mil de Meta sale de lo que costó la pauta de captación de la cuenta en noviembre: con objetivo de alcance debería salir más barato, así que es un techo. El de YouTube es un supuesto, porque la cuenta no tiene campañas de video en el último año, y se fija con el planificador de alcance de Google antes de activar. Las personas se suman por frente: YouTube y Meta no comparten una cifra de alcance única. Las metas se recalculan con el costo real en el primer corte.</p>
+          <div class="iv-grid-2" style="margin-top:22px">
+            <div class="iv-card">
+              <h3>Personas alcanzadas por sede</h3>
+              <p class="iv-sub">El branding sigue el peso de la inversión de performance por sede, con un piso para Urabá.</p>
+              <div class="table-wrap">
+                <table class="iv-metas" style="min-width:0">
+                  <thead><tr><th>Sede</th><th class="right">Peso</th><th class="right">Diciembre</th><th class="right">Enero</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Medellín</strong></td><td class="right">62%</td><td class="right">~65.500</td><td class="right">~102.500</td></tr>
+                    <tr><td><strong>Bello</strong></td><td class="right">14%</td><td class="right">~15.000</td><td class="right">~23.000</td></tr>
+                    <tr><td><strong>Rionegro</strong></td><td class="right">16%</td><td class="right">~17.000</td><td class="right">~26.500</td></tr>
+                    <tr><td><strong>Urabá</strong></td><td class="right">8%</td><td class="right">~8.500</td><td class="right">~13.000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="iv-sub" style="margin:12px 0 0">Urabá recibe más que su 1,3% de performance porque es sede nueva y la marca todavía no es conocida allí; su inventario en YouTube se valida antes de enero. En Rionegro el mismo video cuesta más, así que su meta es la primera que se revisa en el corte.</p>
+            </div>
+            <div class="iv-card">
+              <h3>Señales de marca</h3>
+              <p class="iv-sub">Lo que se mira además del alcance, en cada ventana.</p>
+              <ul>
+                <li><strong>Búsquedas de marca:</strong> búsquedas con «cesde» por ciudad en Google Ads y en Google Trends, en las semanas de cada ventana frente a las mismas semanas del año anterior. Meta: 10% más en Medellín, Bello y Rionegro; en Urabá se toma como línea base.</li>
+                <li><strong>Vistas completas en YouTube:</strong> 25% o más de las impresiones de la versión de 30 segundos.</li>
+                <li><strong>Público para el remarketing:</strong> quienes vieron 15 segundos o más del testimonial en Meta, listos para las campañas de captación de enero.</li>
+                <li><strong>Contactos directos:</strong> leads con parámetro de YouTube, ChatGPT o alcance en Meta en el CRM. Se cuentan aparte, pero no son la medida principal del branding.</li>
+              </ul>
+            </div>
+          </div>
+          <h3 style="margin:26px 0 10px">El cruce con el CRM por zona, paso a paso</h3>
+          <div class="steps-grid">
+            <div class="step-card"><div class="step-number">01</div><h3>Zona en cada lead</h3><p>Los leads ya traen la ciudad del formulario. Se agrupan en cuatro zonas: Medellín (Valle de Aburrá sin Bello), Bello, Oriente (Rionegro y municipios vecinos) y Urabá.</p></div>
+            <div class="step-card"><div class="step-number">02</div><h3>Parámetros en cada frente</h3><p>Cada anuncio de branding lleva la fuente (youtube, chatgpt o meta) y la ventana en su enlace, para separar en el CRM los contactos directos de branding de los de performance.</p></div>
+            <div class="step-card"><div class="step-number">03</div><h3>Línea base por zona</h3><p>Con el corte del 15 de diciembre se entregan, por zona, los leads y matrículas de las cuatro semanas anteriores a cada ventana y de las mismas semanas del año anterior.</p></div>
+            <div class="step-card"><div class="step-number">04</div><h3>Lectura al cierre</h3><p>Leads por cada millón invertido en performance en la zona, en las semanas de ventana contra la línea base. Si sube donde hubo branding, el frente se repite en 2027-2; si no se mueve, se reemplaza.</p></div>
+          </div>
+          <div class="next-note">
+            <div class="callout-mini"><h3>Reglas del corte del 15 de diciembre</h3><p>Si YouTube pasa de $20.000 por mil o no llega a frecuencia 1,5, $1,0M de enero pasa a alcance en Meta. Si ChatGPT Ads no tiene contactos con parámetro en el CRM, enero baja de $2,5M a $1,0M y la diferencia va al frente con menor costo por persona alcanzada.</p></div>
+            <div class="callout-mini"><h3>Decisión pendiente: una zona de control</h3><p>Dejar un grupo de municipios del Valle de Aburrá sin YouTube ni alcance en Meta durante diciembre separa el efecto del branding del de la temporada. Cuesta algo de alcance en Medellín y es la forma más clara de leer el resultado. Cruce completo: 15 de febrero.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-sec pl-sec" id="s12" data-title="Programas: escalar, sostener, renovar">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">12 · Programas: escalar, sostener, renovar</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Programas</h2></div></div>
           <div class="slide-desc-col">
             <p class="subtext">Lectura basada en el cierre real de 2026-2, no en el plan original</p>
-            <p class="body-text">La oferta 2027-1 está definida en el archivo oficial de matrículas: 38 líneas en Medellín, Bello, Rionegro y Urabá. Esta lectura por CPL real de cierre guía dónde reforzar presupuesto y creatividad primero, no qué ofrecer — y alimenta directamente el modelo de inversión de las secciones 17 y 18.</p>
+            <p class="body-text">La oferta 2027-1 está definida en el archivo oficial de matrículas: 38 líneas en Medellín, Bello, Rionegro y Urabá. Esta lectura por CPL real de cierre guía dónde reforzar presupuesto y creatividad primero, no qué ofrecer — y alimenta directamente el modelo de inversión de las secciones 19 y 20.</p>
           </div>
         </div>
         <div class="content-area">
@@ -501,9 +665,9 @@
       </div>
     </section>
 
-    <!-- 10 · Rol de medios -->
-    <section class="slide" data-title="Rol de medios">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s13" data-title="Rol de medios">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">13 · Rol de medios</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Medios</h2></div></div>
           <div class="slide-desc-col">
@@ -552,18 +716,18 @@
                 <h3>Presencia de marca puntual, sincronizada con la decisión</h3>
                 <div class="panel-grid">
                   <div class="panel-box"><h4>Rol</h4><p>Recordación y cercanía de marca en momentos clave del calendario de matrícula, no presencia continua durante todo el periodo.</p></div>
-                  <div class="panel-box"><h5>Ajuste del periodo</h5><p>Se concentra en dos ventanas — grados (diciembre) y decisión (enero) — y se programa para coincidir con la semana real de decisión, la razón por la que en 2026-2 corrió solo 4 días, desalineado. Los frentes son YouTube, ChatGPT Ads y alcance en Meta, con un testimonial UGC como pieza principal; las pantallas exteriores salen del plan (sección 9).</p></div>
+                  <div class="panel-box"><h5>Ajuste del periodo</h5><p>Se concentra en dos ventanas — grados (diciembre) y decisión (enero) — y se programa para coincidir con la semana real de decisión, la razón por la que en 2026-2 corrió solo 4 días, desalineado. Los frentes son YouTube, ChatGPT Ads y alcance en Meta, con un testimonial producido de egresado como pieza principal; las pantallas exteriores salen del plan (sección 9).</p></div>
                   <div class="panel-box"><h5>Sedes</h5><p>Medellín, Bello y Rionegro, más Urabá (sede nueva): validar el alcance disponible en Urabá para YouTube antes de la ventana de enero.</p></div>
                   <div class="panel-box"><h5>KPI</h5><p>Cruce contra leads y matrículas por zona en el CRM — pendiente en los dos periodos anteriores, agendado para el primer corte de este.</p></div>
                 </div>
               </div>
               <div class="mix-panel" id="mix-organico">
-                <h3>El formato que llena el vacío de testimoniales</h3>
+                <h3>El testimonial, en su versión orgánica</h3>
                 <div class="panel-grid">
-                  <div class="panel-box"><h4>Rol</h4><p>Contenido no pagado (o de bajo impulso) en Meta y TikTok: egresados y estudiantes actuales contando su experiencia real, en formato nativo de cada plataforma.</p></div>
+                  <div class="panel-box"><h4>Rol</h4><p>Contenido no pagado en Meta y TikTok: egresados y estudiantes actuales contando su experiencia real, en formato nativo de cada plataforma.</p></div>
                   <div class="panel-box"><h5>Por qué este formato</h5><p>Más barato de producir, más auténtico, y alimenta directamente el Ángulo 05 — la prueba de empleabilidad que hoy no existe en la cuenta.</p></div>
                   <div class="panel-box"><h5>Formato</h5><p>UGC (contenido de egresados/estudiantes) y EGC (contenido del equipo/asesores), pensado para Reels y TikTok nativo — no piezas de performance readaptadas.</p></div>
-                  <div class="panel-box"><h5>KPI</h5><p>Alcance orgánico y guardados/compartidos; si se impulsa con presupuesto menor, costo por reproducción — nunca el mismo CPL que las campañas de conversión.</p></div>
+                  <div class="panel-box"><h5>KPI</h5><p>Alcance orgánico, guardados y compartidos. No se impulsa con pauta: el contenido pagado de marca es el testimonial producido (sección 10).</p></div>
                 </div>
               </div>
             </div>
@@ -572,9 +736,9 @@
       </div>
     </section>
 
-    <!-- 11 · Meta, oferta y presupuesto -->
-    <section class="slide" data-title="Meta, oferta y presupuesto del periodo">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s14" data-title="Meta, oferta y presupuesto del periodo">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">14 · Meta, oferta y presupuesto del periodo</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Meta / Presupuesto</h2></div></div>
           <div class="slide-desc-col">
@@ -602,15 +766,15 @@
           </div>
           <div class="callout" style="margin-top:22px">
             <h3>Qué sigue: el planteamiento de inversión</h3>
-            <p>Las secciones 13 a 20 reparten los <strong>$189M</strong> por tramo, mes, medio, sede y programa, y terminan con la lectura de viabilidad. El resultado central: con un CPL objetivo definido programa por programa, <strong>la meta cierra si la conversión de lead a matrícula llega a ~9,4%</strong> — cerca del 9% que ya suponía el flow de 2026-2.</p>
+            <p>Las secciones 15 a 22 reparten los <strong>$189M</strong> por tramo, mes, medio, sede y programa, y terminan con la lectura de viabilidad. El resultado central: con un CPL objetivo definido programa por programa, <strong>la meta cierra si la conversión de lead a matrícula llega a ~9,4%</strong> — cerca del 9% que ya suponía el flow de 2026-2.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 12 · Inversión: marco general -->
-    <section class="slide" data-title="Inversión: marco general">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s15" data-title="Inversión: marco general">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">15 · Inversión: marco general</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Inversión</h2></div></div>
           <div class="slide-desc-col">
@@ -630,11 +794,11 @@
               <h3>Presupuesto por mes y por tramo</h3>
               <p class="iv-sub">Millones de pesos. El ancho de cada bloque es proporcional a su inversión.</p>
               <div class="iv-stack" style="height:46px">
-                <div style="--v:28;background:#8a8983" class="on-dark" data-tip="<b>Octubre · $28M</b><br>Arranque sobre el pool de remarketing de septiembre">Oct · 28</div>
-                <div style="--v:32;background:#6e6d68" class="on-dark" data-tip="<b>Noviembre · $32M</b><br>Ventana de prueba de TikTok (gate)">Nov · 32</div>
-                <div style="--v:33;background:#52514e" class="on-dark" data-tip="<b>Diciembre · $33M</b><br>Grados + prima: primera ventana de branding">Dic · 33</div>
-                <div style="--v:54;background:#111" class="on-dark" data-tip="<b>Enero · $54M</b><br>Pico de decisión: máxima presión en todos los frentes">Ene · 54</div>
-                <div style="--v:42;background:#2b2b2a" class="on-dark" data-tip="<b>Febrero · $42M</b><br>Cierre con urgencia real y remarketing">Feb · 42</div>
+                <div style="--v:28;background:var(--tinta-tenue)" data-tip="<b>Octubre · $28M</b><br>Arranque sobre el pool de remarketing de septiembre">Oct · 28</div>
+                <div style="--v:32;background:var(--tinta-suave)" class="on-dark" data-tip="<b>Noviembre · $32M</b><br>Ventana de prueba de TikTok (gate)">Nov · 32</div>
+                <div style="--v:33;background:var(--tinta-secundaria)" class="on-dark" data-tip="<b>Diciembre · $33M</b><br>Grados + prima: primera ventana de branding">Dic · 33</div>
+                <div style="--v:54;background:var(--lima)" data-tip="<b>Enero · $54M</b><br>Pico de decisión: máxima presión en todos los frentes">Ene · 54</div>
+                <div style="--v:42;background:var(--sumi)" class="on-dark" data-tip="<b>Febrero · $42M</b><br>Cierre con urgencia real y remarketing">Feb · 42</div>
               </div>
               <div class="iv-tramos" style="grid-template-columns:93fr 96fr;padding-left:0;padding-right:0">
                 <div class="iv-tramo">Tramo 1 · $93M <span>· 49%</span></div>
@@ -646,8 +810,8 @@
               <p class="iv-sub">Branding no se mide por CPL: su producto es recordación y prueba social.</p>
               <div class="iv-stack" style="height:46px">
                 <div style="--v:166.5;background:var(--ink)" class="on-dark" data-tip="<b>Performance · $166,5M (88,1%)</b><br>Meta $123M · Google $34M · TikTok $9,5M">Performance · $166,5M · 88,1%</div>
-                <div style="--v:13;background:var(--c-dooh)" class="on-dark" data-tip="<b>Branding táctico · $13,0M (6,9%)</b><br>Dos ventanas: grados (dic) y decisión (ene)"></div>
-                <div style="--v:9.5;background:var(--c-ugc)" data-tip="<b>UGC/EGC · $9,5M (5,0%)</b><br>Producción + impulso puntual en Meta y TikTok">UGC</div>
+                <div style="--v:13;background:var(--c-dooh)" data-tip="<b>Branding táctico · $13,0M (6,9%)</b><br>Dos ventanas: grados (dic) y decisión (ene)"></div>
+                <div style="--v:9.5;background:var(--c-ugc)" data-tip="<b>UGC/EGC · $9,5M (5,0%)</b><br>Producción del testimonial y del contenido orgánico, sin pauta">UGC</div>
               </div>
               <div class="iv-legend">
                 <span><i style="background:var(--ink)"></i>Performance $166,5M</span>
@@ -664,9 +828,9 @@
       </div>
     </section>
 
-    <!-- 13 · Inversión por medio -->
-    <section class="slide" data-title="Inversión por medio">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s16" data-title="Inversión por medio">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">16 · Inversión por medio</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Por medio</h2></div></div>
           <div class="slide-desc-col">
@@ -682,16 +846,16 @@
               <div class="iv-stack">
                 <div style="--v:63.3;background:var(--c-meta)" data-tip="<b>Meta · 63,3%</b><br>$107M en el plan 2026-2">Meta 63,3%</div>
                 <div style="--v:17.8;background:var(--c-google)" class="on-dark" data-tip="<b>Google · 17,8%</b><br>$30M en el plan 2026-2">Google 17,8%</div>
-                <div style="--v:7.1;background:var(--c-tiktok)" data-tip="<b>TikTok · 7,1%</b><br>$12M en el plan 2026-2">7,1%</div>
-                <div style="--v:11.8;background:var(--c-dooh)" class="on-dark" data-tip="<b>Branding · 11,8%</b><br>$20M en el plan 2026-2">11,8%</div>
+                <div style="--v:7.1;background:var(--c-tiktok)" class="on-dark" data-tip="<b>TikTok · 7,1%</b><br>$12M en el plan 2026-2">7,1%</div>
+                <div style="--v:11.8;background:var(--c-dooh)" data-tip="<b>Branding · 11,8%</b><br>$20M en el plan 2026-2">11,8%</div>
               </div>
             </div>
             <div class="iv-stack-row"><strong>2027-1<br><small style="font-weight:500;color:var(--ink-3)">$189M</small></strong>
               <div class="iv-stack">
                 <div style="--v:65.1;background:var(--c-meta)" data-tip="<b>Meta · 65,1% · $123,0M</b>">Meta 65,1%</div>
                 <div style="--v:18;background:var(--c-google)" class="on-dark" data-tip="<b>Google · 18,0% · $34,0M</b>">Google 18,0%</div>
-                <div style="--v:5;background:var(--c-tiktok)" data-tip="<b>TikTok · 5,0% · $9,5M</b><br>Condicionado al gate de noviembre">5,0%</div>
-                <div style="--v:6.9;background:var(--c-dooh)" class="on-dark" data-tip="<b>Branding · 6,9% · $13,0M</b><br>Dos ventanas tácticas">6,9%</div>
+                <div style="--v:5;background:var(--c-tiktok)" class="on-dark" data-tip="<b>TikTok · 5,0% · $9,5M</b><br>Condicionado al gate de noviembre">5,0%</div>
+                <div style="--v:6.9;background:var(--c-dooh)" data-tip="<b>Branding · 6,9% · $13,0M</b><br>Dos ventanas tácticas">6,9%</div>
                 <div style="--v:5;background:var(--c-ugc)" data-tip="<b>UGC/EGC · 5,0% · $9,5M</b><br>Línea nueva">5,0%</div>
               </div>
             </div>
@@ -708,7 +872,7 @@
                 <tr><td><strong>Google Ads</strong></td><td class="right">17,8%</td><td class="right">18,0%</td><td class="right"><strong>$34,0M</strong></td><td class="right">=</td><td>Único frente de intención activa. Sin histórico en los reportes: el primer corte lo valida con dato real.</td></tr>
                 <tr><td><strong>TikTok Ads</strong></td><td class="right">7,1%</td><td class="right">5,0%</td><td class="right"><strong>$9,5M</strong></td><td class="right">−2,1 pp</td><td>El CPL subió 36% entre mayo y julio sin refresco de creatividad. Entra con una ventana de prueba en noviembre y solo escala si la pasa.</td></tr>
                 <tr><td><strong>Branding</strong></td><td class="right">11,8%</td><td class="right">6,9%</td><td class="right"><strong>$13,0M</strong></td><td class="right">−4,9 pp</td><td>En 2026-2 corrió 4 días, fuera de la semana de decisión, y sin cruce contra CRM. Ahora son dos ventanas tácticas: grados (diciembre) y decisión (enero).</td></tr>
-                <tr><td><strong>UGC/EGC</strong></td><td class="right">—</td><td class="right">5,0%</td><td class="right"><strong>$9,5M</strong></td><td class="right">Nuevo</td><td>Llena el vacío de testimoniales y prueba de empleabilidad (Ángulo 05). Producción + impulso puntual.</td></tr>
+                <tr><td><strong>UGC/EGC</strong></td><td class="right">—</td><td class="right">5,0%</td><td class="right"><strong>$9,5M</strong></td><td class="right">Nuevo</td><td>Llena el vacío de testimoniales y prueba de empleabilidad (Ángulo 05). Producción del testimonial que usa el branding y del contenido orgánico; no lleva pauta.</td></tr>
               </tbody>
             </table>
           </div>
@@ -716,25 +880,25 @@
             <h3>Dentro de Meta: en qué se van los $123M</h3>
             <p class="iv-sub">Reparto interno propuesto, a validar en el primer corte.</p>
             <div class="iv-stack" style="height:40px">
-              <div style="--v:70;background:#8a5d00" class="on-dark" data-tip="<b>Formularios por programa · 70% · $86,1M</b><br>Formulario corto, Stories primero">70%</div>
-              <div style="--v:12;background:#b97f00" class="on-dark" data-tip="<b>WhatsApp con financiación · 12% · $14,8M</b><br>Ángulo 01: cómo pagarlo, con un asesor">12%</div>
-              <div style="--v:10;background:var(--c-meta)" data-tip="<b>Remarketing · 10% · $12,3M</b><br>Pool de septiembre + base CRM no matriculada">10%</div>
-              <div style="--v:8;background:#f6c969" data-tip="<b>Urgencia de cierre · 8% · $9,8M</b><br>Ángulo 02: quedan cupos, fechas reales">8%</div>
+              <div style="--v:70;background:var(--lima)" data-tip="<b>Formularios por programa · 70% · $86,1M</b><br>Formulario corto, Stories primero">70%</div>
+              <div style="--v:12;background:var(--sumi)" class="on-dark" data-tip="<b>WhatsApp con financiación · 12% · $14,8M</b><br>Ángulo 01: cómo pagarlo, con un asesor">12%</div>
+              <div style="--v:10;background:var(--tinta-tenue)" data-tip="<b>Remarketing · 10% · $12,3M</b><br>Pool de septiembre + base CRM no matriculada">10%</div>
+              <div style="--v:8;background:var(--piedra-borde)" data-tip="<b>Urgencia de cierre · 8% · $9,8M</b><br>Ángulo 02: quedan cupos, fechas reales">8%</div>
             </div>
             <div class="iv-legend">
-              <span><i style="background:#8a5d00"></i>Formularios por programa $86,1M</span>
-              <span><i style="background:#b97f00"></i>WhatsApp con financiación $14,8M</span>
-              <span><i class="sw-meta"></i>Remarketing $12,3M</span>
-              <span><i style="background:#f6c969"></i>Urgencia de cierre $9,8M</span>
+              <span><i style="background:var(--lima)"></i>Formularios por programa $86,1M</span>
+              <span><i style="background:var(--sumi)"></i>WhatsApp con financiación $14,8M</span>
+              <span><i style="background:var(--tinta-tenue)"></i>Remarketing $12,3M</span>
+              <span><i style="background:var(--piedra-borde)"></i>Urgencia de cierre $9,8M</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 14 · Flow mensual -->
-    <section class="slide" data-title="Flow mensual por medio">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s17" data-title="Flow mensual por medio">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">17 · Flow mensual por medio</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Flow mensual</h2></div></div>
           <div class="slide-desc-col">
@@ -758,26 +922,26 @@
               <div class="iv-col"><div class="iv-col-total">$32M</div><div class="iv-col-bar" style="--t:32">
                 <div style="--v:21;background:var(--c-meta)" data-tip="<b>Noviembre · Meta</b><br>$21,0M">21,0</div>
                 <div style="--v:6;background:var(--c-google)" class="on-dark" data-tip="<b>Noviembre · Google</b><br>$6,0M">6,0</div>
-                <div style="--v:2;background:var(--c-tiktok)" data-tip="<b>Noviembre · TikTok</b><br>$2,0M · ventana de prueba con creatividad nueva"></div>
+                <div style="--v:2;background:var(--c-tiktok)" class="on-dark" data-tip="<b>Noviembre · TikTok</b><br>$2,0M · ventana de prueba con creatividad nueva"></div>
                 <div style="--v:3;background:var(--c-ugc)" data-tip="<b>Noviembre · UGC/EGC</b><br>$3,0M">3,0</div>
               </div></div>
               <div class="iv-col"><div class="iv-col-total">$33M</div><div class="iv-col-bar" style="--t:33">
                 <div style="--v:20.5;background:var(--c-meta)" data-tip="<b>Diciembre · Meta</b><br>$20,5M · sostiene sin escalar (CPM navideño)">20,5</div>
                 <div style="--v:6.5;background:var(--c-google)" class="on-dark" data-tip="<b>Diciembre · Google</b><br>$6,5M">6,5</div>
-                <div style="--v:5;background:var(--c-dooh)" class="on-dark" data-tip="<b>Diciembre · Branding</b><br>$5,0M · ventana 1: temporada de grados">5,0</div>
+                <div style="--v:5;background:var(--c-dooh)" data-tip="<b>Diciembre · Branding</b><br>$5,0M · ventana 1: temporada de grados">5,0</div>
                 <div style="--v:1;background:var(--c-ugc)" data-tip="<b>Diciembre · UGC/EGC</b><br>$1,0M"></div>
               </div></div>
               <div class="iv-col"><div class="iv-col-total">$54M</div><div class="iv-col-bar" style="--t:54">
                 <div style="--v:31.5;background:var(--c-meta)" data-tip="<b>Enero · Meta</b><br>$31,5M">31,5</div>
                 <div style="--v:9;background:var(--c-google)" class="on-dark" data-tip="<b>Enero · Google</b><br>$9,0M">9,0</div>
-                <div style="--v:4.5;background:var(--c-tiktok)" data-tip="<b>Enero · TikTok</b><br>$4,5M · escala solo si pasó el gate">4,5</div>
-                <div style="--v:8;background:var(--c-dooh)" class="on-dark" data-tip="<b>Enero · Branding</b><br>$8,0M · ventana 2: semana de decisión">8,0</div>
+                <div style="--v:4.5;background:var(--c-tiktok)" class="on-dark" data-tip="<b>Enero · TikTok</b><br>$4,5M · escala solo si pasó el gate">4,5</div>
+                <div style="--v:8;background:var(--c-dooh)" data-tip="<b>Enero · Branding</b><br>$8,0M · ventana 2: semana de decisión">8,0</div>
                 <div style="--v:1;background:var(--c-ugc)" data-tip="<b>Enero · UGC/EGC</b><br>$1,0M"></div>
               </div></div>
               <div class="iv-col"><div class="iv-col-total">$42M</div><div class="iv-col-bar" style="--t:42">
                 <div style="--v:31.5;background:var(--c-meta)" data-tip="<b>Febrero · Meta</b><br>$31,5M · urgencia de cierre">31,5</div>
                 <div style="--v:7.5;background:var(--c-google)" class="on-dark" data-tip="<b>Febrero · Google</b><br>$7,5M">7,5</div>
-                <div style="--v:3;background:var(--c-tiktok)" data-tip="<b>Febrero · TikTok</b><br>$3,0M">3,0</div>
+                <div style="--v:3;background:var(--c-tiktok)" class="on-dark" data-tip="<b>Febrero · TikTok</b><br>$3,0M">3,0</div>
               </div></div>
             </div>
             <div class="iv-col-labels">
@@ -810,9 +974,9 @@
       </div>
     </section>
 
-    <!-- 15 · Inversión por sede -->
-    <section class="slide" data-title="Inversión por sede">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s18" data-title="Inversión por sede">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">18 · Inversión por sede</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Por sede</h2></div></div>
           <div class="slide-desc-col">
@@ -868,9 +1032,9 @@
       </div>
     </section>
 
-    <!-- 16 · Pesos por programa -->
-    <section class="slide" data-title="Pesos por programa: relevancia y dificultad">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s19" data-title="Pesos por programa: relevancia y dificultad">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">19 · Pesos por programa: relevancia y dificultad</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Pesos</h2></div></div>
           <div class="slide-desc-col">
@@ -889,8 +1053,8 @@
             </div>
             <div class="iv-scatter-wrap"><svg class="iv-scatter" id="ivScatter" viewBox="0 0 1000 420" role="img" aria-label="Dispersión de programas: meta de estudiantes contra CPL real 2026-2, tamaño por inversión"></svg></div>
             <div class="iv-legend">
-              <span><i style="background:var(--ink-2);border-radius:50%"></i>Programa con histórico 2026-2</span>
-              <span><i style="background:#fff;border:1.5px dashed var(--ink-2);border-radius:50%"></i>Programa nuevo (CPL de referencia $6.462)</span>
+              <span><i class="iv-sw-dot"></i>Programa con histórico 2026-2</span>
+              <span><i class="iv-sw-nuevo"></i>Programa nuevo (CPL de referencia $6.462)</span>
               <span>Tamaño = inversión propuesta</span>
             </div>
           </div>
@@ -904,9 +1068,9 @@
       </div>
     </section>
 
-    <!-- 17 · Flow por programa -->
-    <section class="slide" data-title="Flow de inversión por programa">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s20" data-title="Flow de inversión por programa">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">20 · Flow de inversión por programa</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Por programa</h2></div></div>
           <div class="slide-desc-col">
@@ -945,9 +1109,9 @@
       </div>
     </section>
 
-    <!-- 18 · Retos -->
-    <section class="slide" data-title="Retos de la inversión">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s21" data-title="Retos de la inversión">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">21 · Retos de la inversión</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Retos</h2></div></div>
           <div class="slide-desc-col">
@@ -990,9 +1154,9 @@
       </div>
     </section>
 
-    <!-- 19 · Viabilidad -->
-    <section class="slide" data-title="Viabilidad y reglas de reasignación">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s22" data-title="Viabilidad y reglas de reasignación">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">22 · Viabilidad y reglas de reasignación</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Viabilidad</h2></div></div>
           <div class="slide-desc-col">
@@ -1017,25 +1181,25 @@
             <table class="iv-heat">
               <colgroup><col style="width:21%"><col style="width:13%"><col span="5" style="width:13.2%"></colgroup>
               <thead>
-                <tr><th rowspan="2" style="vertical-align:bottom">Si cada lead nos cuesta…</th><th rowspan="2" class="right" style="vertical-align:bottom">…compramos</th><th colspan="5" class="center" style="border-bottom:1px solid var(--gris-borde)">…y este % de los leads se matricula, salen estos estudiantes:</th></tr>
+                <tr><th rowspan="2" style="vertical-align:bottom">Si cada lead nos cuesta…</th><th rowspan="2" class="right" style="vertical-align:bottom">…compramos</th><th colspan="5" class="center" style="border-bottom:1px solid var(--piedra)">…y este % de los leads se matricula, salen estos estudiantes:</th></tr>
                 <tr><th class="center">5%</th><th class="center">6%</th><th class="center">7,5%</th><th class="center">9%</th><th class="center">10%</th></tr>
               </thead>
               <tbody>
                 <tr><td><strong>$6.804</strong><br><small>Como cerró 2026-2</small></td><td class="right">24.469 leads</td><td class="cell no">1.223<small>33% de la meta</small></td><td class="cell no">1.468<small>39%</small></td><td class="cell no">1.835<small>49%</small></td><td class="cell no">2.202<small>59%</small></td><td class="cell no">2.447<small>65%</small></td></tr>
                 <tr><td><strong>$5.000</strong><br><small>Mejora parcial</small></td><td class="right">33.300 leads</td><td class="cell no">1.665<small>44%</small></td><td class="cell no">1.998<small>53%</small></td><td class="cell no">2.498<small>67%</small></td><td class="cell no">2.997<small>80%</small></td><td class="cell no">3.330<small>89%</small></td></tr>
-                <tr class="iv-base"><td><strong>$4.160</strong><br><span class="tag green" style="margin-top:4px">Objetivo de esta ruta</span></td><td class="right">40.028 leads</td><td class="cell no">2.001<small>53%</small></td><td class="cell no">2.402<small>64%</small></td><td class="cell no">3.002<small>80%</small></td><td class="cell near">3.603<small>96% · casi</small></td><td class="cell ok">4.003<small>107% · ✓ cumple</small></td></tr>
-                <tr><td><strong>$3.500</strong><br><small>Escenario optimista</small></td><td class="right">47.571 leads</td><td class="cell no">2.379<small>64%</small></td><td class="cell no">2.854<small>76%</small></td><td class="cell near">3.568<small>95% · casi</small></td><td class="cell ok">4.281<small>114% · ✓ cumple</small></td><td class="cell ok">4.757<small>127% · ✓ cumple</small></td></tr>
+                <tr class="iv-base"><td><strong>$4.160</strong><br><span class="tag green" style="margin-top:4px">Objetivo de esta ruta</span></td><td class="right">40.028 leads</td><td class="cell no">2.001<small>53%</small></td><td class="cell no">2.402<small>64%</small></td><td class="cell no">3.002<small>80%</small></td><td class="cell near">3.603<small>96% · casi</small></td><td class="cell ok">4.003<small>107% · cumple</small></td></tr>
+                <tr><td><strong>$3.500</strong><br><small>Escenario optimista</small></td><td class="right">47.571 leads</td><td class="cell no">2.379<small>64%</small></td><td class="cell no">2.854<small>76%</small></td><td class="cell near">3.568<small>95% · casi</small></td><td class="cell ok">4.281<small>114% · cumple</small></td><td class="cell ok">4.757<small>127% · cumple</small></td></tr>
               </tbody>
             </table>
           </div>
           <div class="iv-legend" style="margin-top:10px">
-            <span><i style="background:#dff3df;box-shadow:inset 0 0 0 2px var(--ok)"></i>✓ Cumple la meta de 3.743</span>
-            <span><i style="background:#fff1cc;box-shadow:inset 0 0 0 2px var(--warn)"></i>Casi: a menos del 10% de la meta</span>
-            <span><i style="background:var(--gris-claro);border:1px solid var(--gris-borde)"></i>No alcanza</span>
+            <span><i class="iv-sw-ok"></i>Cumple la meta de 3.743</span>
+            <span><i class="iv-sw-near"></i>Casi: a menos del 10% de la meta</span>
+            <span><i class="iv-sw-no"></i>No alcanza</span>
           </div>
           <div class="callout" style="margin-top:18px">
             <h3>En una frase: ninguna de las dos palancas alcanza sola</h3>
-            <p>Si el CPL se queda como en 2026-2, <strong>ni con 10% de conversión llegamos</strong> (la primera fila no tiene celdas verdes). Y si el CPL baja pero la conversión se queda en 5–6%, tampoco. La meta se cumple cuando pasan las dos cosas: <strong>CPL cerca de $4.160</strong> (reto de pauta y creatividad) <strong>y al menos 9,4% de los leads matriculados</strong> (reto comercial, con el SLA de respuesta). El 9% no es un número inventado: es la conversión que ya suponía el flow de 2026-2.</p>
+            <p>Si el CPL se queda como en 2026-2, <strong>ni con 10% de conversión llegamos</strong> (la primera fila no tiene celdas que cumplan). Y si el CPL baja pero la conversión se queda en 5–6%, tampoco. La meta se cumple cuando pasan las dos cosas: <strong>CPL cerca de $4.160</strong> (reto de pauta y creatividad) <strong>y al menos 9,4% de los leads matriculados</strong> (reto comercial, con el SLA de respuesta). El 9% no es un número inventado: es la conversión que ya suponía el flow de 2026-2.</p>
           </div>
           <div class="timeline-container" style="margin-top:20px">
             <div class="timeline-item"><div class="timeline-header"><h3>1. Corte quincenal por programa</h3><div class="timeline-tags"><span class="tl-tag highlight">Cada 15 días</span></div></div><p>CPL real contra CPL objetivo, más la calidad del lead en CRM. Es la unidad de decisión: el programa, no la campaña.</p></div>
@@ -1047,9 +1211,9 @@
       </div>
     </section>
 
-    <!-- 20 · Próximos pasos -->
-    <section class="slide" data-title="Decisiones pendientes y próximos pasos">
-      <div class="slide-inner">
+    <section class="ad-sec pl-sec" id="s23" data-title="Decisiones pendientes y próximos pasos">
+      <div class="ad-wrap">
+        <p class="ad-eyebrow pl-num">23 · Decisiones pendientes y próximos pasos</p>
         <div class="slide-top-section">
           <div class="slide-title-col"><div class="slide-header"><h2>Próximos pasos</h2></div></div>
           <div class="slide-desc-col">
@@ -1059,12 +1223,12 @@
         </div>
         <div class="content-area">
           <div class="steps-grid">
-            <div class="step-card"><div class="step-number">01</div><h3>Validar el reparto de inversión</h3><p>Aprobar con el cliente la curva mensual, el mix por medio y el reparto por programa (secciones 13 a 18), y preparar Urabá con foto y video propios desde el arranque.</p></div>
-            <div class="step-card"><div class="step-number">02</div><h3>Producir el banco de piezas faltante</h3><p>Testimonial de egresado (UGC/EGC), pieza para el segmento 35+ y fotografía/video propio para Rionegro (y toda sede sin registro local).</p></div>
+            <div class="step-card"><div class="step-number">01</div><h3>Validar el reparto de inversión</h3><p>Aprobar con el cliente la curva mensual, el mix por medio y el reparto por programa (secciones 15 a 20), y preparar Urabá con foto y video propios desde el arranque.</p></div>
+            <div class="step-card"><div class="step-number">02</div><h3>Producir el banco de piezas faltante</h3><p>Testimonial producido con egresados reales (la pieza de branding), pieza para el segmento 35+ y fotografía/video propio para Rionegro (y toda sede sin registro local).</p></div>
             <div class="step-card"><div class="step-number">03</div><h3>Definir el SLA comercial post-transferencia</h3><p>Es el fix de mayor ROI detectado en todo el semestre y no depende de la pauta: compromiso de tiempo de respuesta, reintento automático y escalamiento.</p></div>
             <div class="step-card"><div class="step-number">04</div><h3>Montar campañas con las reglas fijas</h3><p>Formulario corto, Stories priorizado, mensaje de financiación con asesor y urgencia calendarizada para el cierre del ciclo.</p></div>
-            <div class="step-card"><div class="step-number">05</div><h3>Activar branding táctico y contenido orgánico</h3><p>Programar las dos ventanas de branding (grados en diciembre, decisión en enero), montar YouTube y ChatGPT Ads con el testimonial UGC y arrancar la producción UGC/EGC en Meta y TikTok.</p></div>
-            <div class="step-card"><div class="step-number">06</div><h3>Primer corte con cruce a CRM</h3><p>A los 7–10 días de activación: CPL real contra CPL objetivo por programa (sección 18), calidad de lead y — por primera vez — cruce de leads y matrículas por zona contra la inversión de branding.</p></div>
+            <div class="step-card"><div class="step-number">05</div><h3>Activar branding táctico y contenido orgánico</h3><p>Programar las dos ventanas de branding (grados en diciembre, decisión en enero), montar YouTube y alcance en Meta con el testimonial producido, activar ChatGPT Ads y publicar el contenido UGC/EGC en orgánico.</p></div>
+            <div class="step-card"><div class="step-number">06</div><h3>Primer corte con cruce a CRM</h3><p>A los 7–10 días de activación: CPL real contra CPL objetivo por programa (sección 20), calidad de lead y — por primera vez — cruce de leads y matrículas por zona contra la inversión de branding.</p></div>
           </div>
           <div class="next-note">
             <div class="callout-mini"><h3>La decisión que falta</h3><p>Aprobar el planteamiento de inversión. Meta, oferta, sedes y presupuesto ya están cerrados; el reparto mensual y por programa es la propuesta de esta ruta.</p></div>
@@ -1074,57 +1238,17 @@
       </div>
     </section>
 
-  </div>
-
-  <div class="nav-controls">
-    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Anterior</button>
-    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente</button>
-  </div>
-  <div class="slide-counter" id="slideCounter"></div>
-  <div class="progress-bar" id="progressBar"></div>
+  </main>
+  <footer class="ad-foot"><div class="ad-foot__in"><span>Adcom · Área digital</span><span>CESDE · Plan de Técnicos 2027-1</span></div></footer>
   <div id="ivTip" hidden></div>
 
   <script>
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    let currentSlide = 0;
-
-    function updateSlide() {
-      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-      document.getElementById('prevBtn').disabled = currentSlide === 0;
-      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
-      document.getElementById('progressBar').style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
-      document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + slides.length;
-    }
-    function changeSlide(dir) {
-      const next = currentSlide + dir;
-      if (next >= 0 && next < slides.length) { currentSlide = next; updateSlide(); }
-    }
-    function goToSlide(i) { currentSlide = i; updateSlide(); toggleIndex(false); }
-    function toggleIndex(force) {
-      const modal = document.getElementById('indexModal');
-      const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
-      modal.classList.toggle('open', open);
-    }
-    function buildIndex() {
-      const list = document.getElementById('indexList');
-      slides.forEach((s, i) => {
-        const li = document.createElement('li');
-        li.textContent = String(i + 1).padStart(2, '0') + ' · ' + s.dataset.title;
-        li.onclick = () => goToSlide(i);
-        list.appendChild(li);
-      });
-    }
     function showMix(id, btn) {
       document.querySelectorAll('.mix-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
       document.querySelectorAll('.mix-panel').forEach(p => p.classList.remove('active'));
       document.getElementById('mix-' + id).classList.add('active');
     }
-    document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') changeSlide(1);
-      if (e.key === 'ArrowLeft') changeSlide(-1);
-      if (e.key === 'Escape') toggleIndex(false);
-    });
 
     // --- Modelo de inversión 2027-1 (mismo cálculo que el anexo de trabajo) ---
     const PERF = 166.5e6, REF_NUEVO = 6462;
@@ -1160,10 +1284,11 @@
     PROG.forEach(r => { r.inv = PERF * r.w / W; r.leads = r.inv / r.obj; });
     const MAX_INV = Math.max(...PROG.map(r => r.inv));
 
+    const tok = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
     const cop = v => '$' + Math.round(v).toLocaleString('es-CO');
     const mill = v => '$' + (v / 1e6).toLocaleString('es-CO', { minimumFractionDigits:1, maximumFractionDigits:1 }) + 'M';
     const int = v => Math.round(v).toLocaleString('es-CO');
-    const TAG = { Eficiente:'light', Medio:'gray', Reto:'green', Nuevo:'' };
+    const TAG = { Eficiente:'light', Medio:'gray', Reto:'green', Nuevo:'' }; // light = línea sumi, green = relleno sumi
     const tipOf = r => `<b>${r.p}</b><br>${r.s} · ${int(r.m)} estudiantes<br>CPL 2026-2: ${r.c ? cop(r.c) : 'sin histórico'} → objetivo ${cop(r.obj)}<br>Inversión: ${mill(r.inv)} · ${int(r.leads)} leads`;
 
     // Flow por programa
@@ -1203,18 +1328,18 @@
       const X = v => L + v / 400 * pw, Y = v => T + ph - v / 15000 * ph;
       const TH_X = 140, TH_Y = 6804;
       let g = '';
-      for (let v = 0; v <= 15000; v += 3000) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecebe7"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8a8983">${cop(v)}</text>`;
-      for (let v = 0; v <= 400; v += 100) g += `<text x="${X(v)}" y="${T + ph + 20}" text-anchor="middle" font-size="11" fill="#8a8983">${v}</text>`;
-      g += `<line x1="${L}" x2="${Wd - R}" y1="${T + ph}" y2="${T + ph}" stroke="#8a8983"/>`;
-      g += `<line x1="${X(TH_X)}" x2="${X(TH_X)}" y1="${T}" y2="${T + ph}" stroke="#9e9e9e" stroke-dasharray="4 4"/>`;
-      g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(TH_Y)}" y2="${Y(TH_Y)}" stroke="#9e9e9e" stroke-dasharray="4 4"/>`;
-      g += `<text x="${X(TH_X) + 24}" y="${Y(TH_Y) + 14}" font-size="10.5" fill="#8a8983">CPL real ponderado $6.804</text>`;
-      g += `<text x="${X(TH_X) + 5}" y="${T + ph - 6}" font-size="10.5" fill="#8a8983">140 estudiantes</text>`;
-      const q = (x, y, a, t) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-weight="700" fill="#52514e">${t}</text>`;
+      for (let v = 0; v <= 15000; v += 3000) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${tok('piedra')}"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="${tok('tinta-suave')}">${cop(v)}</text>`;
+      for (let v = 0; v <= 400; v += 100) g += `<text x="${X(v)}" y="${T + ph + 20}" text-anchor="middle" font-size="11" fill="${tok('tinta-suave')}">${v}</text>`;
+      g += `<line x1="${L}" x2="${Wd - R}" y1="${T + ph}" y2="${T + ph}" stroke="${tok('tinta-suave')}"/>`;
+      g += `<line x1="${X(TH_X)}" x2="${X(TH_X)}" y1="${T}" y2="${T + ph}" stroke="${tok('tinta-tenue')}" stroke-dasharray="4 4"/>`;
+      g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(TH_Y)}" y2="${Y(TH_Y)}" stroke="${tok('tinta-tenue')}" stroke-dasharray="4 4"/>`;
+      g += `<text x="${X(TH_X) + 24}" y="${Y(TH_Y) + 14}" font-size="10.5" fill="${tok('tinta-suave')}">CPL real ponderado $6.804</text>`;
+      g += `<text x="${X(TH_X) + 5}" y="${T + ph - 6}" font-size="10.5" fill="${tok('tinta-suave')}">140 estudiantes</text>`;
+      const q = (x, y, a, t) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-weight="700" fill="${tok('tinta-secundaria')}">${t}</text>`;
       g += q(Wd - R - 4, T + 14, 'end', 'Retos críticos') + q(L + 8, T + 14, 'start', 'Retos de sede y nicho');
       g += q(Wd - R - 4, T + ph - 22, 'end', 'Motores') + q(L + 8, T + ph - 22, 'start', 'Eficientes de nicho');
-      g += `<text x="${L + pw / 2}" y="${Ht - 10}" text-anchor="middle" font-size="12" fill="#52514e">Relevancia · estudiantes esperados 2027-1</text>`;
-      g += `<text transform="translate(16 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#52514e">Dificultad · CPL real 2026-2</text>`;
+      g += `<text x="${L + pw / 2}" y="${Ht - 10}" text-anchor="middle" font-size="12" fill="${tok('tinta-secundaria')}">Relevancia · estudiantes esperados 2027-1</text>`;
+      g += `<text transform="translate(16 ${T + ph / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="${tok('tinta-secundaria')}">Dificultad · CPL real 2026-2</text>`;
       const LABELS = { 'Medellín|Desarrollo de Software':'d', 'Medellín|Asistente Administrativo':'r', 'Medellín|Diseño Gráfico':'r',
         'Medellín|Pastelería y Arte Dulce':'r', 'Medellín|Arte Culinario':'r', 'Medellín|Contaduría':'r', 'Bello|Asistente Administrativo':'r',
         'Rionegro|Análisis y Desarrollo de Software':'r', 'Medellín|Mercadeo':'l' };
@@ -1223,11 +1348,11 @@
         const cx = X(r.m), cy = Y(r.c || REF_NUEVO), rad = 5 + Math.sqrt(r.inv / MAX_INV) * 15;
         const nuevo = r.c === null;
         g += `<circle class="iv-dot" data-sede="${r.s}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}"
-               fill="${nuevo ? '#ffffff' : '#52514e'}" fill-opacity="${nuevo ? 1 : .82}" stroke="${nuevo ? '#52514e' : '#ffffff'}"
+               fill="${nuevo ? tok('papel') : tok('tinta-secundaria')}" fill-opacity="${nuevo ? 1 : .82}" stroke="${nuevo ? tok('tinta-secundaria') : tok('papel')}"
                stroke-width="${nuevo ? 1.5 : 2}" ${nuevo ? 'stroke-dasharray="3 2"' : ''} data-tip="${tipOf(r).replace(/"/g, '&quot;')}"/>`;
         const side = LABELS[r.s + '|' + r.p];
         if (side) g += `<text class="iv-dot" data-sede="${r.s}" x="${(side === 'r' ? cx + rad + 5 : side === 'd' ? cx : cx - rad - 5).toFixed(1)}" y="${(side === 'd' ? cy + rad + 14 : cy + 4).toFixed(1)}"
-               text-anchor="${side === 'r' ? 'start' : side === 'd' ? 'middle' : 'end'}" font-size="11" fill="#111" style="pointer-events:none">${short(r)}</text>`;
+               text-anchor="${side === 'r' ? 'start' : side === 'd' ? 'middle' : 'end'}" font-size="11" fill="${tok('sumi')}" style="pointer-events:none">${short(r)}</text>`;
       });
       svg.innerHTML = g;
     }
@@ -1250,8 +1375,6 @@
 
     renderFlow();
     renderScatter();
-    buildIndex();
-    updateSlide();
   </script>
 </body>
 </html>
