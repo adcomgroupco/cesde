@@ -6,7 +6,7 @@
 <title>CESDE | Seguimiento semanal</title>
 <link rel="stylesheet" href="../assets/ds/fonts.css">
 <link rel="stylesheet" href="../assets/css/adcom-v2.css?v=20261128">
-<link rel="stylesheet" href="../assets/css/informe.css?v=20261204">
+<link rel="stylesheet" href="../assets/css/informe.css?v=20261204-2">
 <link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
 <link rel="apple-touch-icon" href="../assets/ds/logos/apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -213,7 +213,7 @@ body{margin:0}
         <span class="tb-ultima" id="last-upd"></span>
       </div>
       <div class="ad-filtros">
-        <label>Formación<select id="f-form" onchange="onSel('form')"><option value="">Técnicos y empresas</option><option>Técnicos</option><option>Empresas</option></select></label>
+        <label>Formación<select id="f-form" onchange="onSel('form')"><option value="">Todas las formaciones</option></select></label>
         <label>Medio<select id="f-medio" onchange="onSel('medio')"><option value="">Todos</option></select></label>
         <label>Sede<select id="f-sede" onchange="onSel('sede')"><option value="">Todas</option></select></label>
         <label>Programa<select id="f-programa" onchange="onSel('programa')"><option value="">Todos</option></select></label>
@@ -267,10 +267,10 @@ body{margin:0}
       </div>
       <div class="ad-tabla ad-tabla--densa tb-tabla"><table aria-label="Formación · sede · programa"><thead id="det-head"></thead><tbody id="det-body"></tbody></table></div>
       <div class="ad-aviso tb-notas">
-        <p><b>Inversión y leads plataforma</b>: RESUMEN GENERAL. La inversión y los presupuestos meta van multiplicados por 1,4, como la fila "Total 1.4" de los CONSUMO. Las campañas de técnicos que no tienen formación en RESUMEN GENERAL (nombres "TECPERFMED / TECPERFBELL / TECPERFRIONE - …") se asignan a Técnicos con la sede del código y el programa del nombre de la campaña; llevan la marca <span class="ad-tag ad-tag--line tb-inf">por nombre</span>.</p>
+        <p><b>Inversión y leads plataforma</b>: PAUTA_DIARIA de la Fuente de datos v2, que lee Meta, Google y TikTok por API cada día. La inversión ya viene con el valor del cliente y cada campaña lleva la formación, sede y programa de la homologación. Una campaña sin homologar aparece como "Sin homologar".</p>
         <p><b>Leads CRM</b>: CRM_LEADS con fuente Facebook Ads, Google Adwords o TikTok Ads, por fecha de creación. <b>Oportunidades</b>: CRM_DEALS de esas mismas fuentes, en cualquier fase. <b>Matrículas</b>: CRM_DEALS en fase "Matrícula", por fecha de creación. El CRM empieza el 1 de enero de 2026.</p>
-        <p><b>Metas</b> (METAS, la escribe el script del forecast): técnicos por periodo, empresas por mes. Sin el botón de meta, cada meta entra en proporción a los días del rango que caen dentro de su periodo o mes; con el botón encendido se toma la meta completa del periodo vigente. <b>Cumpl. leads</b> compara leads de plataforma contra la meta de leads, como en los CONSUMO del cliente.</p>
-        <p><b>Evolución, metas mensuales</b>: MENSUAL (empresas, meta del mes; técnicos, meta del periodo repartida por días). Aplican con cualquier filtro.</p>
+        <p><b>Metas</b> (PRESUPUESTO_Y_METAS): técnicos por periodo, empresas por mes. El presupuesto de Técnicos se reparte por mes según su ruta; sin el botón de meta, cada meta entra en proporción a los días del rango que caen dentro de su mes, y con el botón encendido se toma la meta completa del periodo vigente. <b>Cumpl. leads</b> compara leads de plataforma contra la meta de leads, como en los CONSUMO del cliente.</p>
+        <p><b>Evolución, metas mensuales</b>: las mismas metas de PRESUPUESTO_Y_METAS repartidas por mes calendario. Aplican con cualquier filtro.</p>
       </div>
     </section>
   </div>
@@ -281,34 +281,38 @@ body{margin:0}
 </footer>
 
 <script>
-const SHEET_ID = '1cW9IyICXOt2Yy6v8mpRPEgZY8bHkySH1Pmk_Wc7oPsE';
-const GV = (gid, extra) => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${gid}${extra||''}`;
-const GVQ = (gid, tq) => GV(gid, '&tq=' + encodeURIComponent(tq));
-// RESUMEN GENERAL: Fecha | Campaign | Spend | Leads | medio | Formación | Sede | Programa
-const URL_RG    = GV(1837477908, '&range=A:H&headers=1');
-// METAS: Formación | Sede | Programa | Fuente | Presupuesto | Meta leads | Periodo | Meta mat. | Periodo académico | Fecha inicio | Fecha fin
-const URL_META  = GV(1024323441, '&range=A:K&headers=1');
-// MENSUAL: Periodo | Fecha | Mes | Formación | Sede | Programa | Fuente | Tipo | % Mes | Presupuesto | Meta leads | Meta mat.
-const URL_MENS  = GV(956869988, '&range=A:L&headers=1');
+// Pauta y metas: [CESDE] Fuente de datos v2 (la hoja debe estar compartida por enlace, solo lectura).
+// El CRM sigue en la v1 hasta que la v2 se conecte a Zoho.
+const SHEET_ID = '1daVCWDInj2EwLSxMa2wVJkz2mpjnrBlCyE85BQwT6FY';
+const CRM_SHEET_ID = '1cW9IyICXOt2Yy6v8mpRPEgZY8bHkySH1Pmk_Wc7oPsE';
+const GV = (gid, extra, id) => `https://docs.google.com/spreadsheets/d/${id || SHEET_ID}/gviz/tq?tqx=out:csv&gid=${gid}${extra||''}`;
+const GVQ = (gid, tq) => GV(gid, '&tq=' + encodeURIComponent(tq), CRM_SHEET_ID);
+// PAUTA_DIARIA: Fecha | Mes | Plataforma | Campaña | Formación | Sede | Programa | Medio | Inversión directa | Inversión cliente | Leads | Impresiones | Clics | Origen | Homologada
+const URL_PAUTA = GV(677634797, '&range=A:O&headers=1');
+// PRESUPUESTO_Y_METAS: Formación | Sede | Programa | Medio | Periodo | Mes | Inicio | Fin | Presupuesto | Meta leads | Meta leads orgánicos | Meta matrículas | Nota
+const URL_META  = GV(578942401, '&range=A:M&headers=1');
 // CRM agrupado por día para no descargar las pestañas completas (Prospectos y Fases son conteos)
 const URL_LEADS = GVQ(726138522, 'select A, B, C, E, F, sum(J) where A is not null group by A, B, C, E, F');
 const URL_DEALS = GVQ(622456411, 'select A, B, C, E, F, G, sum(I) where A is not null group by A, B, C, E, F, G');
 const FUENTES_PAUTA = ['Facebook Ads', 'Google Adwords', 'TikTok Ads'];
 const fuenteDe = s => FUENTES_PAUTA.includes(s) ? 'Pauta' : (s === 'Tráfico Orgánico' || s === 'Redes Sociales') ? 'Orgánico' : 'Otras fuentes';
-const FORMS = ['Técnicos', 'Empresas', 'Sin homologar'];
+let FORMS = ['Técnicos', 'Empresas', 'Sin homologar'];
 const GENERAL = 'Campaña General';
-// Toda inversión y todo presupuesto se muestran × 1,4 (como la fila "Total 1.4" de los CONSUMO del cliente)
-const FACTOR_INV = 1.4;
-const SEDE_COD = {MED: 'Medellín', BELL: 'Bello', RIONE: 'Rionegro'};
+// La inversión y el presupuesto de la v2 ya vienen con el valor del cliente: no se multiplican aquí.
+const PLATAFORMA_MEDIO = {meta: 'Facebook Ads', google_ads: 'Google Adwords', tiktok_ads: 'TikTok Ads'};
+// Medios de las metas que son de pauta o plan; los demás (Comfama, Eventos, Orgánico, Pauta) son metas de leads del CRM por fuente
+const MEDIOS_META = new Set(['Meta', 'Google', 'TikTok', 'Programática', 'UGC', 'Charlas']);
 let META_TOTAL = false, META_PER = '';
 const MESES = ['','ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
-let RAW = [], METAS = [], MENS = [], PERIODOS = {}, DISP = {}, PROG_NOMBRE = {};
+let RAW = [], METAS = [], RUTA = {}, PERIODOS = {}, DISP = {}, PROG_NOMBRE = {};
 let SORT = {col: 'inv', dir: -1}, OPEN = {}, CHART = null, QUICK = '', EVO = 'mes';
 
 // ── Parsers y formato ─────────────────────────────────────────────────────────
 function num(v){ const s = String(v ?? '').replace(/[$\s%]/g,''); if(!s) return 0;
-  return parseFloat(s.indexOf(',') >= 0 ? s.replace(/\./g,'').replace(',','.') : s.replace(/\./g,'')) || 0 }
+  if(s.indexOf(',') >= 0) return parseFloat(s.replace(/\./g,'').replace(',','.')) || 0;
+  // sin coma: "11.974.922" son miles; "7614.6" es decimal
+  return parseFloat(/^-?\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g,'') : s) || 0 }
 function iso(v){ const m = String(v||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const i = String(v||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -343,49 +347,40 @@ const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.g
 function cls(p){ return p === null ? 'tb-mute' : p >= .8 ? 'tb-pos' : p >= .5 ? 'tb-mid' : 'tb-neg' }
 function difCls(d){ return d === null ? 'tb-mute' : Math.abs(d) <= .1 ? 'tb-pos' : Math.abs(d) <= .25 ? 'tb-mid' : 'tb-neg' }
 
-// Campañas de técnicos sin formación en RESUMEN GENERAL:
-// "1.8 TECPERFMED - Técnico Laboral como Asistente en Desarrollo de Software Medellín 2026-2_Oficial"
-function inferir(nombre){
-  const m = String(nombre||'').match(/TECPERF(MED|BELL|RIONE)\w*\s*-\s*(.*)$/i); if(!m) return null;
-  let p = m[2].replace(/\s*\d{4}-\d.*$/, '').replace(/_Oficial.*$/i, '').trim();
-  if(/campa[ñn]a general/i.test(p)) p = GENERAL;
-  return { sede: SEDE_COD[m[1].toUpperCase()], prog: p } }
-
 // ── Carga ────────────────────────────────────────────────────────────────────
-let pend = 5, MAXD = '';
+let pend = 4, MAXD = '';
 const FUE = [];
 function done(){ if(--pend) return; prepare(); document.getElementById('loading').style.display = 'none' }
 function fail(msg){ document.getElementById('ld-msg').textContent = msg }
 const csv = (url, ok, err) => Papa.parse(url, {download:true, header:false, skipEmptyLines:true, error: err, complete: r => ok(r.data)});
-csv(URL_RG, rows => {
+csv(URL_PAUTA, rows => {
   if(rows.length && /fecha/i.test(rows[0][0])) rows.shift();
   rows.forEach(x => { const d = iso(x[0]); if(!d) return;
-    const inv = num(x[2]) * FACTOR_INV, lp = num(x[3]); if(!inv && !lp) return;
-    let form = String(x[5]||'').trim(), sede = x[6], prog = String(x[7]||'').trim(), inf = false;
-    if(!form){ const g = inferir(x[1]);
-      if(g){ form = 'Técnicos'; sede = g.sede; prog = g.prog; inf = true } else { form = 'Sin homologar'; sede = ''; prog = String(x[1]||'').trim() } }
+    const inv = num(x[9]), lp = num(x[10]); if(!inv && !lp) return;
+    const form = String(x[4]||'').trim() || 'Sin homologar', hom = String(x[4]||'').trim() && String(x[6]||'').trim();
     if(d > MAXD) MAXD = d;
-    RAW.push({ d, form, sede: sedeK(sede), prog: prog || GENERAL, medio: medioDe(x[4]), inv, lp, lc: 0, opp: 0, mat: 0, invI: inf ? inv : 0 }) });
-  done() }, () => fail('No se pudo leer RESUMEN GENERAL'));
+    RAW.push({ d, form, sede: sedeK(x[5]), prog: (hom ? String(x[6]).trim() : '') || (form === 'Sin homologar' ? String(x[3]||'').trim() : '') || GENERAL,
+      medio: medioDe(x[7] || PLATAFORMA_MEDIO[String(x[2]||'').trim()]), inv, lp, lc: 0, opp: 0, mat: 0 }) });
+  done() }, () => fail('No se pudo leer la Fuente de datos v2 (¿está compartida por enlace?)'));
 csv(URL_META, rows => {
   if(rows.length && /formaci/i.test(rows[0][0])) rows.shift();
-  METAS = rows.map(x => ({ form: String(x[0]||'').trim(), sede: sedeK(x[1]), prog: String(x[2]||'').trim(), medio: medioDe(x[3]),
-    ppto: num(x[4]) * FACTOR_INV, lm: num(x[5]), mm: num(x[7]), per: String(x[8]||'').trim(), ini: iso(x[9]), fin: iso(x[10]) }))
+  const filas = rows.map(x => ({ form: String(x[0]||'').trim(), sede: sedeK(x[1]), prog: String(x[2]||'').trim(), medio: medioDe(x[3]),
+    ppto: num(x[8]), lm: num(x[9]), mm: num(x[11]), per: String(x[4]||'').trim(), ini: iso(x[6]), fin: iso(x[7]) }))
     .filter(m => m.ini && m.fin && m.prog);
-  // fechas de cada periodo (las de técnicos son las de la pestaña Periodos del forecast)
+  // La ruta reparte el presupuesto de un periodo por mes; sus filas no son metas de un programa
+  filas.filter(m => /^ruta$/i.test(m.medio)).forEach(m => { (RUTA[m.per] = RUTA[m.per] || []).push({ ini: m.ini, fin: m.fin, ppto: m.ppto }) });
+  Object.values(RUTA).forEach(r => { const t = r.reduce((a, x) => a + x.ppto, 0); r.forEach(x => x.w = t ? x.ppto / t : 0) });
+  METAS = filas.filter(m => MEDIOS_META.has(m.medio) && (m.ppto || m.lm || m.mm));
+  // fechas de cada periodo de técnicos
   METAS.filter(m => m.form === 'Técnicos').forEach(m => { PERIODOS[m.per] = [m.ini, m.fin] });
-  done() }, () => fail('No se pudo leer METAS'));
-csv(URL_MENS, rows => {
-  MENS = rows.slice(1).map(x => ({ mes: iso(x[1]).slice(0,7), form: String(x[3]||'').trim(), sede: sedeK(x[4]), prog: String(x[5]||'').trim(),
-    medio: medioDe(x[6]), ppto: num(x[9]) * FACTOR_INV, lm: num(x[10]), mm: num(x[11]) })).filter(m => m.mes);
-  done() }, () => done());
+  done() }, () => fail('No se pudo leer PRESUPUESTO_Y_METAS de la Fuente de datos v2'));
 // CRM: fecha | formación | fuente | programa | sede | (fase) | conteo
 const crm = (rows, deals) => rows.slice(1).forEach(x => { const d = iso(x[0]); if(!d) return;
   const form = String(x[1]||'').trim(), fuente = String(x[2]||'').trim(), n = num(x[deals ? 6 : 5]);
   const mat = deals && String(x[5]||'').trim() === 'Matrícula' ? n : 0;
   FUE.push({ d, form, fu: fuenteDe(fuente), lc: deals ? 0 : n, mat });
   if(fuenteDe(fuente) !== 'Pauta') return;
-  const r = { d, form, sede: sedeK(x[4]), prog: String(x[3]||'').trim() || GENERAL, medio: medioDe(fuente), inv: 0, lp: 0, lc: 0, opp: 0, mat: 0, invI: 0 };
+  const r = { d, form, sede: sedeK(x[4]), prog: String(x[3]||'').trim() || GENERAL, medio: medioDe(fuente), inv: 0, lp: 0, lc: 0, opp: 0, mat: 0 };
   if(deals){ r.opp = n; r.mat = mat } else { r.lc = n; r[lcKey(r.medio)] = n }
   RAW.push(r) });
 csv(URL_LEADS, rows => { crm(rows, false); done() }, () => done());
@@ -393,8 +388,11 @@ csv(URL_DEALS, rows => { crm(rows, true); done() }, () => done());
 
 function prepare(){
   RAW.forEach(r => r.pk = pkey(r.prog));
+  const fs = [...new Set(RAW.map(r => r.form).concat(METAS.map(m => m.form)))], ord = ['Técnicos', 'Empresas'];
+  FORMS = fs.filter(x => ord.includes(x)).sort((a, b) => ord.indexOf(a) - ord.indexOf(b)).concat(fs.filter(x => !ord.includes(x) && x !== 'Sin homologar').sort(), fs.includes('Sin homologar') ? ['Sin homologar'] : []);
+  fill('f-form', FORMS, document.getElementById('f-form').value);
   // nombre a mostrar: el del forecast cuando el programa tiene meta
-  METAS.concat(MENS).forEach(m => { m.pk = pkey(m.prog); PROG_NOMBRE[m.pk] = PROG_NOMBRE[m.pk] || m.prog });
+  METAS.forEach(m => { m.pk = pkey(m.prog); PROG_NOMBRE[m.pk] = PROG_NOMBRE[m.pk] || m.prog });
   const hoy = todayISO(), ps = Object.entries(PERIODOS).sort((a, b) => a[1][0] < b[1][0] ? -1 : 1);
   META_PER = (ps.find(([, [a, b]]) => a <= hoy && hoy <= b) || ps[ps.length - 1] || [''])[0];
   fill('f-medio', [...new Set(RAW.map(r => r.medio))].sort(), '');
@@ -425,13 +423,17 @@ function setQuick(k){
 function toggleMetaTotal(){ META_TOTAL = !META_TOTAL; render() }
 function onDate(){ QUICK = ''; cascade(); render() }
 function onSel(){ cascade(); render() }
-// Parte de una meta que entra en el filtro. Con el botón de meta, la meta completa del periodo vigente
-// (técnicos: el periodo; empresas: los meses de ese periodo). Sin él, proporcional a los días del rango
-// que caen dentro del periodo (técnicos) o del mes (empresas).
-function share(m, f){
+// Parte de una meta entre dos fechas, proporcional a los días del periodo o del mes. El presupuesto de un periodo
+// con ruta (ppto = true) toma el peso de cada mes de la ruta y, dentro del mes, los días del rango.
+function shareRango(m, desde, hasta, ppto){
+  const ruta = ppto && RUTA[m.per];
+  const parte = (ini, fin, w) => { const a = ini > desde ? ini : desde, b = fin < hasta ? fin : hasta; return a > b ? 0 : w * days(a, b) / days(ini, fin) };
+  if(ruta && m.form === 'Técnicos') return ruta.reduce((t, x) => t + parte(x.ini > m.ini ? x.ini : m.ini, x.fin < m.fin ? x.fin : m.fin, x.w), 0);
+  return parte(m.ini, m.fin, 1) }
+// Con el botón de meta, la meta completa del periodo vigente (técnicos: el periodo; empresas: los meses de ese periodo).
+function share(m, f, ppto){
   if(META_TOTAL) return m.per === META_PER ? 1 : 0;
-  const a = m.ini > f.desde ? m.ini : f.desde, b = m.fin < f.hasta ? m.fin : f.hasta;
-  return a > b ? 0 : days(a, b) / days(m.ini, m.fin) }
+  return shareRango(m, f.desde, f.hasta, ppto) }
 function F(){ const g = id => document.getElementById(id).value;
   return { desde: g('f-desde'), hasta: g('f-hasta'), form: g('f-form'), medio: g('f-medio'), sede: g('f-sede'), prog: g('f-programa') } }
 function cascade(){
@@ -445,7 +447,7 @@ function resetFilters(){ ['f-form','f-medio','f-sede','f-programa'].forEach(id =
   document.getElementById('q').value = ''; QUICK = 'mes'; prepare() }
 
 // ── Cálculo ──────────────────────────────────────────────────────────────────
-const Z = () => ({inv:0, invI:0, lp:0, lc:0, opp:0, mat:0, ppto:0, lm:0, mm:0, pm:0, lmm:0, lcF:0, lcG:0, lcT:0, lcO:0});
+const Z = () => ({inv:0, lp:0, lc:0, opp:0, mat:0, ppto:0, lm:0, mm:0, pm:0, lmm:0, lcF:0, lcG:0, lcT:0, lcO:0});
 // leads CRM por medio (columnas de la tabla de programas)
 const LCM = [['lcF','Meta'],['lcG','Google'],['lcT','TikTok'],['lcO','Otros']];
 const lcKey = m => m === 'Meta' ? 'lcF' : m === 'Google' ? 'lcG' : m === 'TikTok' ? 'lcT' : 'lcO';
@@ -461,16 +463,14 @@ function entradas(f){
     return E[k] = E[k] || { ...Z(), form, sede, pk, prog: PROG_NOMBRE[pk] || prog } };
   RAW.forEach(r => { if(r.d < f.desde || r.d > f.hasta || !pasa(r, f)) return;
     const e = get(r.form, r.sede, r.pk, r.prog); add(e, r) });
-  METAS.forEach(m => { if(!pasa(m, f)) return; const s = share(m, f); if(!s) return;
-    const e = get(m.form, m.sede, m.pk, m.prog); e.ppto += m.ppto * s; e.lm += m.lm * s; e.mm += m.mm * s });
+  METAS.forEach(m => { if(!pasa(m, f)) return; const s = share(m, f), sp = share(m, f, true); if(!s && !sp) return;
+    const e = get(m.form, m.sede, m.pk, m.prog); e.ppto += m.ppto * sp; e.lm += m.lm * s; e.mm += m.mm * s });
   return Object.values(E);
 }
-// Meta mensual (MENSUAL) que cae entre a y b: cada mes aporta su meta × días del mes dentro del rango / días del mes
+// Meta (presupuesto, leads) que cae entre a y b, tomada de PRESUPUESTO_Y_METAS con el mismo reparto de share()
 function metaMensual(a, b, f){
   const out = {pm:0, lmm:0};
-  MENS.forEach(m => { if(!pasa(m, f)) return;
-    const ini = m.mes + '-01', fin = finMes(m.mes), x = a > ini ? a : ini, y = b < fin ? b : fin; if(x > y) return;
-    const s = days(x, y) / days(ini, fin); out.pm += m.ppto * s; out.lmm += m.lm * s });
+  METAS.forEach(m => { if(!pasa(m, f)) return; out.pm += m.ppto * shareRango(m, a, b, true); out.lmm += m.lm * shareRango(m, a, b) });
   return out }
 const filasRango = f => RAW.filter(r => r.d >= f.desde && r.d <= f.hasta && pasa(r, f));
 
@@ -484,7 +484,6 @@ function render(){
   const T = M(ENT.reduce((a, e) => add(a, e), Z()));
   document.getElementById('rango-note').textContent = `${fDate(f.desde)} – ${fDate(f.hasta)} ${f.hasta.slice(0,4)} · ${days(f.desde, f.hasta)} días` +
     (f.desde < '2026-01-01' ? ' · el CRM empieza el 1 de enero de 2026' : '');
-  document.getElementById('inf-note').textContent = T.invI ? `${fCOP(T.invI)} de técnicos asignados por nombre de campaña` : '';
   renderKPIs(T); renderFunnel(T); renderFuentes(f); renderNivel(); renderMedio(f); renderSemana(f); renderDetalle();
 }
 
@@ -493,7 +492,7 @@ function bar(p, lbl){ if(p === null) return '';
 function renderKPIs(T){
   const k = (l, v, sub, extra, on) => `<div class="ad-kpi${on ? ' ad-kpi--on' : ''}"><span class="ad-kpi__l">${l}</span><span class="ad-kpi__n">${v}</span>${sub ? `<span class="ad-kpi__m">${sub}</span>` : ''}${extra || ''}</div>`;
   document.getElementById('kpi-grid').innerHTML = [
-    k('Inversión', fCOP(T.inv), T.invI ? `incluye ${fCOP(T.invI)} asignado por nombre de campaña` : 'presupuesto meta ' + fCOP(T.ppto), bar(T.cumI, (META_TOTAL ? 'Ejecución vs presupuesto del periodo ' : 'Ejecución vs presupuesto del rango ') + fCOP(T.ppto))),
+    k('Inversión', fCOP(T.inv), 'presupuesto meta ' + fCOP(T.ppto), bar(T.cumI, (META_TOTAL ? 'Ejecución vs presupuesto del periodo ' : 'Ejecución vs presupuesto del rango ') + fCOP(T.ppto))),
     k('Leads plataforma', fN(T.lp), 'CPL plataforma ' + fCOP(T.cplP) + (T.cplMeta ? ' · meta ' + fCOP(T.cplMeta) : ''), bar(T.cumL, 'Meta ' + fN(T.lm))),
     k('Leads CRM', fN(T.lc), `<span class="${difCls(T.dif)}">${T.dif === null ? '' : (T.dif > 0 ? '+' : '') + fP(T.dif) + ' vs plataforma'}</span>`),
     k('CPL CRM', fCOP(T.cplC), 'inversión / leads CRM de pauta'),
@@ -522,14 +521,13 @@ function renderFunnel(T){
 // Por formación: una fila por formación con lo principal; el chip abre el detalle del embudo y otras fuentes
 const COLS_NIV = [['inv','Inversión','cop'],['cumI','Ejec. ppto','cum'],['lp','Leads plat.','n',1],['cumL','Cumpl. leads','cum'],['lc','Leads CRM','n'],['cplC','CPL CRM','cop'],
   ['opp','Oportunidades','n',1],['mat','Matrículas','n'],['cpm','Costo / mat.','cop'],['cumM','Cumpl. mat.','cum']];
-const FORM_TAG = {'Técnicos':'tb-tag', 'Empresas':'tb-tag', 'Sin homologar':'tb-tag'};
 let OPEN_NIV = {};
 function togNiv(n){ OPEN_NIV[n] = !OPEN_NIV[n]; renderNivel() }
 function renderNivel(){
   const v = (l, x, c) => `<span>${l} <i class="${c||''}">${x}</i></span>`;
   const grp = (t, items) => `<div class="tb-det__grp"><b>${t}</b>${items.join('')}</div>`;
   const fila = (nv, e) => {
-    const open = !!OPEN_NIV[nv], n = FU_NIV[nv], cv = k => fP(div(n[k].mat, n[k].lc)), tag = FORM_TAG[nv];
+    const open = !!OPEN_NIV[nv], n = FU_NIV[nv], cv = k => fP(div(n[k].mat, n[k].lc)), tag = nv === 'Total' ? '' : 'tb-tag';
     let h = `<tr${tag ? '' : ' class="tr-total"'}><th scope="row">${tag ? `<button type="button" class="tb-nv${open ? ' open' : ''}" aria-expanded="${open}" onclick="togNiv('${nv}')"><span class="car">▶</span><span class="${tag}">${nv}</span></button>` : 'Total'}</th>` +
       COLS_NIV.map(c => cell(e, c)).join('') + '</tr>';
     if(tag && open) h += `<tr class="tb-det"><td colspan="${COLS_NIV.length + 1}"><div class="tb-det__grid">` +
@@ -583,7 +581,7 @@ function renderSemana(f){
     if(!(mes && META_TOTAL)) { if(f.desde > a) a = f.desde; if(f.hasta < b) b = f.hasta }
     Object.assign(g[k], metaMensual(a, b, f)) });
   document.getElementById('semana-note').textContent = (mes ? 'por mes calendario' : 'semanas de lunes a domingo') + ' · ' +
-    (mes && META_TOTAL ? 'meta del mes completo' : 'meta mensual proporcional a los días del rango') + ' · técnicos: meta del periodo repartida por días';
+    (mes && META_TOTAL ? 'meta del mes completo' : 'meta mensual proporcional a los días del rango') + ' · técnicos: presupuesto repartido por la ruta';
   const lab = k => mes ? MESES[+k.slice(5,7)].replace(/^./, c => c.toUpperCase()) + ' ' + k.slice(0,4) : `${fDate(k)} – ${fDate(addDays(k, 6))}`;
   const cols = COLS_BASE.concat(COLS_MES);
   document.getElementById('sem-head').innerHTML = head(mes ? 'Mes' : 'Semana', cols, false);
@@ -628,8 +626,7 @@ function renderDetalle(){
       const sid = cid + '__' + sk.replace(/\W/g, '_'), os = q ? true : !!OPEN[sid];
       h += `<tr class="lv2${oc ? '' : ' hidden'}" data-p="${cid}" onclick="tog('${sid}')"><th scope="row"><span class="tog${os ? ' open' : ''}" id="t-${sid}">▶</span>${esc(D(sk))}</th>` + cols.map(c => cell(m, c)).join('') + '</tr>';
       sv.progs.map(e => ({e, m: M(e)})).sort(sorter).forEach(({e, m}) => {
-        const tag = e.invI ? '<span class="ad-tag ad-tag--line tb-inf">por nombre</span>' : '';
-        h += `<tr class="lv3${oc && os ? '' : ' hidden'}" data-p="${sid}" data-c="${cid}"><th scope="row">${esc(e.prog)}${tag}</th>` + cols.map(c => cell(m, c)).join('') + '</tr>' }) }) });
+        h += `<tr class="lv3${oc && os ? '' : ' hidden'}" data-p="${sid}" data-c="${cid}"><th scope="row">${esc(e.prog)}</th>` + cols.map(c => cell(m, c)).join('') + '</tr>' }) }) });
   const T = M(ents.reduce((a, e) => add(a, e), Z()));
   h += '<tr class="tb-total"><th scope="row">Total</th>' + cols.map(c => cell(T, c)).join('') + '</tr>';
   document.getElementById('det-body').innerHTML = h;
