@@ -266,13 +266,13 @@ function renderFuentes(f){
   document.getElementById('fu-head').innerHTML = thead('Fuente', cols);
   document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), z(G, k), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
   const o1 = orden.filter(k => z(G, k).lc || z(Gc, k).lc);
-  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: o1.map(k => C[k]), maxBarThickness:42, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
+  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: ADC.c.sumi, maxBarThickness:42, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
   if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
   chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:yN } } });
   document.getElementById('fu2-tools').innerHTML = CONV.map(([k, l]) => `<button class="qbtn${k === FU2 ? ' on' : ''}" onclick="setFu2('${k}')">${l}</button>`).join('');
   document.getElementById('fu2-tit').textContent = 'Conversión ' + CONV.find(c => c[0] === FU2)[1] + ' por fuente';
   const o2 = orden.filter(k => k !== 'Sin cruce' && z(G, k)[FU2] !== null).sort((a, b) => (z(G, b)[FU2] || 0) - (z(G, a)[FU2] || 0));
-  const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: o2.map(k => C[k]), maxBarThickness:42, _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
+  const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42, _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
   if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
   chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}},
     plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%' } } },
