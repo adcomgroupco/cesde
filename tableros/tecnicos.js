@@ -275,7 +275,9 @@ function renderFuentes(f){
   const cols = [...COLS, ['inv','Inversión','c'], ['cplC','CPL CRM','c']];
   document.getElementById('fu-head').innerHTML = thead('Fuente', cols);
   document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), z(G, k), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
+  const vr1 = k => { const d = dlt(z(G, k).lc, z(Gc, k).lc); return d === null ? -Infinity : d };
   const o1 = orden.filter(k => z(G, k).lc || z(Gc, k).lc);
+  if(f.cmp) o1.sort((a, b) => vr1(b) - vr1(a));   // con comparación: de mayor a menor variación
   const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:nF, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
   if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:nF });
   chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'12%' } } } });
