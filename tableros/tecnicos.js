@@ -114,6 +114,9 @@ function build(pa, me, le, es, de, fa, ma){
   // PRESUPUESTO_Y_METAS: Sede | Programa | Medio | Periodo | Inicio | Fin | Presupuesto | Meta leads | Meta matrículas
   MET = []; me.forEach(x => { const m = { sede:t(x[0]), pk:t(x[1]), medio:t(x[2]), per:t(x[3]), ini:iso(x[4]), fin:iso(x[5]), ppto:numM(x[6]), lm:numM(x[7]), mm:numM(x[8]) };
     if(PER[m.per] && m.medio !== RUTA && !fueraP(m)) MET.push(m) });
+  // Bogotá ya no aplica en Técnicos: fuera de todo el tablero
+  const noBog = r => r.sede !== 'Bogotá';
+  PA = PA.filter(noBog); LE = LE.filter(noBog); DE = DE.filter(noBog); EST = EST.filter(noBog); FAS = FAS.filter(noBog); MA = MA.filter(noBog); MET = MET.filter(noBog);
 }
 
 // ── Filtros ─────────────────────────────────────────────────────────────────
@@ -127,10 +130,9 @@ function prepare(){
   pintarCmp(); setQuick(QUICK || 'p') }
 function pintarCmp(){
   const el = document.getElementById('f-cmp'), prev = el.value, ops = PERS.filter(p => p !== PSEL);
-  const ant = String(+PSEL.slice(0,4) - 1) + PSEL.slice(4), i = PERS.indexOf(PSEL);
-  const def = ops.includes(ant) ? ant : i > 0 ? PERS[i - 1] : '';
-  el.innerHTML = ops.slice().reverse().map(p => `<option value="${p}">${p}</option>`).join('') + '<option value="">Sin comparar</option>';
-  el.value = ops.includes(prev) ? prev : def || '' }
+  const ant = String(+PSEL.slice(0,4) - 1) + PSEL.slice(4), hay = ops.includes(ant);
+  el.innerHTML = (hay ? `<option value="${ant}">${ant}</option>` : '') + '<option value="">Sin comparar</option>';
+  el.value = hay && prev !== '' ? ant : hay && !prev ? ant : '' }
 function setQuick(k){
   const P = PER[PSEL], hoy = todayISO(), ayer = addDays(hoy, -1);
   const fin = ayer < P.fin ? ayer : P.fin;
@@ -247,19 +249,32 @@ const celda = (v, tp) => `<td class="r">${tp === 'p' ? fP(v) : tp === 'c' ? fCOP
 const thead = (first, cols) => '<tr><th>' + first + '</th>' + cols.map(c => `<th class="r">${c[1]}</th>`).join('') + '</tr>';
 const fila = (lab, e, cols, cl) => `<tr${cl ? ` class="${cl}"` : ''}><td>${lab}</td>` + cols.map(c => celda(e[c[0]], c[2])).join('') + '</tr>';
 
+// Etiquetas ▲▼ encima de las barras de un dataset (ds._lbl)
+const LBL = { id:'lbls', afterDatasetsDraw(c){ c.data.datasets.forEach((ds, i) => { if(!ds._lbl) return; const m = c.getDatasetMeta(i); if(m.hidden) return;
+  m.data.forEach((el, j) => { const tx = ds._lbl[j]; if(!tx) return; const x = c.ctx; x.save(); x.font = '600 11px Inter, sans-serif'; x.textAlign = 'center';
+    x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, el.x, el.y - 6); x.restore() }) }) } };
+const var1 = (a, b) => { const d = dlt(a, b); return d === null ? '' : (d >= 0 ? '▲ +' : '▼ ') + fP(d) };
+const varPP = (a, b) => a === null || b === null ? '' : ((a - b) >= 0 ? '▲ +' : '▼ ') + ((a - b) * 100).toLocaleString('es-CO',{maximumFractionDigits:1}) + ' pp';
+const CONV = [['cLP','Lead → perf.'],['cPL','Perf. → liq.'],['cLM','Liq. → mat.'],['cLead','Lead → mat.']];
+let FU2 = 'cLead';
+function setFu2(k){ FU2 = k; renderFuentes(F()) }
 function renderFuentes(f){
   const w = ventana(f, f.per), G = agg({...f, fu:''}, w, r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
-  const orden = [...FUENTES, 'Sin cruce'].filter(k => G[k] || Gc[k]), C = FU_COLOR();
+  const z = (o, k) => X(o[k] || Z()), C = FU_COLOR();
+  const orden = [...FUENTES, 'Sin cruce'].filter(k => G[k] || Gc[k]).sort((a, b) => z(G, b).lc - z(G, a).lc);
   const cols = [...COLS, ['inv','Inversión','c'], ['cplC','CPL CRM','c']];
   document.getElementById('fu-head').innerHTML = thead('Fuente', cols);
-  document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), X(G[k] || Z()), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
-  const ds = [{ label: f.per, data: orden.map(k => (G[k] || Z()).lc), backgroundColor: orden.map(k => C[k]), maxBarThickness:42 }];
-  if(f.cmp) ds.unshift({ label: f.cmp, data: orden.map(k => (Gc[k] || Z()).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
-  chart('ch-fu', { type:'bar', data:{ labels: orden, datasets: ds }, options:{ ...anim(), responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:yN } } });
-  const o2 = orden.filter(k => k !== 'Sin cruce');
-  const ds2 = [{ label: f.per, data: o2.map(k => (div((G[k]||Z()).mat, (G[k]||Z()).lc) || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42 }];
-  if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (div((Gc[k]||Z()).mat, (Gc[k]||Z()).lc) || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
-  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, options:{ ...anim(), responsive:true, maintainAspectRatio:false,
+  document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), z(G, k), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
+  const o1 = orden.filter(k => z(G, k).lc || z(Gc, k).lc);
+  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: o1.map(k => C[k]), maxBarThickness:42, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
+  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
+  chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:yN } } });
+  document.getElementById('fu2-tools').innerHTML = CONV.map(([k, l]) => `<button class="qbtn${k === FU2 ? ' on' : ''}" onclick="setFu2('${k}')">${l}</button>`).join('');
+  document.getElementById('fu2-tit').textContent = 'Conversión ' + CONV.find(c => c[0] === FU2)[1] + ' por fuente';
+  const o2 = orden.filter(k => k !== 'Sin cruce' && z(G, k)[FU2] !== null).sort((a, b) => (z(G, b)[FU2] || 0) - (z(G, a)[FU2] || 0));
+  const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: o2.map(k => C[k]), maxBarThickness:42, _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
+  if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
+  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}},
     plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%' } } },
     scales:{ x:{grid:{display:false}}, y:{ ...yN, ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
 
@@ -267,9 +282,11 @@ function renderSedes(f){
   const G = agg(f, ventana(f, f.per), r => r.sede || 'Sin sede'), M = metas(f, f.per, m => m.sede);
   Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','lm','mm'].forEach(x => G[k][x] = M[k][x]) });
   const cols = [...COLS, ['mm','Meta mat.','n'], ['cumM','Cumpl. mat.','p']];
-  const ks = Object.keys(G).sort((a, b) => G[b].lc - G[a].lc);
+  delete G['Todas'];
+  const ks = Object.keys(G).filter(k => NUM.some(x => G[k][x])).sort((a, b) => G[b].lc - G[a].lc);
   document.getElementById('sede-head').innerHTML = thead('Sede', cols);
-  document.getElementById('sede-body').innerHTML = ks.map(k => fila(esc(k), X(G[k]), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total') }
+  document.getElementById('sede-body').innerHTML = ks.map(k => fila(esc(k), X(G[k]), cols)).join('') + fila('Total', X(ks.reduce((a, k) => add(a, G[k]), Z())), cols, 'tr-total') +
+    (G['Sin sede'] ? `<tr><td colspan="${cols.length + 1}" class="t-neg">«Sin sede»: fases creadas en el CRM sin programa ni sede. Deben corregirse en el CRM.</td></tr>` : '') }
 
 function renderMetas(f, T){
   const P = PER[f.per], corr = f.hasta < P.ini ? 0 : f.hasta >= P.fin ? 1 : days(P.ini, f.hasta) / days(P.ini, P.fin);
@@ -292,49 +309,135 @@ function renderMetas(f, T){
 
 // Semana de campaña: semana 1 empieza el primer día del CRM del periodo
 const semDe = (d, per) => Math.floor((Date.parse(d) - Date.parse(PER[per].crm)) / (7 * 864e5)) + 1;
-function setSV(k){ SV = k; document.querySelectorAll('[data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === k)); renderSemana(F()) }
+const wsLbl = (s, per) => 'S' + s + ' · ' + fDate(addDays(PER[per].crm, (s - 1) * 7));
+const ETAPAS_S = [['lc','Leads'],['perf','Perfilados'],['liq','Liquidaciones'],['mat','Matrículas'],['inv','Inversión']];
+let SWE = 'lc', SWF = [];
+function setSV(k){ SV = k; renderSemana(F()) }
+function setSWE(k){ SWE = k; renderSemana(F()) }
+function togSWF(k){ const all = SWF.length ? SWF : FUENTES.slice(); SWF = all.includes(k) ? all.filter(x => x !== k) : all.concat(k); if(!SWF.length || SWF.length === FUENTES.length) SWF = []; renderSemana(F()) }
+// Meta total de la etapa para las fuentes elegidas
+function metaEtapa(f, per, k, fus, Gc){
+  const T = total({ ...f, fu:'' }, per), todas = fus.length === FUENTES.length;
+  const mfu = {}; MET.forEach(m => { if(m.per === per && m.pk === TODOS && MFU_MEDIOS.includes(m.medio) && (!f.sede || m.sede === f.sede)) mfu[m.medio] = (mfu[m.medio] || 0) + m.lm });
+  const part = key => { if(todas || !Gc) return 1; const t = FUENTES.reduce((a, x) => a + (Gc[x] ? Gc[x][key] : 0), 0); return t ? fus.reduce((a, x) => a + (Gc[x] ? Gc[x][key] : 0), 0) / t : null };
+  if(k === 'inv') return fus.includes('Pauta') ? T.ppto : 0;
+  if(k === 'lc') return Object.keys(mfu).length && !f.prog ? fus.reduce((a, x) => a + (mfu[x] || 0), 0) : fus.includes('Pauta') ? T.lm : 0;
+  const mm = T.mm ? T.mm * (part('mat') ?? 0) : 0;
+  if(k === 'mat') return mm;
+  if(!Gc) return 0;
+  const s = key => fus.reduce((a, x) => a + (Gc[x] ? Gc[x][key] : 0), 0), cm = s('mat');
+  return cm ? mm * s(k) / cm : 0 }
 function renderSemana(f){
-  const w = ventana(f, f.per), G = agg(f, w, (r, tp) => (tp === 'p' ? 'p' : r.fu) + '|' + semDe(r.d, f.per));
-  const Gc = f.cmp ? agg(f, ventana(f, f.cmp), (r, tp) => 'c|' + semDe(r.d, f.cmp)) : {};
-  const n = Math.max(1, semDe(f.hasta, f.per)), S = [...Array(n).keys()].map(i => i + 1);
-  const lbl = S.map(s => 'S' + s), get = (k, s) => G[k + '|' + s] || Z(), C = FU_COLOR();
-  const acum = arr => { if(SV !== 'acu') return arr; let a = 0; return arr.map(v => a += v) };
-  const ws = s => addDays(PER[f.per].crm, (s - 1) * 7);
-  const fus = FUENTES.filter(k => S.some(s => get(k, s).lc));
-  const ds = fus.map(k => ({ type:'bar', label:k, data: acum(S.map(s => get(k, s).lc)), backgroundColor:C[k], stack:'a', maxBarThickness:28 }));
-  if(f.cmp) ds.push({ type:'line', label:'Total ' + f.cmp, data: acum(S.map(s => (Gc['c|' + s] || Z()).lc)), borderColor:ADC.c.suave, borderDash:[4,3], pointRadius:0, tension:.25 });
-  const opt = (ycfg, extra) => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
-    plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ title: it => it[0].label + ' · desde ' + fDate(ws(it[0].dataIndex + 1)) } } }, scales:{ x:{stacked:true, grid:{display:false}}, y:ycfg, ...(extra || {}) } });
-  chart('ch-sl', { data:{ labels:lbl, datasets:ds }, options: opt({ ...yN, stacked:true }) });
-  const tot = k => S.map(s => FUENTES.concat('Sin cruce').reduce((a, fu) => a + get(fu, s)[k], 0));
-  chart('ch-se', { type:'line', data:{ labels:lbl, datasets:[
-    { label:'Perfilados', data: acum(tot('perf')), borderColor:ADC.c.organico, tension:.25 },
-    { label:'Liquidaciones', data: acum(tot('liq')), borderColor:ADC.c.meta, tension:.25 },
-    { label:'Matrículas', data: acum(tot('mat')), borderColor:ADC.c.sumi, borderWidth:3, tension:.25 } ] }, options: opt(yN) });
-  const inv = S.map(s => get('p', s).inv), lcP = S.map(s => get('Pauta', s).lc);
-  chart('ch-sp', { data:{ labels:lbl, datasets:[
-    { type:'bar', label:'Inversión', data: acum(inv), backgroundColor:ADC.c.borde, yAxisID:'y', maxBarThickness:28 },
-    { type:'line', label:'Leads CRM de pauta', data: acum(lcP), borderColor:ADC.c.sumi, yAxisID:'y1', tension:.25 },
-    { type:'line', label:'CPL CRM', data: S.map((s, i) => { const a = acum(inv)[i], b = acum(lcP)[i]; return a && b ? Math.round(a / b) : null }), borderColor:ADC.c.google, borderDash:[4,3], yAxisID:'y2', tension:.25 } ] },
-    options:{ ...opt(yCOP, { y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5} }, y2:{ display:false, beginAtZero:true } }),
-      plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + (c.dataset.label === 'Leads CRM de pauta' ? fN(c.raw) : fCOP(c.raw)) } } }, scales:{ x:{grid:{display:false}}, y:yCOP, y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5} }, y2:{ display:false, beginAtZero:true } } } });
-  document.getElementById('semana-note').textContent = `Semana 1 = desde el ${fDateY(PER[f.per].crm)} (inicio del CRM del ${f.per}). Pauta por fecha; CRM y matrículas del periodo.`;
+  const fus = f.fu ? [f.fu] : (SWF.length ? SWF : FUENTES.slice()), P = PER[f.per];
+  const n = Math.max(1, semDe(P.fin, f.per)), nHoy = Math.min(n, Math.max(1, semDe(f.hasta, f.per))), S = [...Array(n).keys()].map(i => i + 1);
+  const key = (r, tp) => (tp === 'p' ? 'Pauta' : r.fu) + '|' + semDe(r.d, f.per);
+  const G = agg({ ...f, fu:'' }, ventana(f, f.per), key), get = (o, k, s) => o[k + '|' + s] || Z();
+  const cw = f.cmp ? { per: f.cmp, hc:'9999-12-31', dc:'', dp: PER[f.cmp].ini, hp: PER[f.cmp].fin } : null;
+  const Gcw = f.cmp ? agg({ ...f, fu:'' }, cw, (r, tp) => (tp === 'p' ? 'Pauta' : r.fu) + '|' + semDe(r.d, f.cmp)) : {};
+  const Gcf = f.cmp ? agg({ ...f, fu:'' }, cw, r => r.fu) : null;
+  const val = (o, s, k) => fus.reduce((a, x) => a + get(o, x, s)[k], 0);
+  const acu = arr => { let a = 0; return arr.map(v => v === null ? null : a += v) };
+  const vis = arr => SV === 'acu' ? acu(arr) : arr;
+  const lbl = S.map(s => wsLbl(s, f.per)), C = FU_COLOR(), et = ETAPAS_S.find(e => e[0] === SWE)[1], money = SWE === 'inv';
+  // botones
+  const btn = (on, js, l) => `<button class="qbtn${on ? ' on' : ''}" onclick="${js}">${l}</button>`;
+  const tools = ETAPAS_S.map(([k, l]) => btn(k === SWE, `setSWE('${k}')`, l)).join('') + '<span class="f-sep"></span>' + btn(SV === 'sem', "setSV('sem')", 'Semanal') + btn(SV === 'acu', "setSV('acu')", 'Acumulado') +
+    (f.fu ? '' : '<span class="f-sep"></span>' + FUENTES.map(k => btn(fus.includes(k), `togSWF('${k}')`, k)).join(''));
+  document.querySelectorAll('.sw-tools').forEach(el => el.innerHTML = tools);
+  document.querySelectorAll('.sw-tools2').forEach(el => el.innerHTML = btn(SV === 'sem', "setSV('sem')", 'Semanal') + btn(SV === 'acu', "setSV('acu')", 'Acumulado'));
+  // meta repartida por semana con la curva del comparado (o pareja si no hay comparado)
+  const metaT = metaEtapa(f, f.per, SWE, fus, Gcf);
+  const curva = S.map(s => f.cmp ? val(Gcw, s, SWE) : 0), tc = curva.reduce((a, b) => a + b, 0);
+  const metaS = S.map((s, i) => metaT ? metaT * (tc ? curva[i] / tc : 1 / n) : null);
+  const real = S.map(s => s <= nHoy ? val(G, s, SWE) : null);
+  const fusV = money ? ['Pauta'] : fus;
+  const ds = fusV.filter(k => S.some(s => get(G, k, s)[SWE])).map(k => ({ type:'bar', label:k + ' ' + f.per, data: vis(S.map(s => s <= nHoy ? get(G, k, s)[SWE] : null)), backgroundColor: C[k], stack:'r', maxBarThickness:22, yAxisID:'y' }));
+  if(metaT) ds.push({ type:'bar', label:'Meta', data: vis(metaS), backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:22, yAxisID:'y' });
+  const ra = SV === 'acu' ? acu(real) : real, ma = SV === 'acu' ? acu(metaS) : metaS;
+  if(metaT) ds.unshift({ type:'line', label:'Cumplimiento', data: S.map((s, i) => s <= nHoy && ma[i] ? Math.round(ra[i] / ma[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3 });
+  const fmt = v => money ? fCOP(v) : fN(v);
+  const base = (extra) => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+    plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.yAxisID === 'y1' ? c.dataset.label + ': ' + (c.raw ?? '—') + '%' : c.dataset.label + ': ' + fmt(c.raw) } } },
+    scales:{ x:{ stacked:true, grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} } }, y:{ ...(money ? yCOP : yN), stacked:true },
+      y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{ maxTicksLimit:5, callback: v => v + '%' } }, ...(extra || {}) } });
+  document.getElementById('sw1-tit').textContent = `Ejecución de metas ${f.per} · ${et}`;
+  chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, options: base() });
+  document.getElementById('sw1-note').textContent = metaT ? `Meta de ${et.toLowerCase()} de las fuentes elegidas: ${fmt(metaT)}, repartida por semana con la curva ${f.cmp ? 'del ' + f.cmp : 'pareja'}.` +
+    (SWE === 'perf' || SWE === 'liq' ? ` Sin meta propia: sale de la meta de matrículas con la conversión del ${f.cmp}.` : '') : `Sin meta de ${et.toLowerCase()} para estas fuentes.`;
+  // comparación
+  const ds2 = [];
+  if(f.cmp){ const cmpV = S.map(s => val(Gcw, s, SWE)), cA = acu(cmpV), rA = acu(real);
+    ds2.push({ type:'line', label:'Variación acumulada', data: S.map((s, i) => s <= nHoy && cA[i] ? Math.round((rA[i] / cA[i] - 1) * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3 });
+    ds2.push({ type:'bar', label: f.cmp, data: vis(cmpV), backgroundColor: ADC.c.piedra, maxBarThickness:18, yAxisID:'y' }) }
+  ds2.push({ type:'bar', label: f.per, data: vis(real), backgroundColor: ADC.c.sumi, maxBarThickness:18, yAxisID:'y' });
+  document.getElementById('sw2-tit').textContent = f.cmp ? `Comparación ${f.cmp} vs ${f.per} · ${et}` : `${et} ${f.per} (sin periodo para comparar)`;
+  const o2 = base(); o2.scales.x.stacked = false; o2.scales.y.stacked = false; o2.scales.y1.beginAtZero = false;
+  chart('ch-sw2', { data:{ labels:lbl, datasets:ds2 }, options: o2 });
+  // etapas y pauta (como antes, con la semana en el eje)
+  const tot = k => S.slice(0, nHoy).map(s => FUENTES.concat('Sin cruce').reduce((a, x) => a + get(G, x, s)[k], 0));
+  const L2 = lbl.slice(0, nHoy), opt = ycfg => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} },
+    scales:{ x:{grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} }}, y:ycfg } });
+  const v2 = arr => SV === 'acu' ? acu(arr) : arr;
+  chart('ch-se', { type:'line', data:{ labels:L2, datasets:[
+    { label:'Perfilados', data: v2(tot('perf')), borderColor:ADC.c.organico, tension:.25 },
+    { label:'Liquidaciones', data: v2(tot('liq')), borderColor:ADC.c.meta, tension:.25 },
+    { label:'Matrículas', data: v2(tot('mat')), borderColor:ADC.c.sumi, borderWidth:3, tension:.25 } ] }, options: opt(yN) });
+  const inv = v2(S.slice(0, nHoy).map(s => get(G, 'Pauta', s).inv)), lcP = v2(S.slice(0, nHoy).map(s => get(G, 'Pauta', s).lc));
+  const op = opt(yCOP); op.scales.y1 = { position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5} }; op.scales.y2 = { display:false, beginAtZero:true };
+  op.plugins.tooltip = { callbacks:{ label: c => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? fN(c.raw) : fCOP(c.raw)) } };
+  chart('ch-sp', { data:{ labels:L2, datasets:[
+    { type:'bar', label:'Inversión', data: inv, backgroundColor:ADC.c.borde, yAxisID:'y', maxBarThickness:24 },
+    { type:'line', label:'Leads CRM de pauta', data: lcP, borderColor:ADC.c.sumi, yAxisID:'y1', tension:.25 },
+    { type:'line', label:'CPL CRM', data: inv.map((a, i) => a && lcP[i] ? Math.round(a / lcP[i]) : null), borderColor:ADC.c.google, borderDash:[4,3], yAxisID:'y2', tension:.25 } ] }, options: op });
+  document.getElementById('semana-note').textContent = `Semana 1 = desde el ${fDateY(P.crm)} (inicio del CRM del ${f.per}); el eje muestra el lunes de inicio de cada semana. Pauta por fecha; CRM y matrículas del periodo.` + (f.cmp ? ` El ${f.cmp} se alinea por semana de campaña.` : '');
   const cols = [['lc','Leads','n'],['lcP','Leads pauta','n'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['inv','Inversión','c'],['cplC','CPL CRM','c']];
-  document.getElementById('sem-head').innerHTML = thead('Semana', cols) ;
-  document.getElementById('sem-body').innerHTML = S.slice().reverse().map(s => { const e = Z(); FUENTES.concat('Sin cruce','p').forEach(k => add(e, get(k, s)));
-    return fila(`S${s} · ${fDate(ws(s))}`, X(e), cols) }).join('') }
+  document.getElementById('sem-head').innerHTML = thead('Semana', cols);
+  document.getElementById('sem-body').innerHTML = S.slice(0, nHoy).reverse().map(s => { const e = Z(); FUENTES.concat('Sin cruce').forEach(k => add(e, get(G, k, s)));
+    return fila(wsLbl(s, f.per), X(e), cols) }).join('') }
 
+// Programas: una gráfica con selector (leads de pauta, matrículas o conversión entre etapas) y la tabla plegada
+let PGV = 'lm', PGC = 'cLead', PGS = 'meta', PGALL = false;
+const PG_V = [['lm','Leads de pauta'],['mm','Matrículas'],['conv','Conversiones']];
+function setPG(k, v){ if(k === 'v') PGV = v; else if(k === 'c') PGC = v; else if(k === 's') PGS = v; else PGALL = !PGALL; renderProg() }
 function sortBy(k){ SORT = { col:k, dir: SORT.col === k ? -SORT.dir : -1 }; renderProg() }
 function renderProg(){
   const f = F(), G = agg(f, ventana(f, f.per), r => r.pk || 'Sin programa'), M = metas(f, f.per, m => m.pk);
   Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','mm'].forEach(x => G[k][x] = M[k][x]) });
+  const Gc = f.cmp ? agg(f, ventana(f, f.cmp), r => r.pk || 'Sin programa') : {};
+  const P = PER[f.per], corr = f.hasta >= P.fin ? 1 : f.hasta < P.ini ? 0 : days(P.ini, f.hasta) / days(P.ini, P.fin);
+  const btn = (on, js, l) => `<button class="qbtn${on ? ' on' : ''}" onclick="${js}">${l}</button>`;
+  document.getElementById('pg-tools').innerHTML = PG_V.map(([k, l]) => btn(k === PGV, `setPG('v','${k}')`, l)).join('') +
+    (PGV === 'conv' ? '<span class="f-sep"></span>' + CONV.map(([k, l]) => btn(k === PGC, `setPG('c','${k}')`, l)).join('') : '');
+  const sorts = PGV === 'conv' ? [['ejec','Mayor conversión'],['vol','Más leads']] : [['meta','Mayor meta'],['atraso','Más atrasados'],['ejec','Mayor ejecución']];
+  if(!sorts.some(s => s[0] === PGS)) PGS = sorts[0][0];
+  document.getElementById('pg-sort').innerHTML = sorts.map(([k, l]) => btn(k === PGS, `setPG('s','${k}')`, l)).join('');
+  let rows, h = '';
+  if(PGV !== 'conv'){
+    const ek = PGV === 'lm' ? 'lcP' : 'mat';
+    rows = Object.keys(G).map(k => ({ k, m: G[k][PGV], e: G[k][ek] })).filter(r => r.m || r.e);
+    rows.forEach(r => r.p = div(r.e, r.m));
+    rows.sort(PGS === 'meta' ? (a, b) => b.m - a.m : PGS === 'ejec' ? (a, b) => b.e - a.e : (a, b) => ((a.p ?? 9) - (b.p ?? 9)));
+    const mx = Math.max(1, ...rows.map(r => Math.max(r.m, r.e)));
+    h = rows.slice(0, PGALL ? 999 : 20).map(r => `<div class="pg-row"><span>${esc(r.k)}</span><div class="pg-trk"><div class="m" style="width:${r.m / mx * 100}%"></div><div class="e" style="width:${r.e / mx * 100}%"></div></div>
+      <span class="val">${fN(r.e)} / ${r.m ? fN(r.m) : 'sin meta'}<i class="${clsR(r.p, corr)}">${r.m ? fP(r.p) : ''}</i></span></div>`).join('');
+    document.getElementById('prog-note').textContent = `${PGV === 'lm' ? 'Leads CRM de pauta' : 'Matrículas (todas las fuentes)'} de cada programa contra su meta del periodo (barra clara = meta, oscura = ejecución). El % se colorea contra el ritmo esperado (${fP(corr)}).`;
+  } else {
+    const num = { cLP:['perf','lc'], cPL:['liq','perf'], cLM:['mat','liq'], cLead:['mat','lc'] }[PGC];
+    rows = Object.keys(G).map(k => ({ k, b: G[k][num[1]], p: div(G[k][num[0]], G[k][num[1]]), c: Gc[k] ? div(Gc[k][num[0]], Gc[k][num[1]]) : null })).filter(r => r.b >= 10 && r.p !== null);
+    rows.sort(PGS === 'vol' ? (a, b) => b.b - a.b : (a, b) => b.p - a.p);
+    const mx = Math.max(.0001, ...rows.map(r => Math.max(r.p, r.c || 0)));
+    h = rows.slice(0, PGALL ? 999 : 20).map(r => `<div class="pg-row"><span>${esc(r.k)}</span><div class="pg-trk">${r.c !== null ? `<div class="m" style="width:${r.c / mx * 100}%"></div>` : ''}<div class="e" style="width:${r.p / mx * 100}%"></div></div>
+      <span class="val">${fP(r.p)}<i>${f.cmp ? varPP(r.p, r.c) : ''}</i></span></div>`).join('');
+    document.getElementById('prog-note').textContent = `Conversión ${CONV.find(c => c[0] === PGC)[1]} por programa (oscura = ${f.per}${f.cmp ? ', clara = ' + f.cmp + ' al mismo corte' : ''}). Solo programas con 10 o más en la etapa de partida.`;
+  }
+  document.getElementById('prog-bars').innerHTML = (h || '<p class="sec-note">Sin datos con estos filtros.</p>') + (rows.length > 20 ? `<div style="padding-top:8px">${btn(false, "setPG('all')", PGALL ? 'Ver solo los primeros 20' : `Ver los ${rows.length} programas`)}</div>` : '');
+  // tabla
   const q = norm(document.getElementById('q').value), cols = [['lc','Leads','n'],['lcP','Leads pauta','n'],['lm','Meta leads pauta','n'],['cumL','Cumpl. leads','p'],
     ['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['mm','Meta mat.','n'],['cumM','Cumpl. mat.','p'],['cLead','Lead → mat.','p'],['inv','Inversión','c']];
-  const rows = Object.keys(G).filter(k => !q || norm(k).includes(q)).map(k => ({ k, e: X(G[k]) })).sort((a, b) => ((a.e[SORT.col] ?? -1) - (b.e[SORT.col] ?? -1)) * SORT.dir);
+  const tr = Object.keys(G).filter(k => !q || norm(k).includes(q)).map(k => ({ k, e: X(G[k]) })).sort((a, b) => ((a.e[SORT.col] ?? -1) - (b.e[SORT.col] ?? -1)) * SORT.dir);
   document.getElementById('prog-head').innerHTML = '<tr><th>Programa</th>' + cols.map(c => `<th class="r sortable${SORT.col === c[0] ? ' sort-act' : ''}" onclick="sortBy('${c[0]}')">${c[1]}${SORT.col === c[0] ? (SORT.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('') + '</tr>';
-  const P = PER[f.per], corr = f.hasta >= P.fin ? 1 : f.hasta < P.ini ? 0 : days(P.ini, f.hasta) / days(P.ini, P.fin);
-  document.getElementById('prog-body').innerHTML = rows.map(({k, e}) => '<tr><td>' + esc(k) + '</td>' + cols.map(c => c[0].startsWith('cum') ? `<td class="r ${clsR(e[c[0]], corr)}">${fP(e[c[0]])}</td>` : celda(e[c[0]], c[2])).join('') + '</tr>').join('') +
-    fila('Total', X(rows.reduce((a, r) => add(a, G[r.k]), Z())), cols, 'tr-total') }
+  document.getElementById('prog-body').innerHTML = tr.map(({k, e}) => '<tr><td>' + esc(k) + '</td>' + cols.map(c => c[0].startsWith('cum') ? `<td class="r ${clsR(e[c[0]], corr)}">${fP(e[c[0]])}</td>` : celda(e[c[0]], c[2])).join('') + '</tr>').join('') +
+    fila('Total', X(tr.reduce((a, r) => add(a, G[r.k]), Z())), cols, 'tr-total') }
 
 // Estados y fases: barras por estado/fase y tabla con su detalle
 function barras(id, G){ const tot = Object.values(G).reduce((a, x) => a + x.n, 0), ks = Object.keys(G).sort((a, b) => G[b].n - G[a].n), mx = Math.max(1, ...ks.map(k => G[k].n));
@@ -363,26 +466,33 @@ function renderTiempos(f){
   const ln = (k, e, c) => `<tr${k === 'Total' ? ' class="tr-total"' : ''}><td>${esc(k)}</td><td class="r">${fN(e.liq)}</td><td class="r">${fD(div(e.dl, e.ld))}</td>${f.cmp ? `<td class="r">${fD(div(c.dl, c.ld))}</td>` : ''}</tr>`;
   document.getElementById('ti-body').innerHTML = FUENTES.filter(k => G[k] && G[k].ld).map(k => ln(k, G[k], Gc[k] || Z())).join('') + ln('Total', Object.values(G).reduce(add, Z()), Object.values(Gc).reduce(add, Z())) }
 
-// Comparativo de los tres periodos: acumulado por semana de campaña (filtros de sede, programa y fuente; sin fechas)
+// Comparativo: el periodo elegido contra el mismo periodo del año anterior (2027-1 vs 2026-1, 2027-2 vs 2026-2…)
 const COMP_K = [['lc','Leads'],['perf','Perfilados'],['liq','Liquidaciones'],['mat','Matrículas']];
+const antDe = p => String(+p.slice(0,4) - 1) + p.slice(4);
 function setCompV(k){ COMPV = k; renderComp(F()) }
 function renderComp(f){
+  const ant = PER[antDe(f.per)] ? antDe(f.per) : null, LST = ant ? [ant, f.per] : [f.per];
   document.getElementById('comp-tools').innerHTML = COMP_K.map(([k, l]) => `<button class="qbtn${k === COMPV ? ' on' : ''}" onclick="setCompV('${k}')">${l}</button>`).join('');
+  document.getElementById('comp-h').textContent = ant ? `${f.per} contra ${ant}, el mismo periodo del año anterior.` : `${f.per}: no hay datos del mismo periodo del año anterior.`;
   document.getElementById('comp-tit').textContent = COMP_K.find(c => c[0] === COMPV)[1] + ' acumulados por semana de campaña';
-  const hoy = todayISO(), corte = semDe(f.hasta, f.per), finCRM = p => { const i = PERS.indexOf(p); return i < PERS.length - 1 ? addDays(PER[PERS[i + 1]].crm, -1) : hoy };
-  const serie = p => { const w = { per:p, hc: finCRM(p), dc:'' }, G = agg(f, { ...w, dp: PER[p].ini, hp: PER[p].fin }, r => String(semDe(r.d, p))); const n = semDe(finCRM(p), p), out = []; let a = 0;
-    for(let s = 1; s <= n; s++){ a += (G[s] || Z())[COMPV]; out.push(a) } return out };
-  const SS = PERS.map(serie), n = Math.max(...SS.map(s => s.length)), C = PER_COLOR();
-  chart('ch-cmp', { type:'line', data:{ labels: [...Array(n).keys()].map(i => 'S' + (i + 1)), datasets: PERS.map((p, i) => ({ label:p, data: SS[i], borderColor: C[i], borderWidth: p === f.per ? 3 : 2, tension:.25 })) },
-    options:{ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} }, scales:{ x:{grid:{display:false}}, y:yN } } });
-  // tabla: al corte (mismo día de campaña que la fecha final) y al cierre de cada periodo
+  const hoy = todayISO(), corte = semDe(f.hasta, f.per);
+  const finCRM = p => { const i = PERS.indexOf(p); return i < PERS.length - 1 ? addDays(PER[PERS[i + 1]].crm, -1) : hoy };
+  const serie = p => { const w = { per:p, hc:'9999-12-31', dc:'', dp: PER[p].ini, hp: PER[p].fin }, G = agg(f, w, r => String(semDe(r.d, p)));
+    const n = Math.max(semDe(finCRM(p), p), semDe(PER[p].fin, p)), out = []; let a = 0;
+    for(let s = 1; s <= n; s++){ a += (G[s] || Z())[COMPV]; out.push(p === f.per && s > corte ? null : a) } return out };
+  const SS = LST.map(serie), n = Math.max(...SS.map(s => s.length)), C = [ADC.c.borde, ADC.c.sumi];
+  chart('ch-cmp', { type:'line', data:{ labels: [...Array(n).keys()].map(i => wsLbl(i + 1, f.per)), datasets: LST.map((p, i) => ({ label:p, data: SS[i], borderColor: C[LST.length === 1 ? 1 : i], borderWidth: p === f.per ? 3 : 2, tension:.25 })) },
+    options:{ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} }, scales:{ x:{grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} }}, y:yN } } });
   const cols = [['lc','Leads','n'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['cLP','Lead → perf.','p'],['cPL','Perf. → liq.','p'],['cLM','Liq. → mat.','p'],['cLead','Lead → mat.','p'],['inv','Inversión','c'],['cplC','CPL CRM','c']];
-  const alCorte = p => total({ ...f, cmp:'' , per: f.per }, p), alCierre = p => { const w = { per:p, hc: '9999-12-31', dc:'', dp: PER[p].ini, hp: PER[p].fin }; return X(agg(f, w).T || Z()) };
+  const alCorte = p => total(f, p), alCierre = p => X(agg(f, { per:p, hc:'9999-12-31', dc:'', dp: PER[p].ini, hp: PER[p].fin }).T || Z());
+  const vr = (a, b) => { const e = X(Z()); cols.forEach(([k, , tp]) => e[k] = tp === 'p' ? (a[k] === null || b[k] === null ? null : a[k] - b[k]) : dlt(a[k], b[k])); return e };
+  const filaV = (lab, e) => `<tr class="lv3"><td>${lab}</td>` + cols.map(([k, , tp]) => `<td class="r" style="font-weight:600;color:${e[k] === null ? 'var(--ink-3,#999)' : (k === 'cplC' ? e[k] <= 0 : e[k] >= 0) ? 'var(--est-ok)' : 'var(--est-mal)'}">${e[k] === null ? '—' : (e[k] >= 0 ? '▲ ' : '▼ ') + ''}${e[k] === null ? '' : tp === 'p' ? (e[k] >= 0 ? '+' : '') + (e[k] * 100).toLocaleString('es-CO',{maximumFractionDigits:1}) + ' pp' : (e[k] >= 0 ? '+' : '') + fP(e[k])}</td>`).join('') + '</tr>';
   document.getElementById('cmp-head').innerHTML = thead('Periodo', cols);
-  document.getElementById('cmp-body').innerHTML = `<tr class="lv1"><td colspan="${cols.length + 1}">Al mismo día de campaña (semana ${corte}, ${fDate(f.hasta)} del ${f.per})</td></tr>` +
-    PERS.map(p => fila(p, alCorte(p), cols, 'lv3')).join('') +
-    `<tr class="lv1"><td colspan="${cols.length + 1}">Periodo completo (al cierre; el ${ACTUAL} va en curso)</td></tr>` + PERS.map(p => fila(p, alCierre(p), cols, 'lv3')).join('');
-  document.getElementById('comp-note').textContent = 'Cada periodo con su CRM (columna Periodo) y su pauta. Aplican sede, programa y fuente; las fechas solo fijan el corte.' }
+  let h = `<tr class="lv1"><td colspan="${cols.length + 1}">Al mismo día de campaña (semana ${corte}, ${fDate(f.hasta)} del ${f.per})</td></tr>` + LST.map(p => fila(p, alCorte(p), cols, 'lv3')).join('');
+  if(ant) h += filaV('Variación', vr(alCorte(f.per), alCorte(ant)));
+  h += `<tr class="lv1"><td colspan="${cols.length + 1}">Periodo completo${f.per === ACTUAL ? ` (el ${ACTUAL} va en curso)` : ''}</td></tr>` + LST.map(p => fila(p, alCierre(p), cols, 'lv3')).join('');
+  document.getElementById('cmp-body').innerHTML = h;
+  document.getElementById('comp-note').textContent = 'Siempre contra el mismo periodo del año anterior (cuando exista 2027-2 se comparará con 2026-2). Cada periodo con su CRM (columna Periodo) y su pauta. Aplican sede, programa y fuente; las fechas solo fijan el corte.' }
 
 function renderNotas(f){
   document.getElementById('notas').innerHTML = [

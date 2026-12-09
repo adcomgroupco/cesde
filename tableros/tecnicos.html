@@ -23,6 +23,14 @@
 .tb-bar .val i{font-style:normal;color:var(--tinta-suave);margin-left:6px}
 .tb-cmp{font-size:12px;color:var(--tinta-suave)}
 .tb-sel{min-width:120px}
+.pg-row{display:grid;grid-template-columns:minmax(200px,320px) 1fr 170px;gap:12px;align-items:center;font-size:13px;padding:5px 0}
+.pg-trk{position:relative;height:18px}
+.pg-trk .m{position:absolute;inset:0 auto 0 0;background:var(--piedra);border-radius:2px}
+.pg-trk .e{position:absolute;top:4px;bottom:4px;left:0;background:var(--sumi);border-radius:2px}
+.pg-trk .e.c{background:var(--s-organico)}
+.pg-row .val{text-align:right;font-variant-numeric:tabular-nums}
+.pg-row .val i{font-style:normal;margin-left:6px}
+#prog-bars{padding:12px 20px 16px}
 </style>
 </head>
 <body class="dash ad-root">
@@ -61,8 +69,8 @@
 
 <section class="sec sec-line" id="sec-fuente">
   <header class="sec-h"><span class="ad-eyebrow">Por fuente</span><h2>Qué trae cada fuente y cuánto convierte.</h2><p class="sec-note">Fuente agrupada del CRM: Pauta (Meta, Google, TikTok), Orgánico, Comfama, Eventos y otras. Las matrículas sin cruce con el CRM van aparte.</p></header>
-  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por fuente</b><span>periodo elegido contra el comparado, al mismo corte</span></div><div class="chart-wrap"><canvas id="ch-fu" data-label="Leads por fuente"></canvas></div></div>
-  <div class="card chart-card"><div class="chart-cap"><b>Conversión lead → matrícula</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="ch-fu2" data-label="Conversión de lead a matrícula por fuente"></canvas></div></div></div>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por fuente</b><span>de mayor a menor · ▲▼ contra el comparado al mismo corte</span></div><div class="chart-wrap"><canvas id="ch-fu" data-label="Leads por fuente"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b id="fu2-tit">Conversión por fuente</b><span id="fu2-tools" style="display:flex;gap:6px;flex-wrap:wrap"></span></div><div class="chart-wrap"><canvas id="ch-fu2" data-label="Conversión de lead a matrícula por fuente"></canvas></div></div></div>
   <div class="card tcard"><div class="tscroll"><table><thead id="fu-head"></thead><tbody id="fu-body"></tbody></table></div></div>
 </section>
 
@@ -78,16 +86,19 @@
 </section>
 
 <section class="sec sec-line" id="sec-semana">
-  <header class="sec-h"><span class="ad-eyebrow">Semana a semana</span><h2>Cómo se mueve el periodo.</h2><p class="sec-note" id="semana-note"></p><div class="sec-tools"><button class="qbtn on" data-sv="sem" onclick="setSV('sem')">Por semana</button><button class="qbtn" data-sv="acu" onclick="setSV('acu')">Acumulado</button></div></header>
-  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por semana y fuente</b><span>la línea es el periodo comparado</span></div><div class="chart-wrap"><canvas id="ch-sl" data-label="Leads por semana y fuente"></canvas></div></div>
-  <div class="card chart-card"><div class="chart-cap"><b>Perfilados, liquidaciones y matrículas</b><span>por semana</span></div><div class="chart-wrap"><canvas id="ch-se" data-label="Perfilados, liquidaciones y matrículas por semana"></canvas></div></div></div>
-  <div class="card chart-card"><div class="chart-cap"><b>Inversión, leads de pauta y CPL por semana</b><span>solo pauta</span></div><div class="chart-wrap"><canvas id="ch-sp" data-label="Inversión, leads de pauta y CPL por semana"></canvas></div></div>
+  <header class="sec-h"><span class="ad-eyebrow">Semana a semana</span><h2>Cómo se mueve el periodo.</h2><p class="sec-note" id="semana-note"></p></header>
+  <div class="card chart-card"><div class="tbar sw-tools"></div><div class="chart-cap"><b id="sw1-tit">Ejecución de metas</b><span>barras: real por fuente y meta · línea: cumplimiento</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-sw1" data-label="Ejecución de metas por semana"></canvas></div><p class="sec-note" id="sw1-note" style="padding:0 20px 14px"></p></div>
+  <div class="card chart-card"><div class="tbar sw-tools"></div><div class="chart-cap"><b id="sw2-tit">Comparación de periodos</b><span>barras: cada periodo · línea: variación acumulada</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-sw2" data-label="Comparación de periodos por semana"></canvas></div></div>
+  <div class="card chart-card"><div class="tbar sw-tools2"></div><div class="chart-cap"><b>Perfilados, liquidaciones y matrículas</b><span>por semana del periodo</span></div><div class="chart-wrap"><canvas id="ch-se" data-label="Perfilados, liquidaciones y matrículas por semana"></canvas></div></div>
+  <div class="card chart-card"><div class="tbar sw-tools2"></div><div class="chart-cap"><b>Inversión, leads de pauta y CPL</b><span>solo pauta</span></div><div class="chart-wrap"><canvas id="ch-sp" data-label="Inversión, leads de pauta y CPL por semana"></canvas></div></div>
   <details class="card notas"><summary>Tabla semana a semana</summary><div class="tscroll"><table><thead id="sem-head"></thead><tbody id="sem-body"></tbody></table></div></details>
 </section>
 
 <section class="sec sec-line" id="sec-prog">
-  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cada programa, su embudo y su meta.</h2><p class="sec-note">Meta de leads de pauta y de matrículas por programa (suma de sedes y medios del plan). Clic en un encabezado para ordenar.</p></header>
-  <div class="card tcard"><div class="tbar"><input type="search" id="q" aria-label="Buscar programa" placeholder="Buscar programa" oninput="renderProg()" style="width:240px"></div><div class="tscroll"><table><thead id="prog-head"></thead><tbody id="prog-body"></tbody></table></div></div>
+  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cada programa contra su meta.</h2><p class="sec-note" id="prog-note"></p></header>
+  <div class="card"><div class="tbar"><span id="pg-tools" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="sp"></span><span id="pg-sort" style="display:flex;gap:6px"></span></div>
+    <div id="prog-bars"></div>
+    <details class="notas"><summary>Tabla completa por programa</summary><div class="tbar"><input type="search" id="q" aria-label="Buscar programa" placeholder="Buscar programa" oninput="renderProg()" style="width:240px"></div><div class="tscroll"><table><thead id="prog-head"></thead><tbody id="prog-body"></tbody></table></div></details></div>
 </section>
 
 <section class="sec sec-line" id="sec-estados">
@@ -107,7 +118,7 @@
 </section>
 
 <section class="sec sec-line" id="sec-comp">
-  <header class="sec-h"><span class="ad-eyebrow">Comparativo de periodos</span><h2>Los tres últimos periodos, semana a semana.</h2><p class="sec-note" id="comp-note"></p><div class="sec-tools" id="comp-tools"></div></header>
+  <header class="sec-h"><span class="ad-eyebrow">Comparativo de periodos</span><h2 id="comp-h">Contra el mismo periodo del año anterior.</h2><p class="sec-note" id="comp-note"></p><div class="sec-tools" id="comp-tools"></div></header>
   <div class="card chart-card"><div class="chart-cap"><b id="comp-tit">Acumulado por semana de campaña</b><span>semana 1 = primera semana del CRM de cada periodo</span></div><div class="chart-wrap"><canvas id="ch-cmp" data-label="Acumulado por semana de campaña de los tres periodos"></canvas></div></div>
   <div class="card tcard"><div class="tscroll"><table><thead id="cmp-head"></thead><tbody id="cmp-body"></tbody></table></div></div>
   <details class="card notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details>
