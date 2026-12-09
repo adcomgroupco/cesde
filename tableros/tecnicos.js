@@ -253,6 +253,16 @@ const fila = (lab, e, cols, cl) => `<tr${cl ? ` class="${cl}"` : ''}><td>${lab}<
 const LBL = { id:'lbls', afterDatasetsDraw(c){ c.data.datasets.forEach((ds, i) => { if(!ds._lbl) return; const m = c.getDatasetMeta(i); if(m.hidden) return;
   m.data.forEach((el, j) => { const tx = ds._lbl[j]; if(!tx) return; const x = c.ctx; x.save(); x.font = '600 11px Inter, sans-serif'; x.textAlign = 'center';
     x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, el.x, el.y - 6); x.restore() }) }) } };
+/* Valor encima de cada barra (ds._fmt) y variación centrada sobre el par de barras de cada categoría (ds._lbl del último dataset). */
+const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datasets, M = D.map((d, i) => c.getDatasetMeta(i)).filter(m => !m.hidden);
+  if(!M.length) return; x.save(); x.textAlign = 'center';
+  M[0].data.forEach((e0, j) => { let top = Infinity, xs = 0;
+    M.forEach(m => { const el = m.data[j], ds = D[m.index], v = ds.data[j]; xs += el.x; top = Math.min(top, el.y);
+      if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - 5) } });
+    const tx = (D[M[M.length - 1].index]._lbl || [])[j]; if(!tx) return;
+    x.font = '600 11.5px Inter, sans-serif'; x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - 22) });
+  x.restore() } };
+const nF = v => Math.round(v).toLocaleString('es-CO'), pF = v => v.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%';
 const var1 = (a, b) => { const d = dlt(a, b); return d === null ? '' : (d >= 0 ? '▲ +' : '▼ ') + fP(d) };
 const varPP = (a, b) => a === null || b === null ? '' : ((a - b) >= 0 ? '▲ +' : '▼ ') + ((a - b) * 100).toLocaleString('es-CO',{maximumFractionDigits:1}) + ' pp';
 const CONV = [['cLP','Lead → perf.'],['cPL','Perf. → liq.'],['cLM','Liq. → mat.'],['cLead','Lead → mat.']];
@@ -266,17 +276,17 @@ function renderFuentes(f){
   document.getElementById('fu-head').innerHTML = thead('Fuente', cols);
   document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), z(G, k), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
   const o1 = orden.filter(k => z(G, k).lc || z(Gc, k).lc);
-  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: ADC.c.sumi, maxBarThickness:42, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
-  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
-  chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:yN } } });
+  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:nF, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
+  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:nF });
+  chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'12%' } } } });
   document.getElementById('fu2-tools').innerHTML = CONV.map(([k, l]) => `<button class="qbtn${k === FU2 ? ' on' : ''}" onclick="setFu2('${k}')">${l}</button>`).join('');
   document.getElementById('fu2-tit').textContent = 'Conversión ' + CONV.find(c => c[0] === FU2)[1] + ' por fuente';
   const o2 = orden.filter(k => k !== 'Sin cruce' && z(G, k)[FU2] !== null).sort((a, b) => (z(G, b)[FU2] || 0) - (z(G, a)[FU2] || 0));
-  const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42, _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
-  if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 });
-  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[LBL], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}},
+  const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:pF, _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
+  if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:pF });
+  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}},
     plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%' } } },
-    scales:{ x:{grid:{display:false}}, y:{ ...yN, ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
+    scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
 
 function renderSedes(f){
   const G = agg(f, ventana(f, f.per), r => r.sede || 'Sin sede'), M = metas(f, f.per, m => m.sede);
