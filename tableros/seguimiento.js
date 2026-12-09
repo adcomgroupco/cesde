@@ -18,7 +18,7 @@ const SRC = {
   mat:   { sheet: 'MATRICULAS', tq: `select A,D,E,F,G,I,J,K,sum(O),sum(P) where A >= '${CFG.datos}' group by A,D,E,F,G,I,J,K` },
 };
 const MESES = ['','ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const MEDIOS = [['Facebook Ads','Meta',ADC.c.meta],['Google Adwords','Google',ADC.c.google],['TikTok Ads','TikTok',ADC.c.tiktok],['Programática','Programática',ADC.c.prog],['UGC/EGC','UGC/EGC',ADC.c.sec]];
+const MEDIOS = [['Facebook Ads','Meta',ADC.c.meta],['Google Adwords','Google',ADC.c.google],['TikTok Ads','TikTok',ADC.c.tiktok],['Programática','Programática',ADC.c.prog]];
 const MEDIO_LBL = Object.fromEntries(MEDIOS.map(m => [m[0], m[1]]));
 const lblMedio = k => k === CFG.otras ? k : (MEDIO_LBL[k] || k);
 const FUENTES = ['Pauta', 'Orgánico', 'Otras fuentes'];
@@ -68,7 +68,8 @@ const clsI = (p, rit) => p === null ? 't-mute' : rit ? difCls(p / rit - 1) : cls
 // ── Clasificación ────────────────────────────────────────────────────────────
 const KPI = f => CFG.formaciones.includes(f);
 const fuG = s => s === CFG.fuentePauta ? 'Pauta' : s === 'Orgánico' ? 'Orgánico' : s === CFG.sinCruce ? 'Sin cruce' : 'Otras fuentes';
-const esBrand = e => /^PROGRAMATICA|^UGC/.test(norm(e.medio)) || /^BRANDING/.test(norm(e.pk));
+// UGC/EGC y las campañas de branding no entran en este tablero: ni su inversión ni su presupuesto
+const fuera = x => /^UGC/.test(norm(x.medio)) || /^BRANDING/.test(norm(x.pk));
 
 // ── Carga (CSV de gviz en la web; JSONP al abrir el archivo local, donde no hay CORS) ──
 let SEQ = 0;
@@ -114,7 +115,7 @@ function build(pa, me, le, de, ma){
   const mk = (src, medio, fu) => src === 'p' || fu === CFG.fuentePauta ? medio : CFG.otras;
   // PAUTA_DIARIA: Fecha | Formación | Sede | Programa | Medio | Inversión cliente | Leads
   pa.forEach(x => { const d = iso(x[0]); if(!d) return;
-    const r = { src:'p', d, form:t(x[1]), sede:t(x[2]), pk:t(x[3]), medio:t(x[4]), inv:numA(x[5]), lp:numA(x[6]) };
+    const r = { src:'p', d, form:t(x[1]), sede:t(x[2]), pk:t(x[3]), medio:t(x[4]), inv:numA(x[5]), lp:numA(x[6]) }; if(fuera(r)) return;
     if(!KPI(r.form)){ EC.push(r); return }
     r.mk = r.medio; RAW.push(r); if(r.inv && d > ULT.pauta) ULT.pauta = d });
   // CRM_LEADS: Fecha | Periodo | Formación | Sede | Programa | Fuente CRM | Fuente agrupada | Leads
@@ -130,7 +131,7 @@ function build(pa, me, le, de, ma){
   crm(ma, 'm', x => ({ cruce:t(x[5]), medio:t(x[6]), fu:t(x[7]), liq:numA(x[8]), mat:numA(x[9]) }));
   // PRESUPUESTO_Y_METAS: Formación | Sede | Programa | Medio | Periodo | Mes | Inicio | Fin | Presupuesto | Meta leads | Meta matrículas
   me.forEach(x => { const m = { form:t(x[0]), sede:t(x[1]), pk:t(x[2]), medio:t(x[3]), per:t(x[4]), mes:t(x[5]), ini:iso(x[6]), fin:iso(x[7]), ppto:numM(x[8]), lm:numM(x[9]), mm:numM(x[10]) };
-    if(!m.form || !m.ini || !m.fin) return;
+    if(!m.form || !m.ini || !m.fin || fuera(m)) return;
     if(!KPI(m.form)){ EC_METAS.push(m); return }
     // Técnicos se lee por periodo; Empresas, por mes (su Periodo se ignora)
     if(m.form === CFG.formPer){ if(m.per !== CFG.periodo) return } else if(!m.mes) return;
@@ -144,7 +145,8 @@ function build(pa, me, le, de, ma){
 function fillSel(id, opts, sel, labelFn){ const el = document.getElementById(id), first = el.options[0].outerHTML;
   el.innerHTML = first + opts.map(o => `<option value="${esc(o)}"${o===sel?' selected':''}>${esc(labelFn ? labelFn(o) : o)}</option>`).join('');
   if(sel && !opts.includes(sel)) el.value = '' }
-let PARAMS = false;
+let PARAMS = false, ANIMAR = true;
+const anim = () => ANIMAR ? {} : {animation:false};
 function prepare(){
   const q = [['p','Periodo ' + CFG.periodo],['sem','Esta semana'],['semAnt','Semana pasada'],['mes','Este mes']];
   document.getElementById('quick').innerHTML = q.map(([k,l]) => `<button class="qbtn" data-q="${k}" onclick="setQuick('${k}')">${l}</button>`).join('')
@@ -253,7 +255,8 @@ function render(){
   const T = sumar(ENT);
   document.getElementById('rango-note').textContent = `${fDate(f.desde)} – ${fDateY(f.hasta)} · ${days(f.desde, f.hasta)} días` + (PERIODO_MODE() ? ` · CRM del periodo ${CFG.periodo} hasta esa fecha` : ' · CRM por fecha');
   document.getElementById('embudo-note').textContent = `Solo fuente pauta: inversión del rango entre el volumen de cada etapa. Las etapas salen de fuentes distintas (cuentas de pauta, CRM e informe de matrículas): la tasa compara cifras, no sigue a cada persona. Matrículas totales de todas las fuentes: ${fN(T.mat)}.`;
-  renderKPIs(T); renderMedios(f); renderFunnel(T); renderForm(); renderRitmo(f, T); renderFuentes(f); renderSedes(f); renderMedio(f); renderSemana(f); renderDetalle(); renderBrand(); renderEC(f); renderNotas(f);
+  renderKPIs(T); renderMedios(f); renderFunnel(T); renderForm(); renderRitmo(f, T); renderFuentes(f); renderSedes(f); renderMedio(f); renderSemana(f); renderDetalle(); renderEC(f); renderNotas(f);
+  ANIMAR = false;
 }
 
 function bar(p, lbl, rit){ if(p === null) return '';
@@ -321,7 +324,7 @@ function renderRitmo(f, T){
   CHART_RUTA = new Chart(document.getElementById('chart-ruta'), { type:'bar', data:{ labels: filas.map(x => mesLbl(x.m.ini)), datasets:[
       { label:'Ruta del mes', data: filas.map(x => Math.round(x.m.ppto)), backgroundColor:C.borde, maxBarThickness:36 },
       { label:'Inversión', data: filas.map(x => x.inv === null ? null : Math.round(x.inv)), backgroundColor:C.sumi, maxBarThickness:36 } ] },
-    options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+    options:{ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
       plugins:{ legend:{position:'bottom'}, tooltip:{callbacks:{label: c => c.dataset.label + ': ' + fCOP(c.raw)}} },
       scales:{ x:{grid:{display:false}}, y:{beginAtZero:true, border:{display:false}, ticks:{maxTicksLimit:5, callback: v => '$' + (v/1e6).toLocaleString('es-CO') + 'M'}} } } });
 }
@@ -427,7 +430,7 @@ function renderSemana(f){
     return `<tr><td><span class="nv-chip${open ? ' open' : ''}" onclick="togEvo('${k}')"><span class="car">▶</span>${lab(k)}</span></td>` + cols.map(c => cell(M(g[k]), c)).join('') + '</tr>' + (open ? subM(k) : '') }).join('') +
     '<tr class="tr-total"><td>Total</td>' + cols.map(c => cell(T, c)).join('') + '</tr>';
   const C = ADC.c, labels = ks.map(k => mes ? lab(k) : fDate(k));
-  const base = { responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+  const base = { ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
     scales:{ x:{grid:{display:false}, ticks:{maxRotation:0, autoSkip:true}}, y:{beginAtZero:true, border:{display:false}, ticks:{maxTicksLimit:5}} } };
   const pr = ks.length < 4 ? 4 : 0, tip = c => c.dataset.label + ': ' + fN(c.raw);
   if(CHART_INV) CHART_INV.destroy(); if(CHART) CHART.destroy(); if(CHART_MAT) CHART_MAT.destroy();
@@ -443,37 +446,91 @@ function renderSemana(f){
     { label:'Matrículas', data: ks.map(k => g[k].mat), borderColor:C.tiktok, backgroundColor:C.tiktok, borderDash:[5,3], tension:.25, pointRadius:pr } ] },
     options:{ ...base, plugins:{ legend:{position:'bottom'}, tooltip:{callbacks:{label: tip}} } } });
 }
-// Formación · sede · programa · medio (desplegable, ordenable)
-const COLS_DET = [C('ppto','Presupuesto','ppto',1), C('inv','Inversión','inv'), C('cumI','% ejecutado','ej'), C('lp','Leads plat.','n',1), C('lc','Leads CRM (pauta)','n',0,1), C('cplC','CPL CRM','cop',0,1),
-  C('lm','Meta leads','nm'), C('cumL','% cumpl.','cum',0,1), C('op','Oportunidades','n',1,1), C('liq','Liquidaciones','n',0,1), C('matP','Mat. pauta','n',0,1), C('mat','Mat. total','n'), C('mm','Meta mat.','nm'), C('cumM','% cumpl.','cum'), C('cpm','Costo / mat. pauta','cop',0,1)];
+// Programa por programa, una formación a la vez: metas, % de cumplimiento y su evolución en el rango
+const COLS_DET = [C('cumL','% meta leads','cum',1,1), C('cumM','% meta mat.','cum'), C('cumI','% ejecutado','ej'),
+  C('ppto','Presupuesto','ppto',1), C('inv','Inversión','inv'), C('lc','Leads CRM (pauta)','n',1,1), C('lm','Meta leads','nm'), C('cplC','CPL CRM','cop',0,1),
+  C('mat','Matrículas','n',1), C('mm','Meta mat.','nm'), C('matP','Mat. pauta','n',0,1), C('cpm','Costo / mat. pauta','cop',0,1)];
+let PFORM = '', PEVO = 'mes', PLIST = [], PORD = 'inv', PTODOS = false;
+const PTOP = 12;
+function setPO(k){ PORD = k; renderDetalle() }
+function togPT(){ PTODOS = !PTODOS; renderDetalle() }
+function setPF(k){ PFORM = k; renderDetalle() }
+function setPE(k){ PEVO = k; renderDetalle() }
 function sortBy(col){ SORT.dir = SORT.col === col ? -SORT.dir : -1; SORT.col = col; renderDetalle() }
 function sorter(a, b){ const x = a.m[SORT.col], y = b.m[SORT.col];
   if(x === null && y === null) return 0; if(x === null) return 1; if(y === null) return -1; return SORT.dir * (x - y) }
+// Barras mínimas: una por mes o semana; la última, en tinta
+function spark(vals, titulo){ const w = 132, h = 26, n = vals.length || 1, mx = Math.max(...vals, 1), bw = w / n, C = ADC.c;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(titulo)}"><title>${esc(titulo)}</title>` +
+    vals.map((v, i) => { const y = v ? Math.max(v / mx * (h - 2), 2) : 1; return `<rect x="${(i * bw + .5).toFixed(1)}" y="${(h - y).toFixed(1)}" width="${Math.max(bw - 1.5, 1).toFixed(1)}" height="${y.toFixed(1)}" fill="${v ? (i === n - 1 ? C.sumi : C.otro) : C.piedra}"/>` }).join('') + '</svg>' }
+// Lleva el filtro al programa y baja a Evolución, que ya trae sus gráficas
+function verProg(i){ verPk(PLIST[i]) }
+function verPk(pk){ if(pk === undefined) return;
+  document.getElementById('f-form').value = PFORM; cascade();
+  const sel = document.getElementById('f-programa'); sel.value = pk; if(sel.value !== pk){ document.getElementById('f-sede').value = ''; cascade(); sel.value = pk }
+  onSel(); document.getElementById('sec-semana').scrollIntoView({behavior:'smooth'}) }
+// Comparación por programa: leads, matrículas e inversión contra su meta, con la marca del ritmo esperado
+function barraMeta(lbl, v, meta, rit, inv){
+  const fv = inv ? fM : fN;
+  if(!meta) return `<div class="kpi-brow"><span>${lbl}</span><span class="t-mute">${v ? fv(v) + ' · sin meta' : 'sin meta'}</span></div><div class="kpi-bar" style="height:6px"></div>`;
+  const p = v / meta, k = inv ? clsI(p, rit) : clsR(p, rit), bg = inv ? ({'t-pos':'bg-pos','t-mid':'bg-mid','t-neg':'bg-neg'}[k] || '') : bgR(p, rit);
+  const tick = rit ? `<span title="Ritmo esperado ${fP(rit)}" style="position:absolute;left:calc(${Math.min(rit * 100, 100)}% - 1px);top:-4px;bottom:-4px;width:2px;background:var(--sumi)"></span>` : '';
+  return `<div class="kpi-brow"><span>${lbl} <b style="font-weight:500;color:var(--sumi)">${fv(v)}</b> de ${fv(meta)}</span><span class="${k}">${fP(p)}</span></div>` +
+    `<div class="kpi-bar" style="position:relative;overflow:visible;height:6px"><div class="kpi-bfill ${bg}" style="width:${Math.min(p * 100, 100)}%"></div>${tick}</div>` }
+function renderBarras(P, agg, evo, ritF){
+  const lista = Object.entries(P).map(([pk, l]) => { const m = agg(l); return {pk, m, crm: !(m.n && m.nc === m.n)} });
+  const asc = v => v === null || v === undefined ? Infinity : v;
+  const ord = { inv: (a, b) => b.m.inv - a.m.inv, cumL: (a, b) => asc(a.crm ? a.m.cumL : null) - asc(b.crm ? b.m.cumL : null), cumM: (a, b) => asc(a.m.cumM) - asc(b.m.cumM) }[PORD];
+  lista.sort(ord);
+  const ver = PTODOS ? lista : lista.slice(0, PTOP), mes = PEVO === 'mes';
+  document.getElementById('po-tools').innerHTML = [['inv','Mayor inversión'],['cumL','Más atrasados en leads'],['cumM','Más atrasados en matrículas']]
+    .map(([k, l]) => `<button class="qbtn${PORD === k ? ' on' : ''}" onclick="setPO('${k}')">${l}</button>`).join('');
+  const grid = 'display:grid;grid-template-columns:minmax(220px,1.3fr) repeat(3,minmax(180px,1fr)) 140px;gap:28px;align-items:center';
+  const cab = `<div style="${grid};padding:14px 0 10px;border-bottom:1px solid var(--sumi);font-size:12px;color:var(--txt-suave)"><span>Programa</span><span>Leads CRM de pauta contra meta</span><span>Matrículas contra meta</span><span>Inversión contra presupuesto</span><span>Leads por ${mes ? 'mes' : 'semana'}</span></div>`;
+  const fila = ({pk, m, crm}) => { const rit = m.rit || ritF;
+    const leads = crm ? barraMeta('Leads', m.lc, m.lm, rit) : '<div class="kpi-brow"><span class="t-mute">Campaña sin programa en el CRM</span></div>';
+    return `<div style="${grid};padding:14px 0;border-bottom:1px solid var(--piedra)"><div><div style="color:var(--sumi);font-weight:500;white-space:normal;line-height:1.35">${esc(pk)}</div>` +
+      `<a href="#sec-semana" style="font-size:12px;color:var(--txt-suave);text-decoration:underline;text-underline-offset:3px" data-pk="${esc(pk)}" onclick="event.preventDefault();verPk(this.dataset.pk)">Ver evolución</a></div>` +
+      `<div>${leads}</div><div>${barraMeta('Mat.', m.mat, m.mm, rit)}</div><div>${barraMeta('Inv.', m.inv, m.ppto, rit, true)}</div><div>${evo(pk, crm)}</div></div>` };
+  document.getElementById('prog-bars').innerHTML = lista.length ? cab + ver.map(fila).join('') +
+    (lista.length > PTOP ? `<div style="padding:14px 0 2px"><button class="tbtn" onclick="togPT()">${PTODOS ? 'Ver solo los ' + PTOP + ' primeros' : 'Ver los ' + lista.length + ' programas'}</button></div>` : '')
+    : `<p class="t-mute" style="padding:16px 0">Sin programas de ${esc(PFORM)} con los filtros elegidos.</p>`;
+}
 function renderDetalle(){
-  const q = norm(document.getElementById('q').value);
-  document.getElementById('det-head').innerHTML = head('Formación / sede / programa / medio', COLS_DET, true);
-  const ents = ENT.filter(e => !q || norm(e.pk + ' ' + e.sede + ' ' + e.form).includes(q));
-  const tree = {};
-  ents.forEach(e => { const a = tree[e.form] = tree[e.form] || {l:[], s:{}}; a.l.push(e);
-    const b = a.s[e.sede] = a.s[e.sede] || {l:[], p:{}}; b.l.push(e); (b.p[e.pk] = b.p[e.pk] || []).push(e) });
-  const agg = l => { const m = M(l.reduce((a, e) => add(a, e), Z())); return m };
-  let ctr = 0, h = '';
-  CFG.formaciones.filter(x => tree[x]).forEach(fo => {
-    const a = tree[fo], fid = 'x' + (++ctr), of = q ? true : !!OPEN[fid];
-    h += `<tr class="lv1" data-anc="" onclick="tog('${fid}')"><td><span class="tog${of ? ' open' : ''}" id="t-${fid}">▶</span>${esc(fo)}<span class="nv nv-gen">${a.l.length}</span></td>` + COLS_DET.map(c => cell(agg(a.l), c)).join('') + '</tr>';
-    Object.entries(a.s).map(([sk, sv]) => ({sk, sv, m: agg(sv.l)})).sort(sorter).forEach(({sk, sv, m}) => {
-      const sid = 'x' + (++ctr), os = q ? true : !!OPEN[sid];
-      h += `<tr class="lv2${of ? '' : ' hidden'}" data-anc="${fid}" onclick="tog('${sid}')"><td><span class="tog${os ? ' open' : ''}" id="t-${sid}">▶</span>${esc(sk)}<span class="t-mute" style="font-weight:400;margin-left:6px">${Object.keys(sv.p).length}</span></td>` + COLS_DET.map(c => cell(m, c)).join('') + '</tr>';
-      Object.entries(sv.p).map(([pk, l]) => ({pk, l, m: agg(l)})).sort(sorter).forEach(({pk, l, m}) => {
-        const pid = 'x' + (++ctr), op = q ? true : !!OPEN[pid], sinPauta = !m.inv && (m.lc || m.mat) && !m.ppto ? '<span class="nv nv-gen">sin pauta</span>' : '';
-        const multi = l.length > 1 || l.some(e => e.medio === CFG.otras);
-        h += `<tr class="lv3${of && os ? '' : ' hidden'}" data-anc="${fid} ${sid}" ${multi ? ` onclick="tog('${pid}')"` : ''}><td>${multi ? `<span class="tog${op ? ' open' : ''}" id="t-${pid}">▶</span>` : ''}${esc(pk)}${sinPauta}</td>` + COLS_DET.map(c => cell(m, c)).join('') + '</tr>';
-        if(multi) l.map(e => ({e, m: M(e)})).sort(sorter).forEach(({e, m}) => {
-          h += `<tr class="lv4${of && os && op ? '' : ' hidden'}" data-anc="${fid} ${sid} ${pid}"><td>${esc(lblMedio(e.medio))}</td>` + COLS_DET.map(c => cell(m, c)).join('') + '</tr>' }) }) }) });
-  h += '<tr class="tr-total"><td>Total</td>' + COLS_DET.map(c => cell(agg(ents), c)).join('') + '</tr>';
-  document.getElementById('det-body').innerHTML = h;
-  const gen = ENT.filter(e => !e.n || e.nc === e.n).reduce((a, e) => a + e.inv, 0);
-  document.getElementById('gen-note').textContent = gen ? `Sin comparación con el CRM (campañas generales y medios sin CRM): ${fCOP(gen)} de inversión` : '';
+  const f = F(), q = norm(document.getElementById('q').value);
+  const forms = CFG.formaciones.filter(x => ENT.some(e => e.form === x));
+  if(f.form) PFORM = f.form; else if(!forms.includes(PFORM)) PFORM = forms[0] || CFG.formaciones[0];
+  const mes = PEVO === 'mes';
+  document.getElementById('pf-tools').innerHTML = forms.map(x => `<button class="qbtn${x === PFORM ? ' on' : ''}" onclick="setPF('${x}')">${x}</button>`).join('') +
+    '<span class="f-sep"></span>' + [['mes','Por mes'],['sem','Por semana']].map(([k, l]) => `<button class="qbtn${PEVO === k ? ' on' : ''}" onclick="setPE('${k}')">${l}</button>`).join('');
+  // Evolución: leads CRM de pauta (o de plataforma, si el programa no está en el CRM) en cada mes o semana del rango
+  const key = r => mes ? r.d.slice(0,7) : weekStart(r.d);
+  const rows = RAW.filter(r => r.form === PFORM && pasa(r, f) && (r.src === 'p' || (r.src === 'l' && fuG(r.fu) === 'Pauta')));
+  const ks = [...new Set(rows.map(key))].sort(), S = {};
+  rows.forEach(r => { const s = S[r.pk] = S[r.pk] || {lc:{}, lp:{}}, k = key(r); if(r.src === 'l') s.lc[k] = (s.lc[k] || 0) + r.n; else s.lp[k] = (s.lp[k] || 0) + r.lp });
+  const lab = k => mes ? mesLbl(k) : 'sem. ' + fDate(k);
+  const evo = (pk, crm) => { const s = S[pk]; if(!s || !ks.length) return '<span class="t-mute">—</span>';
+    const serie = crm ? s.lc : s.lp, vals = ks.map(k => serie[k] || 0);
+    return spark(vals, (crm ? 'Leads CRM de pauta' : 'Leads de plataforma') + ': ' + ks.map((k, i) => lab(k) + ' ' + fN(vals[i])).join(' · ')) };
+  document.getElementById('det-head').innerHTML = head('Programa', COLS_DET, true).replace('</th>', `</th><th>Leads por ${mes ? 'mes' : 'semana'}</th>`);
+  const ents = ENT.filter(e => e.form === PFORM && (!q || norm(e.pk + ' ' + e.sede).includes(q)));
+  const agg = l => M(l.reduce((a, e) => add(a, e), Z()));
+  const P = {}; ents.forEach(e => (P[e.pk] = P[e.pk] || []).push(e));
+  renderBarras(P, agg, evo, sumar(ENT.filter(e => e.form === PFORM)).rit);
+  PLIST = []; let ctr = 0, h = '';
+  Object.entries(P).map(([pk, l]) => ({pk, l, m: agg(l)})).sort(sorter).forEach(({pk, l, m}) => {
+    const pid = 'p' + (++ctr), op = q ? true : !!OPEN[pid], crm = !(m.n && m.nc === m.n), i = PLIST.push(pk) - 1;
+    const sinPauta = !m.inv && (m.lc || m.mat) && !m.ppto ? '<span class="nv nv-gen">sin pauta</span>' : '';
+    h += `<tr class="lv1" data-anc="" onclick="tog('${pid}')"><td><span class="tog${op ? ' open' : ''}" id="t-${pid}">▶</span>${esc(pk)}${sinPauta}` +
+      `<button class="tbtn" style="min-height:28px;padding:0 10px;margin-left:10px;font-size:12px" onclick="event.stopPropagation();verProg(${i})" title="Filtrar el tablero por este programa">Ver</button></td><td>${evo(pk, crm)}</td>` +
+      COLS_DET.map(c => cell(m, c)).join('') + '</tr>';
+    l.map(e => ({e, m: M(e)})).sort(sorter).forEach(({e, m}) => {
+      h += `<tr class="lv3${op ? '' : ' hidden'}" data-anc="${pid}"><td>${esc(e.sede)} · ${esc(lblMedio(e.medio))}</td><td></td>` + COLS_DET.map(c => cell(m, c)).join('') + '</tr>' }) });
+  h += '<tr class="tr-total"><td>Total ' + esc(PFORM) + '</td><td></td>' + COLS_DET.map(c => cell(agg(ents), c)).join('') + '</tr>';
+  document.getElementById('det-body').innerHTML = ents.length ? h : `<tr><td colspan="${COLS_DET.length + 2}" class="t-mute" style="padding:16px;text-align:center">Sin programas de ${esc(PFORM)} con los filtros elegidos</td></tr>`;
+  const gen = ents.filter(e => !e.n || e.nc === e.n).reduce((a, e) => a + e.inv, 0);
+  document.getElementById('gen-note').textContent = (gen ? `Sin comparación con el CRM (campañas generales y medios sin CRM): ${fCOP(gen)} de inversión. ` : '') +
+    'Abre un programa para verlo por sede y medio.';
 }
 function tog(id){
   OPEN[id] = !OPEN[id]; const ic = document.getElementById('t-' + id); if(ic) ic.classList.toggle('open', OPEN[id]);
@@ -501,7 +558,7 @@ function renderFuentes(f){
   const tr = (lab, x, sc, tot) => `<tr${tot ? ' class="tr-total"' : ''}><td>${lab}</td>` + FUENTES.map(k => `<td class="r grp">${fN(x[k].lc)}</td><td class="r">${fN(x[k].mat)}</td><td class="r">${fP(div(x[k].mat, x[k].lc))}</td>`).join('') +
     `<td class="r grp">${fN(sc)}</td><td class="r">${fP(div(x['Pauta'].lc, FUENTES.reduce((a, k) => a + x[k].lc, 0)))}</td></tr>`;
   document.getElementById('fu-body').innerHTML = ks.slice().reverse().map(k => tr(mesLbl(k), MES[k], MES[k].sc || 0)).join('') + tr('Total', T, sinC, true);
-  const base = { responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} } };
+  const base = { ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} } };
   if(CHART_FU) CHART_FU.destroy(); if(CHART_FU2) CHART_FU2.destroy();
   CHART_FU = new Chart(document.getElementById('chart-fu'), { type:'bar', data:{ labels: ML, datasets: FUENTES.map(k => ({ label: k, data: ks.map(m => MES[m][k].lc), backgroundColor: FU_COLOR[k], stack:'leads', maxBarThickness:36 })) },
     options:{ ...base, plugins:{ ...base.plugins, tooltip:{callbacks:{label: c => c.dataset.label + ': ' + fN(c.raw)}} },
@@ -524,14 +581,6 @@ function renderSedes(f){
     return `<td class="r grp">${fN(l)}</td><td class="r">${m ? fN(m) : '—'}</td><td class="r ${clsR(c, rit)}">${fP(c)}</td>` }).join('') + '</tr>';
   document.getElementById('sedes-body').innerHTML = sedes.map(s => fila(esc(s), (x, w) => (w === 'meta' ? meta : real)[s + '|' + x] || 0)).join('') +
     fila('Total', (x, w) => sedes.reduce((a, s) => a + ((w === 'meta' ? meta : real)[s + '|' + x] || 0), 0), true);
-}
-// Branding: programática, UGC/EGC y campañas de marca (ya cuentan en los totales)
-function renderBrand(){
-  const list = ENT.filter(esBrand), cols = [C('ppto','Presupuesto','ppto'), C('inv','Inversión','inv'), C('cumI','Ejecución','ej'), C('lp','Leads plat.','n')];
-  document.getElementById('brand-head').innerHTML = head('Formación · sede · campaña · medio', cols, false);
-  const tot = sumar(list);
-  document.getElementById('brand-body').innerHTML = list.length ? list.sort((a, b) => b.ppto - a.ppto || b.inv - a.inv).map(e => `<tr class="lv3"><td>${esc(e.form)} · ${esc(e.sede)} · ${esc(e.pk)}<span class="nv nv-gen">${esc(lblMedio(e.medio))}</span></td>` + cols.map(c => cell(M(e), c)).join('') + '</tr>').join('') +
-    '<tr class="tr-total">' + tdFila('Total', tot, cols) + '</tr>' : '<tr><td colspan="5" class="t-mute" style="padding:16px;text-align:center">Sin branding, programática ni UGC/EGC en el rango</td></tr>';
 }
 // Educación continua y microcredenciales: pauta aparte, sin CRM
 function renderEC(f){
@@ -560,7 +609,7 @@ function renderNotas(f){
     p('Ventanas', `pauta del ${fDateY(f.desde)} al ${fDateY(f.hasta)}. ` + (PERIODO_MODE()
       ? `Leads, oportunidades y matrículas de Técnicos: el periodo ${CFG.periodo} completo hasta el ${fDateY(f.hasta)}, con leads desde antes del inicio de la pauta (${fDate(CFG.inicio)}); los de Empresas, por fecha dentro del rango.`
       : 'leads, oportunidades y matrículas del CRM, por fecha dentro del rango. Con «Periodo ' + CFG.periodo + '» se leen los de Técnicos por periodo.')) +
-    p('Inversión', 'todo va en pesos colombianos y es la inversión del cliente, la misma base del presupuesto y de las metas del plan. Meta, Google y TikTok salen de sus cuentas por API; programática y UGC/EGC se cargan como ajustes y pueden no tener ejecución registrada: se muestra así, no como error.') +
+    p('Inversión', 'todo va en pesos colombianos y es la inversión del cliente, la misma base del presupuesto y de las metas del plan. Meta, Google y TikTok salen de sus cuentas por API; programática se carga como ajuste y puede no tener ejecución registrada: se muestra así, no como error.') +
     p('Ritmo esperado', 'es el presupuesto por los días transcurridos entre los días del periodo (Técnicos ' + fDate(CFG.inicio) + ' – ' + fDateY(CFG.fin) + '; Empresas, cada mes). La ruta mensual de Técnicos marca otra curva, porque la inversión se reparte distinto por mes: se lee en su gráfico.') +
     p('Leads de plataforma y del CRM', 'el lead de plataforma es el que reporta cada cuenta de pauta; el del CRM es el que llegó a CESDE con esa fuente. No son iguales y se muestran separados. La meta de leads y el costo por lead son de pauta y se leen sobre el CRM; la meta de matrículas es total, de todas las fuentes.') +
     p('Cómo se cruzan las matrículas', `cada matrícula se cruza con su lead del CRM por correo, luego por celular y luego por documento. Lo que no cruza queda como «Sin cruce» y no se asigna a ninguna fuente, así que las matrículas de pauta, orgánico y otras fuentes son un mínimo. ` +

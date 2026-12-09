@@ -21,7 +21,7 @@
   <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
   <div class="rail-client"><small>Cliente</small><strong>CESDE</strong></div>
   <nav class="rail-nav"><small>Secciones</small>
-    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-form">Por formación</a><a href="#sec-ritmo">Ritmo y ruta</a><a href="#sec-fuentes">Pauta y otras fuentes</a><a href="#sec-medio">Por medio</a><a href="#sec-semana">Evolución</a><a href="#sec-detalle">Programas</a><a href="#sec-brand">Branding</a><a href="#sec-ec">Educación continua</a></nav>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-form">Por formación</a><a href="#sec-ritmo">Ritmo y ruta</a><a href="#sec-fuentes">Pauta y otras fuentes</a><a href="#sec-medio">Por medio</a><a href="#sec-semana">Evolución</a><a href="#sec-detalle">Programas</a><a href="#sec-ec">Educación continua</a></nav>
   <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="load()">Actualizar datos</button></div>
 </aside>
 <div class="col">
@@ -74,13 +74,8 @@
 </section>
 
 <section class="sec sec-line" id="sec-detalle">
-  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>De la formación al programa.</h2></header>
-<div class="card tcard"><div class="tbar"><button class="tbtn" onclick="expandAll(true)">Expandir todo</button><button class="tbtn" onclick="expandAll(false)">Contraer</button><span class="sec-note" id="gen-note"></span><span class="sp"></span><input type="search" id="q" aria-label="Buscar programa o sede" placeholder="Buscar programa o sede" oninput="renderDetalle()" style="width:260px"></div><div class="tscroll"><table><thead id="det-head"></thead><tbody id="det-body"></tbody></table></div><details class="notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details></div>
-</section>
-
-<section class="sec sec-line" id="sec-brand">
-  <header class="sec-h"><span class="ad-eyebrow">Branding</span><h2>Programática, UGC/EGC y marca, aparte.</h2><p class="sec-note">Ya cuentan en los totales; aquí van por separado.</p></header>
-<div class="card tcard"><div class="tscroll"><table><thead id="brand-head"></thead><tbody id="brand-body"></tbody></table></div></div>
+  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cada programa contra su meta.</h2><p class="sec-note">Una formación a la vez: leads, matrículas e inversión de cada programa contra la meta del plan, y cómo se movieron sus leads en el rango.</p><div class="sec-tools" id="pf-tools"></div></header>
+<div class="card" id="prog-card"><div class="tbar"><span id="po-tools" style="display:flex;gap:8px;flex-wrap:wrap"></span><span class="sp"></span><input type="search" id="q" aria-label="Buscar programa o sede" placeholder="Buscar programa o sede" oninput="renderDetalle()" style="width:240px"></div><div class="tscroll"><div id="prog-bars" style="min-width:1000px;padding:0 20px 14px"></div></div><div class="tbar" style="border-top:1px solid var(--piedra);border-bottom:0"><span class="sec-note">La raya vertical marca el ritmo esperado a la fecha: si la barra llega a ella, el programa va al día.</span></div><details class="notas"><summary>Tabla completa por programa, sede y medio</summary><div class="tbar"><button class="tbtn" onclick="expandAll(true)">Expandir todo</button><button class="tbtn" onclick="expandAll(false)">Contraer</button><span class="sec-note" id="gen-note"></span></div><div class="tscroll"><table><thead id="det-head"></thead><tbody id="det-body"></tbody></table></div></details><details class="notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details></div>
 </section>
 
 <section class="sec sec-line" id="sec-ec">
