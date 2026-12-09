@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Técnicos CESDE · Adcom</title>
+<link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+<link rel="stylesheet" href="../assets/ds/tokens.css">
+<link rel="stylesheet" href="../assets/ds/bundle.css">
+<link rel="stylesheet" href="../assets/ds/adcom-dash.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
+<style>
+.tb-bars{display:grid;gap:10px;padding:16px 20px}
+.tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}
+.tb-bar .trk{height:12px;background:var(--piedra);border-radius:2px;position:relative}
+.tb-bar .fil{height:100%;background:var(--sumi);border-radius:2px}
+.tb-bar .fil.alt{background:var(--s-organico)}
+.tb-bar .val{text-align:right;font-variant-numeric:tabular-nums}
+.tb-bar .val i{font-style:normal;color:var(--tinta-suave);margin-left:6px}
+.tb-cmp{font-size:12px;color:var(--tinta-suave)}
+.tb-sel{min-width:120px}
+</style>
+</head>
+<body class="dash ad-root">
+<div id="loading"><div class="ld-logo"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></div><div class="spinner" aria-hidden="true"></div><div id="ld-msg" role="status">Cargando datos…</div></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Navegación del tablero">
+  <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
+  <div class="rail-client"><small>Cliente</small><strong>CESDE · Técnicos</strong></div>
+  <nav class="rail-nav"><small>Secciones</small>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-fuente">Por fuente</a><a href="#sec-sede">Por sede</a><a href="#sec-metas">Metas</a><a href="#sec-semana">Semana a semana</a><a href="#sec-prog">Programas</a><a href="#sec-estados">Estados de los leads</a><a href="#sec-fases">Fases</a><a href="#sec-tiempos">Tiempos de conversión</a><a href="#sec-comp">Comparativo de periodos</a></nav>
+  <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="load()">Actualizar datos</button></div>
+</aside>
+<div class="col">
+<header class="topbar"><div class="in">
+  <div class="tb-row"><button class="tbtn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail">Menú</button><button class="tbtn menu-btn" id="filtros-btn" aria-expanded="false" aria-controls="filtros-wrap">Filtros</button>
+    <div class="fg"><label class="fl" for="f-per">Periodo</label><select id="f-per" class="tb-sel" onchange="onPer()"></select></div>
+    <div id="quick" class="fg"></div><span class="f-sep"></span>
+    <div class="fg fecha"><label class="fl" for="f-desde">Desde</label><input type="date" id="f-desde" onchange="onDate()"></div>
+    <div class="fg fecha"><label class="fl" for="f-hasta">Hasta</label><input type="date" id="f-hasta" onchange="onDate()"></div>
+    <span class="last-upd" id="last-upd"></span></div>
+  <div class="tb-row filtros" id="filtros-wrap">
+    <div class="fg"><label class="fl" for="f-sede">Sede</label><select id="f-sede" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-prog">Programa</label><select id="f-prog" onchange="onSel()"><option value="">Todos</option></select></div>
+    <div class="fg"><label class="fl" for="f-fu">Fuente</label><select id="f-fu" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-cmp">Comparar con</label><select id="f-cmp" onchange="onSel()"></select></div>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
+</div></header>
+<main class="in">
+<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<div id="kpi-grid"></div>
+
+<section class="sec sec-line" id="sec-embudo">
+  <header class="sec-h"><span class="ad-eyebrow">Embudo</span><h2>De lead a matrícula, todas las fuentes.</h2><p class="sec-note" id="embudo-note"></p></header>
+  <div class="card funnel" id="funnel"></div>
+</section>
+
+<section class="sec sec-line" id="sec-fuente">
+  <header class="sec-h"><span class="ad-eyebrow">Por fuente</span><h2>Qué trae cada fuente y cuánto convierte.</h2><p class="sec-note">Fuente agrupada del CRM: Pauta (Meta, Google, TikTok), Orgánico, Comfama, Eventos y otras. Las matrículas sin cruce con el CRM van aparte.</p></header>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por fuente</b><span>periodo elegido contra el comparado, al mismo corte</span></div><div class="chart-wrap"><canvas id="ch-fu" data-label="Leads por fuente"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Conversión lead → matrícula</b><span>por fuente</span></div><div class="chart-wrap"><canvas id="ch-fu2" data-label="Conversión de lead a matrícula por fuente"></canvas></div></div></div>
+  <div class="card tcard"><div class="tscroll"><table><thead id="fu-head"></thead><tbody id="fu-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-sede">
+  <header class="sec-h"><span class="ad-eyebrow">Por sede</span><h2>Embudo e indicadores de conversión por sede.</h2></header>
+  <div class="card tcard"><div class="tscroll"><table><thead id="sede-head"></thead><tbody id="sede-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-metas">
+  <header class="sec-h"><span class="ad-eyebrow">Metas</span><h2>Cómo va cada meta del periodo.</h2><p class="sec-note" id="metas-note"></p></header>
+  <div class="card" id="metas-bars"></div>
+  <div class="card tcard"><div class="tbar"><span class="sec-note">Meta de leads por fuente y sede (hoja de presupuesto y metas, «Todos los programas»).</span></div><div class="tscroll"><table><thead id="mfu-head"></thead><tbody id="mfu-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-semana">
+  <header class="sec-h"><span class="ad-eyebrow">Semana a semana</span><h2>Cómo se mueve el periodo.</h2><p class="sec-note" id="semana-note"></p><div class="sec-tools"><button class="qbtn on" data-sv="sem" onclick="setSV('sem')">Por semana</button><button class="qbtn" data-sv="acu" onclick="setSV('acu')">Acumulado</button></div></header>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Leads por semana y fuente</b><span>la línea es el periodo comparado</span></div><div class="chart-wrap"><canvas id="ch-sl" data-label="Leads por semana y fuente"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Perfilados, liquidaciones y matrículas</b><span>por semana</span></div><div class="chart-wrap"><canvas id="ch-se" data-label="Perfilados, liquidaciones y matrículas por semana"></canvas></div></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Inversión, leads de pauta y CPL por semana</b><span>solo pauta</span></div><div class="chart-wrap"><canvas id="ch-sp" data-label="Inversión, leads de pauta y CPL por semana"></canvas></div></div>
+  <details class="card notas"><summary>Tabla semana a semana</summary><div class="tscroll"><table><thead id="sem-head"></thead><tbody id="sem-body"></tbody></table></div></details>
+</section>
+
+<section class="sec sec-line" id="sec-prog">
+  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cada programa, su embudo y su meta.</h2><p class="sec-note">Meta de leads de pauta y de matrículas por programa (suma de sedes y medios del plan). Clic en un encabezado para ordenar.</p></header>
+  <div class="card tcard"><div class="tbar"><input type="search" id="q" aria-label="Buscar programa" placeholder="Buscar programa" oninput="renderProg()" style="width:240px"></div><div class="tscroll"><table><thead id="prog-head"></thead><tbody id="prog-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-estados">
+  <header class="sec-h"><span class="ad-eyebrow">Estados de los leads</span><h2>En qué va cada lead del periodo.</h2><p class="sec-note">Estado y detalle actuales en el CRM de los leads del periodo (sin corte de fecha). Aplican sede, programa y fuente.</p></header>
+  <div class="charts-2"><div class="card" id="est-bars"></div><div class="card tcard"><div class="tscroll"><table><thead id="est-head"></thead><tbody id="est-body"></tbody></table></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-fases">
+  <header class="sec-h"><span class="ad-eyebrow">Fases</span><h2>Los perfilados y su fase en admisiones.</h2><p class="sec-note">Fase y detalle actuales de las fases del periodo (sin corte de fecha). Aplican sede, programa y fuente.</p></header>
+  <div class="charts-2"><div class="card" id="fase-bars"></div><div class="card tcard"><div class="tscroll"><table><thead id="fase-head"></thead><tbody id="fase-body"></tbody></table></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-tiempos">
+  <header class="sec-h"><span class="ad-eyebrow">Tiempos de conversión</span><h2>Cuánto tarda un lead en liquidar.</h2><p class="sec-note">Días entre la creación del lead y la liquidación, para las liquidaciones que cruzan con el CRM.</p></header>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Liquidaciones por días desde el lead</b></div><div class="chart-wrap"><canvas id="ch-ti" data-label="Liquidaciones por días desde el lead"></canvas></div></div>
+  <div class="card tcard"><div class="tscroll"><table><thead id="ti-head"></thead><tbody id="ti-body"></tbody></table></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-comp">
+  <header class="sec-h"><span class="ad-eyebrow">Comparativo de periodos</span><h2>Los tres últimos periodos, semana a semana.</h2><p class="sec-note" id="comp-note"></p><div class="sec-tools" id="comp-tools"></div></header>
+  <div class="card chart-card"><div class="chart-cap"><b id="comp-tit">Acumulado por semana de campaña</b><span>semana 1 = primera semana del CRM de cada periodo</span></div><div class="chart-wrap"><canvas id="ch-cmp" data-label="Acumulado por semana de campaña de los tres periodos"></canvas></div></div>
+  <div class="card tcard"><div class="tscroll"><table><thead id="cmp-head"></thead><tbody id="cmp-body"></tbody></table></div></div>
+  <details class="card notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details>
+</section>
+
+<footer class="pie"><span>CRM, matrículas y pauta de Técnicos CESDE · Fuente de datos v2</span><span>Adcom · Brand Group</span></footer>
+</main>
+</div>
+</div>
+<script src="../assets/ds/adcom-dash.js"></script>
+<script src="tecnicos.js"></script>
+<script src="../assets/ui-fechas/ui-fechas.js?v=1"></script>
+<script src="../assets/ui-fechas/ui-fechas-auto-adcom.js?v=1"></script>
+</body>
+</html>
