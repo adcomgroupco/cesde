@@ -259,11 +259,13 @@ const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datase
   M[0].data.forEach((e0, j) => { let top = Infinity, xs = 0;
     M.forEach(m => { const el = m.data[j], ds = D[m.index], v = ds.data[j]; xs += el.x; top = Math.min(top, el.y);
       const sub = ds._sub && ds._sub[j];
-      if(sub){ x.font = '400 9.5px Inter, sans-serif'; x.fillStyle = '#8a8a85'; x.fillText(sub, el.x, el.y - 5) }
-      if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - (sub ? 18 : 5)) } });
+      if(sub){ x.font = '400 9.5px Inter, sans-serif'; x.fillStyle = '#8a8a85'; const y0 = c.chartArea.bottom + 14;   // debajo de la línea del cero
+        const gap = M.length > 1 ? Math.abs(M[1].data[j].x - M[0].data[j].x) : 999;
+        if(x.measureText(sub).width > gap - 6){ const k = sub.indexOf(' de '); x.fillText(sub.slice(0, k), el.x, y0); x.fillText(sub.slice(k + 1), el.x, y0 + 12) }
+        else x.fillText(sub, el.x, y0) }
+      if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - 5) } });
     const tx = (D[M[M.length - 1].index]._lbl || [])[j]; if(!tx) return;
-    const alto = D.some(d => d._sub) ? 36 : 22;
-    x.font = '600 11.5px Inter, sans-serif'; x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - alto) });
+    x.font = '600 11.5px Inter, sans-serif'; x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - 22) });
   x.restore() } };
 const nF = v => Math.round(v).toLocaleString('es-CO'), pF = v => v.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%';
 const var1 = (a, b) => { const d = dlt(a, b); return d === null ? '' : (d >= 0 ? '▲ +' : '▼ ') + fP(d) };
@@ -291,9 +293,9 @@ function renderFuentes(f){
   const o2 = orden.filter(k => k !== 'Sin cruce' && z(G, k)[FU2] !== null).sort((a, b) => (z(G, b)[FU2] || 0) - (z(G, a)[FU2] || 0));
   const ds2 = [{ label: f.per, data: o2.map(k => (z(G, k)[FU2] || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42, categoryPercentage:.96, _fmt:pF, _sub: o2.map(k => sub2(z(G, k))), _lbl: f.cmp ? o2.map(k => varPP(z(G, k)[FU2], z(Gc, k)[FU2])) : null }];
   if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42, categoryPercentage:.96, _fmt:pF, _sub: o2.map(k => sub2(z(Gc, k))) });
-  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:48}},
+  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}},
     plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%' } } },
-    scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'20%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
+    scales:{ x:{grid:{display:false}, ticks:{ padding:30 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
 
 function renderSedes(f){
   const G = agg(f, ventana(f, f.per), r => r.sede || 'Sin sede'), M = metas(f, f.per, m => m.sede);
