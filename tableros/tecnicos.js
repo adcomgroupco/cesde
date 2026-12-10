@@ -112,7 +112,9 @@ function build(pa, me, le, es, de, fa, ma){
   EST = []; sinF(es, EST); FAS = []; sinF(fa, FAS);
   // MATRICULAS: Fecha liquidación | Periodo | Sede | Programa | Fuente agrupada | Días lead a liquidación | Fuente CRM (canal) | Liquidaciones | Matrículas
   MA = []; ma.forEach(x => { const d = iso(x[0]); if(!d) return; const fu = t(x[4]);
-    MA.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu: fu === 'Sin cruce' ? 'Sin cruce' : fuG(fu), fa:fu, canal:t(x[6]), dias: t(x[5]) === '' ? null : numA(x[5]), liq:numA(x[7]), mat:numA(x[8]) }) });
+    // Sin cruce = la liquidación no cruzó con la base de aspirantes: llegó sola → Orgánico / Tráfico Orgánico (decisión 9-dic)
+    const sc = fu === 'Sin cruce';
+    MA.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu: sc ? 'Orgánico' : fuG(fu), fa: sc ? 'Orgánico' : fu, canal: sc ? 'Tráfico Orgánico' : t(x[6]), sc, dias: t(x[5]) === '' ? null : numA(x[5]), liq:numA(x[7]), mat:numA(x[8]) }) });
   // PRESUPUESTO_Y_METAS: Sede | Programa | Medio | Periodo | Inicio | Fin | Presupuesto | Meta leads | Meta matrículas
   MET = []; me.forEach(x => { const m = { sede:t(x[0]), pk:t(x[1]), medio:t(x[2]), per:t(x[3]), ini:iso(x[4]), fin:iso(x[5]), ppto:numM(x[6]), lm:numM(x[7]), mm:numM(x[8]) };
     if(PER[m.per] && m.medio !== RUTA && !fueraP(m)) MET.push(m) });
@@ -244,16 +246,20 @@ function renderKPIs(T, C, f){
       st('Costo por matrícula de pauta', fCOP(T.cpm), 'inversión entre matrículas de pauta', 'cpm', true),
     ].join('') + '</div>' }
 
+// Periodo completo (sin corte): todo lo registrado en ese periodo, con los mismos filtros de sede, programa y fuente
+function totalCompleto(f, per){ const P = PER[per]; const e = agg(f, { per, hc:'9999-12-31', dc:'', dp:P.ini, hp:P.fin }).T || Z(); return X(e) }
 function renderFunnel(T, C, f){
+  const CF = C ? totalCompleto(f, f.cmp) : null, wc = C ? ventana(f, f.cmp) : null;
+  document.getElementById('funnel').classList.toggle('f5', !!C);
   document.getElementById('embudo-note').textContent = 'Leads del CRM → perfilados (llegan a fases de admisiones) → liquidaciones (informe de matrículas) → matrículas. ' +
-    'Cada etapa sale de su propia fuente: la tasa compara cifras, no sigue a cada persona.' + (C ? ` Columna gris: ${f.cmp} al mismo día de campaña.` : '');
+    'Cada etapa sale de su propia fuente: la tasa compara cifras, no sigue a cada persona.' + (C ? ` ${f.cmp} al corte: mismos días de campaña (hasta el ${fDate(wc.hc)}); ${f.cmp} completo: todo el periodo, y cuánto llevamos de esa cifra.` : '');
   const steps = [['Leads CRM', 'lc', null], ['Perfilados', 'perf', 'cLP'], ['Liquidaciones', 'liq', 'cPL'], ['Matrículas', 'mat', 'cLM']];
   const mx = Math.max(...steps.map(s => T[s[1]]), 1), prev = ['', 'de los leads', 'de los perfilados', 'de las liquidaciones'];
   document.getElementById('funnel').innerHTML =
-    `<div class="f-row f-head"><div></div><div></div><div class="f-val"><span>${f.per}</span><span>Tasa vs etapa anterior</span></div><div class="f-cost"><span>${C ? f.cmp : ''}</span></div></div>` +
+    `<div class="f-row f-head"><div></div><div></div><div class="f-val"><span>${f.per}</span><span>Tasa vs etapa anterior</span></div><div class="f-cost"><span>${C ? f.cmp + ' al corte' : ''}</span></div>${C ? `<div class="f-cost"><span>${f.cmp} completo</span></div>` : ''}</div>` +
     steps.map(([l, k, r], i) => `<div class="f-row"><div class="f-lbl">${l}</div><div class="f-track"><div class="f-fill${i === steps.length - 1 ? ' dark' : ''}" style="width:${Math.max(T[k]/mx*100, .4)}%"></div></div>
       <div class="f-val"><b>${fN(T[k])}</b><span class="t-mute">${r ? fP(T[r]) + ' ' + prev[i] : ''}</span></div>
-      <div class="f-cost">${C ? `<b>${fN(C[k])}</b><span class="t-mute">${r ? fP(C[r]) : ''} ${fDl(dlt(T[k], C[k]))}</span>` : ''}</div></div>`).join('') }
+      <div class="f-cost">${C ? `<b>${fN(C[k])}</b><span class="t-mute">${r ? fP(C[r]) : ''} ${fDl(dlt(T[k], C[k]))}</span>` : ''}</div>${C ? `<div class="f-cost"><b>${fN(CF[k])}</b><span class="t-mute">${r ? fP(CF[r]) + ' · ' : ''}llevamos ${fP(div(T[k], CF[k]))}</span></div>` : ''}</div>`).join('') }
 
 // Tablas de embudo: columnas comunes
 const COLS = [['lc','Leads','n'],['perf','Perfilados','n'],['cLP','Lead → perf.','p'],['liq','Liquidaciones','n'],['cPL','Perf. → liq.','p'],['mat','Matrículas','n'],['cLM','Liq. → mat.','p'],['cLead','Lead → mat.','p']];
@@ -340,7 +346,9 @@ function renderCanal(F0){
     html += ln(`<b>${esc(fu)}</b>`, { ...e, _pf: e.lc ? 1 : null }, c, 'tr-grp');
     fus[fu].map(ca => [ca, G[fu + '|' + ca] || Z(), Gc[fu + '|' + ca] || Z()]).sort((a, b) => b[1].lc - a[1].lc || b[1].mat - a[1].mat || b[2].lc - a[2].lc)
       .forEach(([ca, x, y]) => html += ln(`<span style="padding-left:18px">${esc(ca)}</span>` + (fu === 'Otras fuentes' ? ' <span style="font-size:11px;color:#b3261e">· sin fuente asignada</span>' : ''), { ...x, _pf: e.lc ? x.lc / e.lc : null }, y)) });
-  document.getElementById('fc-body').innerHTML = html + ln('Total', { ...T, _pf: null }, Tc, 'tr-total') }
+  document.getElementById('fc-body').innerHTML = html + ln('Total', { ...T, _pf: null }, Tc, 'tr-total');
+  const w = ventana(f, f.per), sc = MA.filter(r => r.sc && enC(r, w) && dim(r, f)).reduce((a, r) => a + r.liq, 0);
+  document.getElementById('fc-nota').textContent = sc ? `${fN(sc)} ${sc === 1 ? 'registro de liquidación no cruzó' : 'registros de liquidaciones no cruzaron'} con la base de aspirantes y ${sc === 1 ? 'queda' : 'quedan'} como Orgánico (Tráfico Orgánico).` : '' }
 
 
 function renderSedes(f){

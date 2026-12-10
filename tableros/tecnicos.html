@@ -18,6 +18,10 @@
   .topbar{position:sticky!important;top:0}
   @media (max-width:960px){ body.filtros-open .topbar .in{max-height:75vh;overflow-y:auto} }
   .sec,.hero{scroll-margin-top:calc(var(--tb-h,120px) + 12px)}
+  .funnel.f5 .f-row{grid-template-columns:140px minmax(100px,1fr) 220px 210px 250px}
+  .funnel.f5 .f-cost{white-space:nowrap}
+  @media (max-width:1180px){ .funnel.f5 .f-row{grid-template-columns:110px minmax(60px,1fr) 180px 175px 225px} }
+  @media (max-width:960px){ .funnel.f5 .f-row{grid-template-columns:1fr auto} }
   .tr-grp td{background:var(--washi,#f6f4ef);border-top:1px solid var(--borde,#e3e1da)}
 .tb-bars{display:grid;gap:10px;padding:16px 20px}
 .tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}
@@ -73,10 +77,10 @@
 </section>
 
 <section class="sec sec-line" id="sec-fuente">
-  <header class="sec-h"><span class="ad-eyebrow">Por fuente</span><h2>Qué trae cada fuente y cuánto convierte.</h2><p class="sec-note">Fuente agrupada del CRM: Pauta (Meta, Google, TikTok), Orgánico, Comfama, Eventos y otras. Las matrículas sin cruce con el CRM van aparte. Cada gráfica muestra el periodo; con «Comparar con» se suma el mismo periodo del año anterior.</p></header>
+  <header class="sec-h"><span class="ad-eyebrow">Por fuente</span><h2>Qué trae cada fuente y cuánto convierte.</h2><p class="sec-note">Fuente agrupada del CRM: Pauta (Meta, Google, TikTok), Orgánico, Comfama, Eventos y otras. Las liquidaciones que no cruzan con la base de aspirantes cuentan como Orgánico. Cada gráfica muestra el periodo; con «Comparar con» se suma el mismo periodo del año anterior.</p></header>
   <div class="charts-2" style="grid-template-columns:1fr"><div class="card chart-card"><div class="tbar"><span id="fu1-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span></div><div class="chart-cap"><b id="fu1-tit">Leads por fuente</b><span id="fu1-cap"></span></div><div class="chart-wrap"><canvas id="ch-fu" data-label="Cantidad por fuente"></canvas></div></div>
   <div class="card chart-card"><div class="chart-cap"><b id="fu2-tit">Conversión por fuente</b><span id="fu2-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span></div><div class="chart-wrap"><canvas id="ch-fu2" data-label="Conversión de lead a matrícula por fuente"></canvas></div></div></div>
-  <div class="card tcard"><div class="chart-cap"><b>Fuente y canal</b><span>el canal es el origen tal como viene del CRM; «Otras fuentes» son canales que aún no tienen fuente asignada</span></div><div class="tscroll"><table><thead id="fc-head"></thead><tbody id="fc-body"></tbody></table></div></div>
+  <div class="card tcard"><div class="chart-cap"><b>Fuente y canal</b><span>el canal es el origen tal como viene del CRM; «Otras fuentes» son canales que aún no tienen fuente asignada</span></div><div class="tscroll"><table><thead id="fc-head"></thead><tbody id="fc-body"></tbody></table></div><p class="sec-note" id="fc-nota" style="padding:10px 16px 14px;margin:0"></p></div>
 </section>
 
 <section class="sec sec-line" id="sec-sede">
