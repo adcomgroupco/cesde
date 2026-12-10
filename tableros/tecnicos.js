@@ -271,12 +271,12 @@ const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datase
       const sub = ds._sub && ds._sub[j];
       if(sub){ x.font = '400 9.5px Inter, sans-serif'; x.fillStyle = '#8a8a85'; const y0 = c.chartArea.bottom + 14;   // debajo de la línea del cero
         const gap = M.length > 1 ? Math.abs(M[1].data[j].x - M[0].data[j].x) : 999;
-        if(x.measureText(sub).width > gap - 6){ const k = sub.indexOf(' de '); x.fillText(sub.slice(0, k), el.x, y0); x.fillText(sub.slice(k + 1), el.x, y0 + 12) }
+        const k = sub.indexOf(' de '); if(k >= 0 && x.measureText(sub).width > gap - 6){ x.fillText(sub.slice(0, k), el.x, y0); x.fillText(sub.slice(k + 1), el.x, y0 + 12) }
         else x.fillText(sub, el.x, y0) }
       if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - 5) } });
     const tx = (D[M[M.length - 1].index]._lbl || [])[j]; if(!tx) return;
     const neutro = !/^[▲▼]/.test(tx); x.font = (neutro ? '500' : '600') + ' 11.5px Inter, sans-serif';
-    x.fillStyle = neutro ? '#6b6b66' : tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - 22) });
+    x.fillStyle = neutro ? '#6b6b66' : tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - (M.some(m => D[m.index]._fmt) ? 22 : 8)) });
   x.restore() } };
 const nF = v => Math.round(v).toLocaleString('es-CO'), pF = v => v.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%';
 const var1 = (a, b) => { const d = dlt(a, b); return d === null ? '' : (d >= 0 ? '▲ +' : '▼ ') + fP(d) };
@@ -296,15 +296,15 @@ function renderFuentes(F0){
   const btn = (on, js, l) => `<button class="qbtn${on ? ' on' : ''}" onclick="${js}">${l}</button>`;
   document.getElementById('fu1-tools').innerHTML = ETAPAS_FU.map(([k, l]) => btn(k === FU1, `setFu1('${k}')`, l)).join('') + (f.cmp || F0.cmp ? '<span class="f-sep"></span>' + cmpBtn('fu', F0) : '');
   document.getElementById('fu1-tit').textContent = et1 + ' por fuente';
-  document.getElementById('fu1-cap').textContent = f.cmp ? `ordenado de mayor a menor variación contra ${f.cmp} al mismo corte` : `de mayor a menor · % del total de ${et1.toLowerCase()} del ${f.per}`;
+  document.getElementById('fu1-cap').textContent = f.cmp ? `ordenado de mayor a menor variación contra ${f.cmp} al mismo corte` : `de mayor a menor · arriba el % del total de ${et1.toLowerCase()} del ${f.per}, abajo la cantidad`;
   const tot1 = Object.values(G).reduce((a, e) => a + e[FU1], 0);
   const vr1 = k => { const d = dlt(z(G, k)[FU1], z(Gc, k)[FU1]); return d === null ? -Infinity : d };
   const o1 = [...FUENTES, 'Sin cruce'].filter(k => z(G, k)[FU1] || z(Gc, k)[FU1]).sort((a, b) => z(G, b)[FU1] - z(G, a)[FU1]);
   if(f.cmp) o1.sort((a, b) => vr1(b) - vr1(a));   // con comparación: de mayor a menor variación
-  const ds = [{ label: f.per, data: o1.map(k => z(G, k)[FU1]), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:nF,
-    _lbl: f.cmp ? o1.map(k => var1(z(G, k)[FU1], z(Gc, k)[FU1])) : o1.map(k => tot1 ? pF(z(G, k)[FU1] / tot1 * 100) + ' del total' : '') }];
-  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k)[FU1]), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:nF });
-  chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'12%' } } } });
+  const ds = [{ label: f.per, data: o1.map(k => z(G, k)[FU1]), backgroundColor: ADC.c.sumi, maxBarThickness:42, categoryPercentage:.96, _sub: o1.map(k => nF(z(G, k)[FU1])),
+    _lbl: f.cmp ? o1.map(k => var1(z(G, k)[FU1], z(Gc, k)[FU1])) : o1.map(k => tot1 ? pF(z(G, k)[FU1] / tot1 * 100) : '') }];
+  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k)[FU1]), backgroundColor: ADC.c.piedra, maxBarThickness:42, categoryPercentage:.96, _sub: o1.map(k => nF(z(Gc, k)[FU1])) });
+  chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:24}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}, ticks:{ padding:22 }}, y:{ ...yN, grace:'12%' } } } });
   // gráfica 2: conversión por fuente
   f = conF(F0, 'fu2'); G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu); Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
   const orden = [...FUENTES, 'Sin cruce'].filter(k => G[k] || Gc[k]);
