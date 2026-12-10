@@ -553,9 +553,14 @@ function renderTiempos(F0){
     plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '% de las liquidaciones' } } },
     scales:{ x:{grid:{display:false}, ticks:{ padding:20 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
   const G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
-  document.getElementById('ti-head').innerHTML = `<tr><th>Fuente</th><th class="r">Liquidaciones</th><th class="r">Días promedio ${f.per}</th>${f.cmp ? `<th class="r">Días promedio ${f.cmp}</th>` : ''}</tr>`;
-  const ln = (k, e, c) => `<tr${k === 'Total' ? ' class="tr-total"' : ''}><td>${esc(k)}</td><td class="r">${fN(e.liq)}</td><td class="r">${fD(div(e.dl, e.ld))}</td>${f.cmp ? `<td class="r">${fD(div(c.dl, c.ld))}</td>` : ''}</tr>`;
-  document.getElementById('ti-body').innerHTML = FUENTES.filter(k => G[k] && G[k].ld).map(k => ln(k, G[k], Gc[k] || Z())).join('') + ln('Total', Object.values(G).reduce(add, Z()), Object.values(Gc).reduce(add, Z())) }
+  // % = parte de las liquidaciones del periodo; días promedio solo donde hay liquidaciones con fecha de lead
+  const TT = Object.values(G).reduce(add, Z()), TC = Object.values(Gc).reduce(add, Z());
+  document.getElementById('ti-head').innerHTML = `<tr><th>Fuente</th><th class="r">Liquidaciones ${f.per}</th><th class="r">%</th><th class="r">Días promedio ${f.per}</th>` +
+    (f.cmp ? `<th class="r">Liquidaciones ${f.cmp}</th><th class="r">%</th><th class="r">Días promedio ${f.cmp}</th>` : '') + '</tr>';
+  const dias = e => e.ld ? fD(div(e.dl, e.ld)) : '—';
+  const ln = (k, e, c) => `<tr${k === 'Total' ? ' class="tr-total"' : ''}><td>${esc(k)}</td><td class="r">${fN(e.liq)}</td><td class="r">${fP(div(e.liq, TT.liq))}</td><td class="r">${dias(e)}</td>` +
+    (f.cmp ? `<td class="r">${fN(c.liq)}</td><td class="r">${fP(div(c.liq, TC.liq))}</td><td class="r">${dias(c)}</td>` : '') + '</tr>';
+  document.getElementById('ti-body').innerHTML = FUENTES.filter(k => (G[k] && G[k].liq) || (f.cmp && Gc[k] && Gc[k].liq)).map(k => ln(k, G[k] || Z(), Gc[k] || Z())).join('') + ln('Total', TT, TC) }
 
 // Comparativo: el periodo elegido contra el mismo periodo del año anterior (2027-1 vs 2026-1, 2027-2 vs 2026-2…)
 const COMP_K = [['lc','Leads'],['perf','Perfilados'],['liq','Liquidaciones'],['mat','Matrículas']];
