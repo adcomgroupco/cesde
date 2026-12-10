@@ -148,10 +148,10 @@ const conF = (f, k) => ({ ...f, cmp: CMPON[k] ? f.cmp : '' });
 const cmpBtn = (k, f) => f.cmp ? `<button class="qbtn${CMPON[k] ? ' on' : ''}" aria-pressed="${!!CMPON[k]}" onclick="togCmp('${k}')">${CMPON[k] ? '✓ ' : ''}Comparar con ${f.cmp}</button>` : '';
 function pintarBtns(f){ [['emb','cmp-emb'],['sw2','cmp-sw2'],['ti','cmp-ti']].forEach(([k, id]) => document.getElementById(id).innerHTML = cmpBtn(k, f)) }
 function setQuick(k){
-  const P = PER[PSEL], hoy = todayISO(), ayer = addDays(hoy, -1);
-  const fin = ayer < P.fin ? ayer : P.fin;
+  const P = PER[PSEL], hoy = todayISO();
+  const fin = hoy < P.fin ? hoy : P.fin;
   let a = P.ini, b = fin;
-  if(k === 'sem'){ const d = new Date(Date.parse(ayer)); a = addDays(ayer, -((d.getUTCDay() + 6) % 7)) }
+  if(k === 'sem'){ const d = new Date(Date.parse(fin)); a = addDays(fin, -((d.getUTCDay() + 6) % 7)) }
   else if(k === 'mes'){ a = fin.slice(0,8) + '01' }
   document.getElementById('f-desde').value = a; document.getElementById('f-hasta').value = b;
   QUICK = k; document.getElementById('quick').innerHTML = [['p','Periodo completo'],['mes','Este mes'],['sem','Esta semana']]
