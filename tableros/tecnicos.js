@@ -128,11 +128,21 @@ function prepare(){
   document.getElementById('f-per').value = PSEL;
   fillSel('f-fu', FUENTES, document.getElementById('f-fu').value);
   pintarCmp(); setQuick(QUICK || 'p') }
+// Comparación: las tarjetas siempre se comparan con el mismo periodo del año anterior; cada gráfica tiene su botón
+// (apagado al abrir) y «Comparar todo» los prende o apaga todos a la vez.
+const CMP_KEYS = ['emb','fu','fu2','sw2','prog','ti'];
+let CMPON = {};
+const ANT = () => { const a = String(+PSEL.slice(0,4) - 1) + PSEL.slice(4); return PERS.includes(a) && a !== PSEL ? a : '' };
+const todoOn = () => CMP_KEYS.every(k => CMPON[k]);
 function pintarCmp(){
-  const el = document.getElementById('f-cmp'), prev = el.value, ops = PERS.filter(p => p !== PSEL);
-  const ant = String(+PSEL.slice(0,4) - 1) + PSEL.slice(4), hay = ops.includes(ant);
-  el.innerHTML = (hay ? `<option value="${ant}">${ant}</option>` : '') + '<option value="">Sin comparar</option>';
-  el.value = hay && prev !== '' ? ant : hay && !prev ? ant : '' }
+  const el = document.getElementById('f-cmp'), a = ANT();
+  el.closest('.fg').classList.toggle('hidden', !a);
+  el.textContent = 'Comparar todo con ' + a; el.classList.toggle('on', !!a && todoOn()); el.setAttribute('aria-pressed', String(!!a && todoOn())) }
+function togCmpAll(){ const v = !todoOn(); CMP_KEYS.forEach(k => CMPON[k] = v); pintarCmp(); render() }
+function togCmp(k){ CMPON[k] = !CMPON[k]; pintarCmp(); render() }
+const conF = (f, k) => ({ ...f, cmp: CMPON[k] ? f.cmp : '' });
+const cmpBtn = (k, f) => f.cmp ? `<button class="qbtn${CMPON[k] ? ' on' : ''}" aria-pressed="${!!CMPON[k]}" onclick="togCmp('${k}')">${CMPON[k] ? '✓ ' : ''}Comparar con ${f.cmp}</button>` : '';
+function pintarBtns(f){ [['emb','cmp-emb'],['sw2','cmp-sw2'],['ti','cmp-ti']].forEach(([k, id]) => document.getElementById(id).innerHTML = cmpBtn(k, f)) }
 function setQuick(k){
   const P = PER[PSEL], hoy = todayISO(), ayer = addDays(hoy, -1);
   const fin = ayer < P.fin ? ayer : P.fin;
@@ -146,9 +156,9 @@ function setQuick(k){
 function onPer(){ PSEL = document.getElementById('f-per').value; pintarCmp(); setQuick('p') }
 function onDate(){ QUICK = ''; document.querySelectorAll('#quick .qbtn').forEach(b => b.classList.remove('on')); cascade(); render() }
 function onSel(){ cascade(); render() }
-function resetFilters(){ ['f-sede','f-prog','f-fu'].forEach(id => document.getElementById(id).value = ''); document.getElementById('q').value = ''; pintarCmp(); setQuick('p') }
+function resetFilters(){ ['f-sede','f-prog','f-fu'].forEach(id => document.getElementById(id).value = ''); document.getElementById('q').value = ''; CMPON = {}; pintarCmp(); setQuick('p') }
 function F(){ const g = id => document.getElementById(id).value;
-  return { per: PSEL, desde: g('f-desde'), hasta: g('f-hasta'), sede: g('f-sede'), prog: g('f-prog'), fu: g('f-fu'), cmp: g('f-cmp') } }
+  return { per: PSEL, desde: g('f-desde'), hasta: g('f-hasta'), sede: g('f-sede'), prog: g('f-prog'), fu: g('f-fu'), cmp: ANT() } }
 function cascade(){
   const f = F(), en = r => r.per === f.per;
   const sedes = new Set([...LE.filter(en), ...MA.filter(en)].map(r => r.sede).filter(s => s && s !== 'Sin sede'));
@@ -207,8 +217,8 @@ function render(){
   const T = total(f, f.per), Cm = f.cmp ? total(f, f.cmp) : null, wc = f.cmp ? ventana(f, f.cmp) : null;
   document.getElementById('rango-note').textContent = `Periodo ${f.per} · pauta ${fDate(f.desde)} – ${fDateY(f.hasta)}` +
     (QUICK === 'p' ? ` · CRM y matrículas del periodo ${f.per} hasta esa fecha` : ' · CRM por fecha') +
-    (Cm ? ` · comparado con ${f.cmp} al mismo día de campaña (${fDateY(wc.hc)})` : '');
-  renderKPIs(T, Cm, f); renderFunnel(T, Cm, f); renderFuentes(f); renderSedes(f); renderMetas(f, T); renderSemana(f);
+    (Cm ? ` · las tarjetas se comparan con ${f.cmp} al mismo día de campaña (${fDateY(wc.hc)})` : '');
+  pintarBtns(f); renderKPIs(T, Cm, f); renderFunnel(T, CMPON.emb ? Cm : null, f); renderFuentes(f); renderSedes(f); renderMetas(f, T); renderSemana(f);
   renderProg(); renderEstados(f); renderFases(f); renderTiempos(f); renderComp(f); renderNotas(f);
   ANIMAR = false }
 
@@ -265,7 +275,8 @@ const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datase
         else x.fillText(sub, el.x, y0) }
       if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - 5) } });
     const tx = (D[M[M.length - 1].index]._lbl || [])[j]; if(!tx) return;
-    x.font = '600 11.5px Inter, sans-serif'; x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - 22) });
+    const neutro = !/^[▲▼]/.test(tx); x.font = (neutro ? '500' : '600') + ' 11.5px Inter, sans-serif';
+    x.fillStyle = neutro ? '#6b6b66' : tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, xs / M.length, top - 22) });
   x.restore() } };
 const nF = v => Math.round(v).toLocaleString('es-CO'), pF = v => v.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%';
 const var1 = (a, b) => { const d = dlt(a, b); return d === null ? '' : (d >= 0 ? '▲ +' : '▼ ') + fP(d) };
@@ -273,21 +284,31 @@ const varPP = (a, b) => a === null || b === null ? '' : ((a - b) >= 0 ? '▲ +' 
 const CONV = [['cLP','Lead → perf.'],['cPL','Perf. → liq.'],['cLM','Liq. → mat.'],['cLead','Lead → mat.']];
 let FU2 = 'cLead';
 const PARTES = { cLP:['perf','lc'], cPL:['liq','perf'], cLM:['mat','liq'], cLead:['mat','lc'] };   // numerador, denominador
+const ETAPAS_FU = [['lc','Leads'],['perf','Perfilados'],['liq','Liquidaciones'],['mat','Matrículas']];
+let FU1 = 'lc';
+function setFu1(k){ FU1 = k; renderFuentes(F()) }
 function setFu2(k){ FU2 = k; renderFuentes(F()) }
-function renderFuentes(f){
-  const w = ventana(f, f.per), G = agg({...f, fu:''}, w, r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
-  const z = (o, k) => X(o[k] || Z()), C = FU_COLOR();
-  const orden = [...FUENTES, 'Sin cruce'].filter(k => G[k] || Gc[k]).sort((a, b) => z(G, b).lc - z(G, a).lc);
-  const cols = [...COLS, ['inv','Inversión','c'], ['cplC','CPL CRM','c']];
-  document.getElementById('fu-head').innerHTML = thead('Fuente', cols);
-  document.getElementById('fu-body').innerHTML = orden.map(k => fila(esc(k), z(G, k), cols)).join('') + fila('Total', X(Object.values(G).reduce(add, Z())), cols, 'tr-total');
-  const vr1 = k => { const d = dlt(z(G, k).lc, z(Gc, k).lc); return d === null ? -Infinity : d };
-  const o1 = orden.filter(k => z(G, k).lc || z(Gc, k).lc);
+function renderFuentes(F0){
+  // gráfica 1: cantidad por fuente en la etapa elegida (sin comparar: % del total; comparando: variación)
+  let f = conF(F0, 'fu');
+  let G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
+  const z = (o, k) => X(o[k] || Z()), et1 = ETAPAS_FU.find(e => e[0] === FU1)[1];
+  const btn = (on, js, l) => `<button class="qbtn${on ? ' on' : ''}" onclick="${js}">${l}</button>`;
+  document.getElementById('fu1-tools').innerHTML = ETAPAS_FU.map(([k, l]) => btn(k === FU1, `setFu1('${k}')`, l)).join('') + (f.cmp || F0.cmp ? '<span class="f-sep"></span>' + cmpBtn('fu', F0) : '');
+  document.getElementById('fu1-tit').textContent = et1 + ' por fuente';
+  document.getElementById('fu1-cap').textContent = f.cmp ? `ordenado de mayor a menor variación contra ${f.cmp} al mismo corte` : `de mayor a menor · % del total de ${et1.toLowerCase()} del ${f.per}`;
+  const tot1 = Object.values(G).reduce((a, e) => a + e[FU1], 0);
+  const vr1 = k => { const d = dlt(z(G, k)[FU1], z(Gc, k)[FU1]); return d === null ? -Infinity : d };
+  const o1 = [...FUENTES, 'Sin cruce'].filter(k => z(G, k)[FU1] || z(Gc, k)[FU1]).sort((a, b) => z(G, b)[FU1] - z(G, a)[FU1]);
   if(f.cmp) o1.sort((a, b) => vr1(b) - vr1(a));   // con comparación: de mayor a menor variación
-  const ds = [{ label: f.per, data: o1.map(k => z(G, k).lc), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:nF, _lbl: f.cmp ? o1.map(k => var1(z(G, k).lc, z(Gc, k).lc)) : null }];
-  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k).lc), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:nF });
+  const ds = [{ label: f.per, data: o1.map(k => z(G, k)[FU1]), backgroundColor: ADC.c.sumi, maxBarThickness:42, _fmt:nF,
+    _lbl: f.cmp ? o1.map(k => var1(z(G, k)[FU1], z(Gc, k)[FU1])) : o1.map(k => tot1 ? pF(z(G, k)[FU1] / tot1 * 100) + ' del total' : '') }];
+  if(f.cmp) ds.unshift({ label: f.cmp, data: o1.map(k => z(Gc, k)[FU1]), backgroundColor: ADC.c.piedra, maxBarThickness:42, _fmt:nF });
   chart('ch-fu', { type:'bar', data:{ labels: o1, datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}}, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{grid:{display:false}}, y:{ ...yN, grace:'12%' } } } });
-  document.getElementById('fu2-tools').innerHTML = CONV.map(([k, l]) => `<button class="qbtn${k === FU2 ? ' on' : ''}" onclick="setFu2('${k}')">${l}</button>`).join('');
+  // gráfica 2: conversión por fuente
+  f = conF(F0, 'fu2'); G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu); Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
+  const orden = [...FUENTES, 'Sin cruce'].filter(k => G[k] || Gc[k]);
+  document.getElementById('fu2-tools').innerHTML = CONV.map(([k, l]) => btn(k === FU2, `setFu2('${k}')`, l)).join('') + (F0.cmp ? '<span class="f-sep"></span>' + cmpBtn('fu2', F0) : '');
   document.getElementById('fu2-tit').textContent = 'Conversión ' + CONV.find(c => c[0] === FU2)[1] + ' por fuente';
   const sub2 = e => { const [a, b] = PARTES[FU2]; return nF(e[a] || 0) + ' de ' + nF(e[b] || 0) };
   const o2 = orden.filter(k => k !== 'Sin cruce' && z(G, k)[FU2] !== null).sort((a, b) => (z(G, b)[FU2] || 0) - (z(G, a)[FU2] || 0));
@@ -383,13 +404,14 @@ function renderSemana(f){
   chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, options: base() });
   document.getElementById('sw1-note').textContent = metaT ? `Meta de ${et.toLowerCase()} de las fuentes elegidas: ${fmt(metaT)}, repartida por semana con la curva ${f.cmp ? 'del ' + f.cmp : 'pareja'}.` +
     (SWE === 'perf' || SWE === 'liq' ? ` Sin meta propia: sale de la meta de matrículas con la conversión del ${f.cmp}.` : '') : `Sin meta de ${et.toLowerCase()} para estas fuentes.`;
-  // comparación
-  const ds2 = [];
-  if(f.cmp){ const cmpV = S.map(s => val(Gcw, s, SWE)), cA = acu(cmpV), rA = acu(real);
+  // gráfica 2: el periodo por semana; con su botón, contra el mismo periodo del año anterior
+  const fc = conF(f, 'sw2'), ds2 = [];
+  if(fc.cmp){ const cmpV = S.map(s => val(Gcw, s, SWE)), cA = acu(cmpV), rA = acu(real);
     ds2.push({ type:'line', label:'Variación acumulada', data: S.map((s, i) => s <= nHoy && cA[i] ? Math.round((rA[i] / cA[i] - 1) * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3 });
     ds2.push({ type:'bar', label: f.cmp, data: vis(cmpV), backgroundColor: ADC.c.piedra, maxBarThickness:18, yAxisID:'y' }) }
   ds2.push({ type:'bar', label: f.per, data: vis(real), backgroundColor: ADC.c.sumi, maxBarThickness:18, yAxisID:'y' });
-  document.getElementById('sw2-tit').textContent = f.cmp ? `Comparación ${f.cmp} vs ${f.per} · ${et}` : `${et} ${f.per} (sin periodo para comparar)`;
+  document.getElementById('sw2-tit').textContent = fc.cmp ? `Comparación ${fc.cmp} vs ${f.per} · ${et}` : `${et} ${f.per} por semana`;
+  document.getElementById('sw2-cap').textContent = fc.cmp ? 'barras: cada periodo · línea: variación acumulada' : 'barras: el periodo';
   const o2 = base(); o2.scales.x.stacked = false; o2.scales.y.stacked = false; o2.scales.y1.beginAtZero = false;
   chart('ch-sw2', { data:{ labels:lbl, datasets:ds2 }, options: o2 });
   // etapas y pauta (como antes, con la semana en el eje)
@@ -420,13 +442,13 @@ const PG_V = [['lm','Leads de pauta'],['mm','Matrículas'],['conv','Conversiones
 function setPG(k, v){ if(k === 'v') PGV = v; else if(k === 'c') PGC = v; else if(k === 's') PGS = v; else PGALL = !PGALL; renderProg() }
 function sortBy(k){ SORT = { col:k, dir: SORT.col === k ? -SORT.dir : -1 }; renderProg() }
 function renderProg(){
-  const f = F(), G = agg(f, ventana(f, f.per), r => r.pk || 'Sin programa'), M = metas(f, f.per, m => m.pk);
+  const F0 = F(), f = conF(F0, 'prog'), G = agg(f, ventana(f, f.per), r => r.pk || 'Sin programa'), M = metas(f, f.per, m => m.pk);
   Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','mm'].forEach(x => G[k][x] = M[k][x]) });
   const Gc = f.cmp ? agg(f, ventana(f, f.cmp), r => r.pk || 'Sin programa') : {};
   const P = PER[f.per], corr = f.hasta >= P.fin ? 1 : f.hasta < P.ini ? 0 : days(P.ini, f.hasta) / days(P.ini, P.fin);
   const btn = (on, js, l) => `<button class="qbtn${on ? ' on' : ''}" onclick="${js}">${l}</button>`;
   document.getElementById('pg-tools').innerHTML = PG_V.map(([k, l]) => btn(k === PGV, `setPG('v','${k}')`, l)).join('') +
-    (PGV === 'conv' ? '<span class="f-sep"></span>' + CONV.map(([k, l]) => btn(k === PGC, `setPG('c','${k}')`, l)).join('') : '');
+    (PGV === 'conv' ? '<span class="f-sep"></span>' + CONV.map(([k, l]) => btn(k === PGC, `setPG('c','${k}')`, l)).join('') + (F0.cmp ? '<span class="f-sep"></span>' + cmpBtn('prog', F0) : '') : '');
   const sorts = PGV === 'conv' ? [['ejec','Mayor conversión'],['vol','Más leads']] : [['meta','Mayor meta'],['atraso','Más atrasados'],['ejec','Mayor ejecución']];
   if(!sorts.some(s => s[0] === PGS)) PGS = sorts[0][0];
   document.getElementById('pg-sort').innerHTML = sorts.map(([k, l]) => btn(k === PGS, `setPG('s','${k}')`, l)).join('');
@@ -472,8 +494,8 @@ function detalle(head, body, rows, t1){
 function renderEstados(f){ const rows = EST.filter(r => r.per === f.per && dim(r, f)); barras('est-bars', detalle('est-head', 'est-body', rows, 'Estado')) }
 function renderFases(f){ const rows = FAS.filter(r => r.per === f.per && dim(r, f)); barras('fase-bars', detalle('fase-head', 'fase-body', rows, 'Fase')) }
 
-function renderTiempos(f){
-  const B = [['Mismo día', 0, 0], ['1 a 7 días', 1, 7], ['8 a 15 días', 8, 15], ['16 a 30 días', 16, 30], ['31 a 60 días', 31, 60], ['Más de 60', 61, 1e9]];
+function renderTiempos(F0){
+  const f = conF(F0, 'ti'), B = [['Mismo día', 0, 0], ['1 a 7 días', 1, 7], ['8 a 15 días', 8, 15], ['16 a 30 días', 16, 30], ['31 a 60 días', 31, 60], ['Más de 60', 61, 1e9]];
   const cuenta = per => { const w = ventana(f, per), v = B.map(() => 0); MA.forEach(r => { if(r.dias === null || !enC(r, w) || !dim(r, f)) return; const i = B.findIndex(b => r.dias >= b[1] && r.dias <= b[2]); if(i >= 0) v[i] += r.liq }); return v };
   const a = cuenta(f.per), tot = a.reduce((x, y) => x + y, 0), ds = [{ label: f.per, data: a.map(v => (div(v, tot) || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42 }];
   if(f.cmp){ const c = cuenta(f.cmp), tc = c.reduce((x, y) => x + y, 0); ds.unshift({ label: f.cmp, data: c.map(v => (div(v, tc) || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 }) }
