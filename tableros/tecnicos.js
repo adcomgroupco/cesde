@@ -280,8 +280,9 @@ const LABS = { id:'labs', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets
 /* Etiqueta de % sobre cada punto de una línea (ds._pct): verde desde 70 %, amarillo desde 50 %, rojo por debajo */
 const PCT = { id:'pct', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets.forEach((ds, i) => { const m = c.getDatasetMeta(i); if(!ds._pct || m.hidden) return;
   x.save(); x.textAlign = 'center'; x.font = '600 10.5px Inter, sans-serif'; x.lineWidth = 3; x.strokeStyle = '#fff'; x.lineJoin = 'round';
-  m.data.forEach((el, j) => { const v = ds.data[j]; if(v === null || v === undefined) return; const tx = Math.round(v).toLocaleString('es-CO') + '%';
-    x.fillStyle = v >= 70 ? ADC.c.ok : v >= 50 ? '#a86b00' : '#b3261e'; x.strokeText(tx, el.x, el.y - 8); x.fillText(tx, el.x, el.y - 8) }); x.restore() }) } };
+  m.data.forEach((el, j) => { const v = ds.data[j]; if(v === null || v === undefined) return; const vr = ds._pct === 'var';   // 'var': variación, verde si sube y rojo si baja
+    const tx = (vr && v > 0 ? '+' : '') + Math.round(v).toLocaleString('es-CO') + '%';
+    x.fillStyle = vr ? (v >= 0 ? ADC.c.ok : '#b3261e') : v >= 70 ? ADC.c.ok : v >= 50 ? '#a86b00' : '#b3261e'; x.strokeText(tx, el.x, el.y - 8); x.fillText(tx, el.x, el.y - 8) }); x.restore() }) } };
 /* Valor encima de cada barra (ds._fmt) y variación centrada sobre el par de barras de cada categoría (ds._lbl del último dataset). */
 const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datasets, M = D.map((d, i) => c.getDatasetMeta(i)).filter(m => !m.hidden);
   if(!M.length) return; x.save(); x.textAlign = 'center';
@@ -451,13 +452,14 @@ function renderSemana(f){
   // gráfica 2: el periodo por semana; con su botón, contra el mismo periodo del año anterior
   const fc = conF(f, 'sw2'), ds2 = [];
   if(fc.cmp){ const cmpV = S.map(s => val(Gcw, s, SWE)), cA = acu(cmpV), rA = acu(real);
-    ds2.push({ type:'line', label:'Variación acumulada', data: S.map((s, i) => s <= nHoy && cA[i] ? Math.round((rA[i] / cA[i] - 1) * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3 });
+    ds2.push({ type:'line', label:'Variación acumulada', data: S.map((s, i) => s <= nHoy && cA[i] ? Math.round((rA[i] / cA[i] - 1) * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3, _pct:'var' });
     ds2.push({ type:'bar', label: f.cmp, data: vis(cmpV), backgroundColor: ADC.c.piedra, maxBarThickness:18, yAxisID:'y' }) }
   ds2.push({ type:'bar', label: f.per, data: vis(real), backgroundColor: ADC.c.sumi, maxBarThickness:18, yAxisID:'y' });
   document.getElementById('sw2-tit').textContent = fc.cmp ? `Comparación ${fc.cmp} vs ${f.per} · ${et}` : `${et} ${f.per} por semana`;
   document.getElementById('sw2-cap').textContent = fc.cmp ? 'barras: cada periodo · línea: variación acumulada' : 'barras: el periodo';
   const o2 = base(); o2.scales.x.stacked = false; o2.scales.y.stacked = false; o2.scales.y1.beginAtZero = false;
-  chart('ch-sw2', { data:{ labels:lbl, datasets:ds2 }, options: o2 });
+  o2.layout = { padding:{ top:18 } };
+  chart('ch-sw2', { data:{ labels:lbl, datasets:ds2 }, plugins:[PCT], options: o2 });
   // etapas y pauta (como antes, con la semana en el eje)
   const tot = k => S.slice(0, nHoy).map(s => FUENTES.concat('Sin cruce').reduce((a, x) => a + get(G, x, s)[k], 0));
   const L2 = lbl.slice(0, nHoy), opt = ycfg => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} },
