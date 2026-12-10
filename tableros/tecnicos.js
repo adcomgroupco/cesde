@@ -17,11 +17,11 @@ const MFU_MEDIOS = ['Pauta', 'Orgánico', 'Comfama', 'Eventos'];
 const SRC = {
   pauta: { sheet: 'PAUTA_DIARIA', tq: `select A,F,G,H,sum(J),sum(K) where A >= date '${DESDE}' and E = '${FORM}' group by A,F,G,H` },
   metas: { sheet: 'PRESUPUESTO_Y_METAS', tq: `select B,C,D,E,G,H,I,J,L where A = '${FORM}'` },
-  leads: { sheet: 'CRM_LEADS', tq: `select A,C,E,F,H,sum(M) where D = '${FORM}' and A >= '${DESDE}' group by A,C,E,F,H` },
+  leads: { sheet: 'CRM_LEADS', tq: `select A,C,E,F,H,G,sum(M) where D = '${FORM}' and A >= '${DESDE}' group by A,C,E,F,H,G` },
   est:   { sheet: 'CRM_LEADS', tq: `select C,E,F,H,I,J,sum(M) where D = '${FORM}' and A >= '${DESDE}' group by C,E,F,H,I,J` },
-  deals: { sheet: 'CRM_DEALS', tq: `select A,C,E,F,H,sum(N) where D = '${FORM}' and A >= '${DESDE}' group by A,C,E,F,H` },
+  deals: { sheet: 'CRM_DEALS', tq: `select A,C,E,F,H,G,sum(N) where D = '${FORM}' and A >= '${DESDE}' group by A,C,E,F,H,G` },
   fases: { sheet: 'CRM_DEALS', tq: `select C,E,F,H,I,J,sum(N) where D = '${FORM}' and A >= '${DESDE}' group by C,E,F,H,I,J` },
-  mat:   { sheet: 'MATRICULAS', tq: `select A,D,F,G,K,Q,sum(O),sum(P) where E = '${FORM}' and A >= '${DESDE}' group by A,D,F,G,K,Q` },
+  mat:   { sheet: 'MATRICULAS', tq: `select A,D,F,G,K,Q,J,sum(O),sum(P) where E = '${FORM}' and A >= '${DESDE}' group by A,D,F,G,K,Q,J` },
 };
 const MESES = ['','ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
@@ -102,15 +102,15 @@ function load(){
 function build(pa, me, le, es, de, fa, ma){
   // PAUTA_DIARIA: Fecha | Sede | Programa | Medio | Inversión cliente | Leads
   PA = []; pa.forEach(x => { const d = iso(x[0]); if(!d) return; const r = { d, sede:t(x[1]), pk:t(x[2]), medio:t(x[3]), inv:numA(x[4]), lp:numA(x[5]), fu:'Pauta' }; if(!fueraP(r)) PA.push(r) });
-  // CRM_LEADS / CRM_DEALS: Fecha | Periodo | Sede | Programa | Fuente agrupada | n
-  const crm = (rows, out) => rows.forEach(x => { const d = iso(x[0]); if(d) out.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu:fuG(t(x[4])), n:numA(x[5]) }) });
+  // CRM_LEADS / CRM_DEALS: Fecha | Periodo | Sede | Programa | Fuente agrupada | Fuente CRM (canal) | n
+  const crm = (rows, out) => rows.forEach(x => { const d = iso(x[0]); if(d) out.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu:fuG(t(x[4])), fa:t(x[4]), canal:t(x[5]), n:numA(x[6]) }) });
   LE = []; crm(le, LE); DE = []; crm(de, DE);
   // estados y fases (sin fecha): Periodo | Sede | Programa | Fuente agrupada | Estado/Fase | Detalle | n
   const sinF = (rows, out) => rows.forEach(x => out.push({ per:t(x[0]), sede:t(x[1]), pk:t(x[2]), fu:fuG(t(x[3])), a:t(x[4]) || 'Sin dato', b:t(x[5]) || 'Sin detalle', n:numA(x[6]) }));
   EST = []; sinF(es, EST); FAS = []; sinF(fa, FAS);
-  // MATRICULAS: Fecha liquidación | Periodo | Sede | Programa | Fuente agrupada | Días lead a liquidación | Liquidaciones | Matrículas
+  // MATRICULAS: Fecha liquidación | Periodo | Sede | Programa | Fuente agrupada | Días lead a liquidación | Fuente CRM (canal) | Liquidaciones | Matrículas
   MA = []; ma.forEach(x => { const d = iso(x[0]); if(!d) return; const fu = t(x[4]);
-    MA.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu: fu === 'Sin cruce' ? 'Sin cruce' : fuG(fu), dias: t(x[5]) === '' ? null : numA(x[5]), liq:numA(x[6]), mat:numA(x[7]) }) });
+    MA.push({ d, per:t(x[1]), sede:t(x[2]), pk:t(x[3]), fu: fu === 'Sin cruce' ? 'Sin cruce' : fuG(fu), fa:fu, canal:t(x[6]), dias: t(x[5]) === '' ? null : numA(x[5]), liq:numA(x[7]), mat:numA(x[8]) }) });
   // PRESUPUESTO_Y_METAS: Sede | Programa | Medio | Periodo | Inicio | Fin | Presupuesto | Meta leads | Meta matrículas
   MET = []; me.forEach(x => { const m = { sede:t(x[0]), pk:t(x[1]), medio:t(x[2]), per:t(x[3]), ini:iso(x[4]), fin:iso(x[5]), ppto:numM(x[6]), lm:numM(x[7]), mm:numM(x[8]) };
     if(PER[m.per] && m.medio !== RUTA && !fueraP(m)) MET.push(m) });
@@ -316,7 +316,29 @@ function renderFuentes(F0){
   if(f.cmp) ds2.unshift({ label: f.cmp, data: o2.map(k => (z(Gc, k)[FU2] || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42, categoryPercentage:.96, _fmt:pF, _sub: o2.map(k => sub2(z(Gc, k))) });
   chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets: ds2 }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:34}},
     plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '%' } } },
-    scales:{ x:{grid:{display:false}, ticks:{ padding:30 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } }) }
+    scales:{ x:{grid:{display:false}, ticks:{ padding:30 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
+  renderCanal(F0) }
+
+// Tabla fuente → canal (la «Fuente CRM» tal como viene del CRM). Sigue el botón «Comparar con» de leads por fuente.
+function renderCanal(F0){
+  const f = conF(F0, 'fu'), key = (r, tp) => tp === 'p' ? null : r.fu + '|' + (r.canal || 'Sin canal');
+  const G = agg(f, ventana(f, f.per), key), Gc = f.cmp ? agg(f, ventana(f, f.cmp), key) : {};
+  const cols = [['lc','Leads','n'],['pf','% de la fuente','p'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['cLead','Lead → mat.','p']];
+  if(f.cmp) cols.splice(2, 0, ['lcA','Leads ' + f.cmp,'n'], ['vr','Var.','v']);
+  const ks = [...new Set([...Object.keys(G), ...Object.keys(Gc)])], fus = {};
+  ks.forEach(k => { const [fu, ca] = k.split('|'); (fus[fu] = fus[fu] || []).push(ca) });
+  const sum = (o, fu) => (fus[fu] || []).reduce((a, ca) => add(a, o[fu + '|' + ca] || Z()), Z());
+  const orden = [...FUENTES, 'Sin cruce'].filter(fu => fus[fu]).sort((a, b) => sum(G, b).lc - sum(G, a).lc || sum(G, b).mat - sum(G, a).mat);
+  const td = (e, c) => c[2] === 'v' ? (() => { const tx = var1(e.lc, e.lcA); return `<td class="r" style="color:${tx.startsWith('▲') ? ADC.c.ok : tx ? '#b3261e' : 'inherit'};font-weight:600">${tx || '—'}</td>` })() : celda(e[c[0]], c[2]);
+  const ln = (lab, e, c, cl) => `<tr${cl ? ` class="${cl}"` : ''}><td>${lab}</td>` + cols.map(x => td({ ...X(e), lcA: c.lc, pf: e._pf }, x)).join('') + '</tr>';
+  document.getElementById('fc-head').innerHTML = thead('Fuente / canal', cols);
+  let html = '', T = Z(), Tc = Z();
+  orden.forEach(fu => { const e = sum(G, fu), c = sum(Gc, fu); T = add(T, e); Tc = add(Tc, c);
+    html += ln(`<b>${esc(fu)}</b>`, { ...e, _pf: e.lc ? 1 : null }, c, 'tr-grp');
+    fus[fu].map(ca => [ca, G[fu + '|' + ca] || Z(), Gc[fu + '|' + ca] || Z()]).sort((a, b) => b[1].lc - a[1].lc || b[1].mat - a[1].mat || b[2].lc - a[2].lc)
+      .forEach(([ca, x, y]) => html += ln(`<span style="padding-left:18px">${esc(ca)}</span>` + (fu === 'Otras fuentes' ? ' <span style="font-size:11px;color:#b3261e">· sin fuente asignada</span>' : ''), { ...x, _pf: e.lc ? x.lc / e.lc : null }, y)) });
+  document.getElementById('fc-body').innerHTML = html + ln('Total', { ...T, _pf: null }, Tc, 'tr-total') }
+
 
 function renderSedes(f){
   const G = agg(f, ventana(f, f.per), r => r.sede || 'Sin sede'), M = metas(f, f.per, m => m.sede);
@@ -331,12 +353,12 @@ function renderSedes(f){
 function renderMetas(f, T){
   const P = PER[f.per], corr = f.hasta < P.ini ? 0 : f.hasta >= P.fin ? 1 : days(P.ini, f.hasta) / days(P.ini, P.fin);
   document.getElementById('metas-note').textContent = `Metas completas del periodo ${f.per}. Ritmo esperado a ${fDate(f.hasta)}: ${fP(corr)} del periodo de pauta (${fDate(P.ini)} – ${fDateY(P.fin)}). La raya marca ese ritmo.`;
-  const row = (l, v, m, alt) => { const p = div(v, m); return `<div class="tb-bar"><span>${l}</span><div class="trk"><div class="fil${alt ? ' alt' : ''}" style="width:${Math.min((p || 0) * 100, 100)}%"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${corr*100}%;border-left:2px solid var(--sumi)"></div></div><span class="val">${fN(v)} / ${fN(m || null)}<i class="${clsR(p, corr)}">${fP(p)}</i></span></div>` };
+  const row = (l, v, m, alt, fm = fN) => { const p = div(v, m); return `<div class="tb-bar"><span>${l}</span><div class="trk"><div class="fil${alt ? ' alt' : ''}" style="width:${Math.min((p || 0) * 100, 100)}%"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${corr*100}%;border-left:2px solid var(--sumi)"></div></div><span class="val">${fm(v)} / ${fm(m || null)}<i class="${clsR(p, corr)}">${fP(p)}</i></span></div>` };
   // metas de leads por fuente (filas «Todos los programas»), solo sin filtro de programa
   const w = ventana(f, f.per), G = agg({...f, fu:''}, w, r => r.fu), MF = {};
   MET.forEach(m => { if(m.per !== f.per || m.pk !== TODOS || !MFU_MEDIOS.includes(m.medio) || (f.sede && m.sede !== f.sede)) return;
     MF[m.medio] = MF[m.medio] || {}; MF[m.medio][m.sede] = (MF[m.medio][m.sede] || 0) + m.lm });
-  let h = '<div class="tb-bars">' + row('Inversión (pauta)', T.inv, T.ppto) + row('Leads CRM de pauta', T.lcP, T.lm) + row('Matrículas (todas las fuentes)', T.mat, T.mm);
+  let h = '<div class="tb-bars">' + row('Inversión (pauta)', T.inv, T.ppto, false, fCOP) + row('Leads CRM de pauta', T.lcP, T.lm) + row('Matrículas (todas las fuentes)', T.mat, T.mm);
   if(!f.prog) MFU_MEDIOS.forEach(k => { if(!MF[k] || (f.fu && f.fu !== k)) return; const m = Object.values(MF[k]).reduce((a, b) => a + b, 0); h += row('Leads ' + k, (G[k] || Z()).lc, m, k !== 'Pauta') });
   document.getElementById('metas-bars').innerHTML = h + '</div>';
   const sedes = [...new Set(Object.values(MF).flatMap(o => Object.keys(o)))].sort(), Gs = agg({...f, fu:''}, w, r => r.fu + '|' + r.sede);
