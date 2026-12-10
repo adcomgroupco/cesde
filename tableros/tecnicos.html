@@ -22,6 +22,9 @@
   .funnel.f5 .f-cost{white-space:nowrap}
   @media (max-width:1180px){ .funnel.f5 .f-row{grid-template-columns:110px minmax(60px,1fr) 180px 175px 225px} }
   @media (max-width:960px){ .funnel.f5 .f-row{grid-template-columns:1fr auto} }
+  .ti-tabla th,.ti-tabla td{padding-left:7px;padding-right:7px;font-size:13px}
+  .ti-tabla thead th{vertical-align:bottom}
+  .ti-tabla td:first-child{white-space:normal;min-width:70px}
   .tr-grp td{background:var(--washi,#f6f4ef);border-top:1px solid var(--borde,#e3e1da)}
 .tb-bars{display:grid;gap:10px;padding:16px 20px}
 .tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}
@@ -49,7 +52,7 @@
   <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
   <div class="rail-client"><small>Cliente</small><strong>CESDE · Técnicos</strong></div>
   <nav class="rail-nav"><small>Secciones</small>
-    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-fuente">Por fuente</a><a href="#sec-sede">Por sede</a><a href="#sec-metas">Metas</a><a href="#sec-semana">Semana a semana</a><a href="#sec-prog">Programas</a><a href="#sec-estados">Estados de los leads</a><a href="#sec-fases">Fases</a><a href="#sec-tiempos">Tiempos de conversión</a><a href="#sec-comp">Comparativo de periodos</a></nav>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-fuente">Por fuente</a><a href="#sec-sede">Por sede</a><a href="#sec-metas">Metas</a><a href="#sec-semana">Semana a semana</a><a href="#sec-prog">Programas</a><a href="#sec-estados">Estados de los leads</a><a href="#sec-fases">Fases</a><a href="#sec-tiempos">Tiempos de conversión</a><a href="#sec-notas">Cómo se calcula</a></nav>
   <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="load()">Actualizar datos</button></div>
 </aside>
 <div class="col">
@@ -122,13 +125,10 @@
 <section class="sec sec-line" id="sec-tiempos">
   <header class="sec-h"><span class="ad-eyebrow">Tiempos de conversión</span><h2>Cuánto tarda un lead en liquidar.</h2><p class="sec-note">Días entre la creación del lead y la liquidación, para las liquidaciones que cruzan con el CRM.</p></header>
   <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Liquidaciones por días desde el lead</b><span id="cmp-ti"></span></div><div class="chart-wrap"><canvas id="ch-ti" data-label="Liquidaciones por días desde el lead"></canvas></div></div>
-  <div class="card tcard"><div class="tscroll"><table><thead id="ti-head"></thead><tbody id="ti-body"></tbody></table></div></div></div>
+  <div class="card tcard ti-tabla"><div class="tscroll"><table><thead id="ti-head"></thead><tbody id="ti-body"></tbody></table></div></div></div>
 </section>
 
-<section class="sec sec-line" id="sec-comp">
-  <header class="sec-h"><span class="ad-eyebrow">Comparativo de periodos</span><h2 id="comp-h">Contra el mismo periodo del año anterior.</h2><p class="sec-note" id="comp-note"></p><div class="sec-tools" id="comp-tools"></div></header>
-  <div class="card chart-card"><div class="chart-cap"><b id="comp-tit">Acumulado por semana de campaña</b><span>semana 1 = primera semana del CRM de cada periodo</span></div><div class="chart-wrap"><canvas id="ch-cmp" data-label="Acumulado por semana de campaña de los tres periodos"></canvas></div></div>
-  <div class="card tcard"><div class="tscroll"><table><thead id="cmp-head"></thead><tbody id="cmp-body"></tbody></table></div></div>
+<section class="sec sec-line" id="sec-notas">
   <details class="card notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details>
 </section>
 

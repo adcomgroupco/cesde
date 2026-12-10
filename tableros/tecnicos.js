@@ -28,7 +28,7 @@ const SRC = {
 const MESES = ['','ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 
 let PA = [], LE = [], EST = [], DE = [], FAS = [], MA = [], MET = [];
-let PSEL = ACTUAL, QUICK = 'p', SV = 'sem', COMPV = 'lc', SORT = { col: 'lc', dir: -1 }, CH = {}, ANIMAR = true;
+let PSEL = ACTUAL, QUICK = 'p', SV = 'sem', SORT = { col: 'lc', dir: -1 }, CH = {}, ANIMAR = true;
 
 // ── Formato y parsers (los mismos de seguimiento.js) ────────────────────────
 const t = v => String(v ?? '').trim();
@@ -223,7 +223,7 @@ function render(){
     (QUICK === 'p' ? ` · CRM y matrículas del periodo ${f.per} hasta esa fecha` : ' · CRM por fecha') +
     (Cm ? ` · las tarjetas se comparan con ${f.cmp} al mismo día de campaña (${fDateY(wc.hc)})` : '');
   pintarBtns(f); renderKPIs(T, Cm, f); renderFunnel(T, CMPON.emb ? Cm : null, f); renderFuentes(f); renderSedes(f); renderMetas(f, T); renderSemana(f);
-  renderProg(); renderEstados(f); renderFases(f); renderTiempos(f); renderComp(f); renderNotas(f);
+  renderProg(); renderEstados(f); renderFases(f); renderTiempos(f); renderNotas(f);
   ANIMAR = false }
 
 function bar(p, lbl, rit){ if(p === null) return '';
@@ -555,40 +555,13 @@ function renderTiempos(F0){
   const G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
   // % = parte de las liquidaciones del periodo; días promedio solo donde hay liquidaciones con fecha de lead
   const TT = Object.values(G).reduce(add, Z()), TC = Object.values(Gc).reduce(add, Z());
-  document.getElementById('ti-head').innerHTML = `<tr><th>Fuente</th><th class="r">Liquidaciones ${f.per}</th><th class="r">%</th><th class="r">Días promedio ${f.per}</th>` +
-    (f.cmp ? `<th class="r">Liquidaciones ${f.cmp}</th><th class="r">%</th><th class="r">Días promedio ${f.cmp}</th>` : '') + '</tr>';
+  document.getElementById('ti-head').innerHTML = `<tr><th>Fuente</th><th class="r" title="Liquidaciones">Liq.<br>${f.per}</th><th class="r">%</th><th class="r">Días<br>prom.<br>${f.per}</th>` +
+    (f.cmp ? `<th class="r" title="Liquidaciones">Liq.<br>${f.cmp}</th><th class="r">%</th><th class="r">Días<br>prom.<br>${f.cmp}</th>` : '') + '</tr>';
   const dias = e => e.ld ? fD(div(e.dl, e.ld)) : '—';
   const ln = (k, e, c) => `<tr${k === 'Total' ? ' class="tr-total"' : ''}><td>${esc(k)}</td><td class="r">${fN(e.liq)}</td><td class="r">${fP(div(e.liq, TT.liq))}</td><td class="r">${dias(e)}</td>` +
     (f.cmp ? `<td class="r">${fN(c.liq)}</td><td class="r">${fP(div(c.liq, TC.liq))}</td><td class="r">${dias(c)}</td>` : '') + '</tr>';
   document.getElementById('ti-body').innerHTML = FUENTES.filter(k => (G[k] && G[k].liq) || (f.cmp && Gc[k] && Gc[k].liq)).map(k => ln(k, G[k] || Z(), Gc[k] || Z())).join('') + ln('Total', TT, TC) }
 
-// Comparativo: el periodo elegido contra el mismo periodo del año anterior (2027-1 vs 2026-1, 2027-2 vs 2026-2…)
-const COMP_K = [['lc','Leads'],['perf','Perfilados'],['liq','Liquidaciones'],['mat','Matrículas']];
-const antDe = p => String(+p.slice(0,4) - 1) + p.slice(4);
-function setCompV(k){ COMPV = k; renderComp(F()) }
-function renderComp(f){
-  const ant = PER[antDe(f.per)] ? antDe(f.per) : null, LST = ant ? [ant, f.per] : [f.per];
-  document.getElementById('comp-tools').innerHTML = COMP_K.map(([k, l]) => `<button class="qbtn${k === COMPV ? ' on' : ''}" onclick="setCompV('${k}')">${l}</button>`).join('');
-  document.getElementById('comp-h').textContent = ant ? `${f.per} contra ${ant}, el mismo periodo del año anterior.` : `${f.per}: no hay datos del mismo periodo del año anterior.`;
-  document.getElementById('comp-tit').textContent = COMP_K.find(c => c[0] === COMPV)[1] + ' acumulados por semana de campaña';
-  const hoy = todayISO(), corte = semDe(f.hasta, f.per);
-  const finCRM = p => { const i = PERS.indexOf(p); return i < PERS.length - 1 ? addDays(PER[PERS[i + 1]].crm, -1) : hoy };
-  const serie = p => { const w = { per:p, hc:'9999-12-31', dc:'', dp: PER[p].ini, hp: PER[p].fin }, G = agg(f, w, r => String(semDe(r.d, p)));
-    const n = Math.max(semDe(finCRM(p), p), semDe(PER[p].fin, p)), out = []; let a = 0;
-    for(let s = 1; s <= n; s++){ a += (G[s] || Z())[COMPV]; out.push(p === f.per && s > corte ? null : a) } return out };
-  const SS = LST.map(serie), n = Math.max(...SS.map(s => s.length)), C = [ADC.c.borde, ADC.c.sumi];
-  chart('ch-cmp', { type:'line', data:{ labels: [...Array(n).keys()].map(i => wsLbl(i + 1, f.per)), datasets: LST.map((p, i) => ({ label:p, data: SS[i], borderColor: C[LST.length === 1 ? 1 : i], borderWidth: p === f.per ? 3 : 2, tension:.25 })) },
-    options:{ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} }, scales:{ x:{grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} }}, y:yN } } });
-  const cols = [['lc','Leads','n'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['cLP','Lead → perf.','p'],['cPL','Perf. → liq.','p'],['cLM','Liq. → mat.','p'],['cLead','Lead → mat.','p'],['inv','Inversión','c'],['cplC','CPL CRM','c']];
-  const alCorte = p => total(f, p), alCierre = p => X(agg(f, { per:p, hc:'9999-12-31', dc:'', dp: PER[p].ini, hp: PER[p].fin }).T || Z());
-  const vr = (a, b) => { const e = X(Z()); cols.forEach(([k, , tp]) => e[k] = tp === 'p' ? (a[k] === null || b[k] === null ? null : a[k] - b[k]) : dlt(a[k], b[k])); return e };
-  const filaV = (lab, e) => `<tr class="lv3"><td>${lab}</td>` + cols.map(([k, , tp]) => `<td class="r" style="font-weight:600;color:${e[k] === null ? 'var(--ink-3,#999)' : (k === 'cplC' ? e[k] <= 0 : e[k] >= 0) ? 'var(--est-ok)' : 'var(--est-mal)'}">${e[k] === null ? '—' : (e[k] >= 0 ? '▲ ' : '▼ ') + ''}${e[k] === null ? '' : tp === 'p' ? (e[k] >= 0 ? '+' : '') + (e[k] * 100).toLocaleString('es-CO',{maximumFractionDigits:1}) + ' pp' : (e[k] >= 0 ? '+' : '') + fP(e[k])}</td>`).join('') + '</tr>';
-  document.getElementById('cmp-head').innerHTML = thead('Periodo', cols);
-  let h = `<tr class="lv1"><td colspan="${cols.length + 1}">Al mismo día de campaña (semana ${corte}, ${fDate(f.hasta)} del ${f.per})</td></tr>` + LST.map(p => fila(p, alCorte(p), cols, 'lv3')).join('');
-  if(ant) h += filaV('Variación', vr(alCorte(f.per), alCorte(ant)));
-  h += `<tr class="lv1"><td colspan="${cols.length + 1}">Periodo completo${f.per === ACTUAL ? ` (el ${ACTUAL} va en curso)` : ''}</td></tr>` + LST.map(p => fila(p, alCierre(p), cols, 'lv3')).join('');
-  document.getElementById('cmp-body').innerHTML = h;
-  document.getElementById('comp-note').textContent = 'Siempre contra el mismo periodo del año anterior (cuando exista 2027-2 se comparará con 2026-2). Cada periodo con su CRM (columna Periodo) y su pauta. Aplican sede, programa y fuente; las fechas solo fijan el corte.' }
 
 function renderNotas(f){
   document.getElementById('notas').innerHTML = [
