@@ -12,6 +12,8 @@ const PERS = Object.keys(PER);
 const ACTUAL = PERS[PERS.length - 1];
 const DESDE = PER[PERS[0]].crm;
 const FORM = 'Técnicos', TODOS = 'Todos los programas', RUTA = 'Ruta';
+// Bolsas de presupuesto/meta que no son programas: en el CRM nadie llega con ese programa (la campaña general apunta a todos)
+const NOPROG = k => /^(campa[ñn]a general|becas comfama|branding)/i.test(k || '');
 const FUENTES = ['Pauta', 'Orgánico', 'Comfama', 'Eventos', 'Otras fuentes'];
 const MFU_MEDIOS = ['Pauta', 'Orgánico', 'Comfama', 'Eventos'];
 const SRC = {
@@ -164,7 +166,7 @@ function cascade(){
   const sedes = new Set([...LE.filter(en), ...MA.filter(en)].map(r => r.sede).filter(s => s && s !== 'Sin sede'));
   fillSel('f-sede', [...sedes].sort(), f.sede);
   const sede = document.getElementById('f-sede').value;
-  const progs = new Set([...LE.filter(en), ...MA.filter(en), ...MET.filter(en)].filter(r => (!sede || r.sede === sede) && r.pk !== TODOS).map(r => r.pk).filter(Boolean));
+  const progs = new Set([...LE.filter(en), ...MA.filter(en), ...MET.filter(en)].filter(r => (!sede || r.sede === sede) && r.pk !== TODOS && !NOPROG(r.pk)).map(r => r.pk).filter(Boolean));
   fillSel('f-prog', [...progs].sort((a, b) => a.localeCompare(b, 'es')), f.prog) }
 
 // ── Ventanas de tiempo ──────────────────────────────────────────────────────
@@ -478,7 +480,7 @@ function renderProg(){
   let rows, h = '';
   if(PGV !== 'conv'){
     const ek = PGV === 'lm' ? 'lcP' : 'mat';
-    rows = Object.keys(G).map(k => ({ k, m: G[k][PGV], e: G[k][ek] })).filter(r => r.m || r.e);
+    rows = Object.keys(G).filter(k => !NOPROG(k)).map(k => ({ k, m: G[k][PGV], e: G[k][ek] })).filter(r => r.m || r.e);
     rows.forEach(r => r.p = div(r.e, r.m));
     rows.sort(PGS === 'meta' ? (a, b) => b.m - a.m : PGS === 'ejec' ? (a, b) => b.e - a.e : (a, b) => ((a.p ?? 9) - (b.p ?? 9)));
     const mx = Math.max(1, ...rows.map(r => Math.max(r.m, r.e)));
