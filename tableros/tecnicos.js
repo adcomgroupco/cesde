@@ -326,7 +326,8 @@ function renderCanal(F0){
   const cols = [['lc','Leads','n'],['pf','% de la fuente','p'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['cLead','Lead → mat.','p']];
   if(f.cmp) cols.splice(2, 0, ['lcA','Leads ' + f.cmp,'n'], ['vr','Var.','v']);
   const ks = [...new Set([...Object.keys(G), ...Object.keys(Gc)])], fus = {};
-  ks.forEach(k => { const [fu, ca] = k.split('|'); (fus[fu] = fus[fu] || []).push(ca) });
+  const vivo = k => { const e = G[k] || Z(), c = Gc[k] || Z(); return e.lc || e.perf || e.liq || e.mat || (f.cmp && c.lc) };   // fila toda en cero: no se muestra
+  ks.filter(vivo).forEach(k => { const [fu, ca] = k.split('|'); (fus[fu] = fus[fu] || []).push(ca) });
   const sum = (o, fu) => (fus[fu] || []).reduce((a, ca) => add(a, o[fu + '|' + ca] || Z()), Z());
   const orden = [...FUENTES, 'Sin cruce'].filter(fu => fus[fu]).sort((a, b) => sum(G, b).lc - sum(G, a).lc || sum(G, b).mat - sum(G, a).mat);
   const td = (e, c) => c[2] === 'v' ? (() => { const tx = var1(e.lc, e.lcA); return `<td class="r" style="color:${tx.startsWith('▲') ? ADC.c.ok : tx ? '#b3261e' : 'inherit'};font-weight:600">${tx || '—'}</td>` })() : celda(e[c[0]], c[2]);
