@@ -14,6 +14,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
 <style>
+  /* filtros siempre visibles: también en pantallas angostas o con zoom (el CSS común los suelta bajo 960 px) */
+  .topbar{position:sticky!important;top:0}
+  @media (max-width:960px){ body.filtros-open .topbar .in{max-height:75vh;overflow-y:auto} }
+  .sec,.hero{scroll-margin-top:calc(var(--tb-h,120px) + 12px)}
   .tr-grp td{background:var(--washi,#f6f4ef);border-top:1px solid var(--borde,#e3e1da)}
 .tb-bars{display:grid;gap:10px;padding:16px 20px}
 .tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}

@@ -567,3 +567,7 @@ function renderNotas(f){
   ].map(s => `<p>${s}</p>`).join('') }
 
 load();
+
+// Alto de la barra de filtros fija: los saltos del menú caen debajo de ella
+(() => { const tb = document.querySelector('.topbar'); if(!tb || !window.ResizeObserver) return;
+  new ResizeObserver(() => document.documentElement.style.setProperty('--tb-h', tb.offsetHeight + 'px')).observe(tb) })();
