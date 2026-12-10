@@ -543,11 +543,15 @@ function renderFases(f){ const rows = FAS.filter(r => r.per === f.per && dim(r, 
 function renderTiempos(F0){
   const f = conF(F0, 'ti'), B = [['Mismo día', 0, 0], ['1 a 7 días', 1, 7], ['8 a 15 días', 8, 15], ['16 a 30 días', 16, 30], ['31 a 60 días', 31, 60], ['Más de 60', 61, 1e9]];
   const cuenta = per => { const w = ventana(f, per), v = B.map(() => 0); MA.forEach(r => { if(r.dias === null || !enC(r, w) || !dim(r, f)) return; const i = B.findIndex(b => r.dias >= b[1] && r.dias <= b[2]); if(i >= 0) v[i] += r.liq }); return v };
-  const a = cuenta(f.per), tot = a.reduce((x, y) => x + y, 0), ds = [{ label: f.per, data: a.map(v => (div(v, tot) || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:42 }];
-  if(f.cmp){ const c = cuenta(f.cmp), tc = c.reduce((x, y) => x + y, 0); ds.unshift({ label: f.cmp, data: c.map(v => (div(v, tc) || 0) * 100), backgroundColor: ADC.c.piedra, maxBarThickness:42 }) }
-  chart('ch-ti', { type:'bar', data:{ labels: B.map(b => b[0]), datasets: ds }, options:{ ...anim(), responsive:true, maintainAspectRatio:false,
+  // encima: % del total de liquidaciones; debajo de la línea del cero: cantidad; con comparación, la diferencia en puntos centrada sobre el par
+  const a = cuenta(f.per), tot = a.reduce((x, y) => x + y, 0), pa = a.map(v => (div(v, tot) || 0) * 100);
+  const ds = [{ label: f.per, data: pa, backgroundColor: ADC.c.sumi, maxBarThickness:42, categoryPercentage:.96, _fmt:pF, _sub: a.map(nF) }];
+  if(f.cmp){ const c = cuenta(f.cmp), tc = c.reduce((x, y) => x + y, 0), pc = c.map(v => (div(v, tc) || 0) * 100);
+    ds[0]._lbl = pa.map((v, i) => varPP(v / 100, pc[i] / 100));
+    ds.unshift({ label: f.cmp, data: pc, backgroundColor: ADC.c.piedra, maxBarThickness:42, categoryPercentage:.96, _fmt:pF, _sub: c.map(nF) }) }
+  chart('ch-ti', { type:'bar', data:{ labels: B.map(b => b[0]), datasets: ds }, plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{ padding:{ top: f.cmp ? 34 : 16 } },
     plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + c.raw.toLocaleString('es-CO',{maximumFractionDigits:1}) + '% de las liquidaciones' } } },
-    scales:{ x:{grid:{display:false}}, y:{ ...yN, ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
+    scales:{ x:{grid:{display:false}, ticks:{ padding:20 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
   const G = agg({...f, fu:''}, ventana(f, f.per), r => r.fu), Gc = f.cmp ? agg({...f, fu:''}, ventana(f, f.cmp), r => r.fu) : {};
   document.getElementById('ti-head').innerHTML = `<tr><th>Fuente</th><th class="r">Liquidaciones</th><th class="r">Días promedio ${f.per}</th>${f.cmp ? `<th class="r">Días promedio ${f.cmp}</th>` : ''}</tr>`;
   const ln = (k, e, c) => `<tr${k === 'Total' ? ' class="tr-total"' : ''}><td>${esc(k)}</td><td class="r">${fN(e.liq)}</td><td class="r">${fD(div(e.dl, e.ld))}</td>${f.cmp ? `<td class="r">${fD(div(c.dl, c.ld))}</td>` : ''}</tr>`;
