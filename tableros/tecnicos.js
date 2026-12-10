@@ -271,6 +271,11 @@ const fila = (lab, e, cols, cl) => `<tr${cl ? ` class="${cl}"` : ''}><td>${lab}<
 const LBL = { id:'lbls', afterDatasetsDraw(c){ c.data.datasets.forEach((ds, i) => { if(!ds._lbl) return; const m = c.getDatasetMeta(i); if(m.hidden) return;
   m.data.forEach((el, j) => { const tx = ds._lbl[j]; if(!tx) return; const x = c.ctx; x.save(); x.font = '600 11px Inter, sans-serif'; x.textAlign = 'center';
     x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, el.x, el.y - 6); x.restore() }) }) } };
+/* Etiqueta de % sobre cada punto de una línea (ds._pct): verde desde 70 %, amarillo desde 50 %, rojo por debajo */
+const PCT = { id:'pct', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets.forEach((ds, i) => { const m = c.getDatasetMeta(i); if(!ds._pct || m.hidden) return;
+  x.save(); x.textAlign = 'center'; x.font = '600 10.5px Inter, sans-serif'; x.lineWidth = 3; x.strokeStyle = '#fff'; x.lineJoin = 'round';
+  m.data.forEach((el, j) => { const v = ds.data[j]; if(v === null || v === undefined) return; const tx = Math.round(v).toLocaleString('es-CO') + '%';
+    x.fillStyle = v >= 70 ? ADC.c.ok : v >= 50 ? '#a86b00' : '#b3261e'; x.strokeText(tx, el.x, el.y - 8); x.fillText(tx, el.x, el.y - 8) }); x.restore() }) } };
 /* Valor encima de cada barra (ds._fmt) y variación centrada sobre el par de barras de cada categoría (ds._lbl del último dataset). */
 const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datasets, M = D.map((d, i) => c.getDatasetMeta(i)).filter(m => !m.hidden);
   if(!M.length) return; x.save(); x.textAlign = 'center';
@@ -427,14 +432,14 @@ function renderSemana(f){
   const ds = fusV.filter(k => S.some(s => get(G, k, s)[SWE])).map(k => ({ type:'bar', label:k + ' ' + f.per, data: vis(S.map(s => s <= nHoy ? get(G, k, s)[SWE] : null)), backgroundColor: C[k], stack:'r', maxBarThickness:22, yAxisID:'y' }));
   if(metaT) ds.push({ type:'bar', label:'Meta', data: vis(metaS), backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:22, yAxisID:'y' });
   const ra = SV === 'acu' ? acu(real) : real, ma = SV === 'acu' ? acu(metaS) : metaS;
-  if(metaT) ds.unshift({ type:'line', label:'Cumplimiento', data: S.map((s, i) => s <= nHoy && ma[i] ? Math.round(ra[i] / ma[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3 });
+  if(metaT) ds.unshift({ type:'line', label:'Cumplimiento', data: S.map((s, i) => s <= nHoy && ma[i] ? Math.round(ra[i] / ma[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3, _pct:true });
   const fmt = v => money ? fCOP(v) : fN(v);
   const base = (extra) => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
     plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.yAxisID === 'y1' ? c.dataset.label + ': ' + (c.raw ?? '—') + '%' : c.dataset.label + ': ' + fmt(c.raw) } } },
     scales:{ x:{ stacked:true, grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} } }, y:{ ...(money ? yCOP : yN), stacked:true },
       y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{ maxTicksLimit:5, callback: v => v + '%' } }, ...(extra || {}) } });
   document.getElementById('sw1-tit').textContent = `Ejecución de metas ${f.per} · ${et}`;
-  chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, options: base() });
+  chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, plugins:[PCT], options: { ...base(), layout:{ padding:{ top:18 } } } });
   document.getElementById('sw1-note').textContent = metaT ? `Meta de ${et.toLowerCase()} de las fuentes elegidas: ${fmt(metaT)}, repartida por semana con la curva ${f.cmp ? 'del ' + f.cmp : 'pareja'}.` +
     (SWE === 'perf' || SWE === 'liq' ? ` Sin meta propia: sale de la meta de matrículas con la conversión del ${f.cmp}.` : '') : `Sin meta de ${et.toLowerCase()} para estas fuentes.`;
   // gráfica 2: el periodo por semana; con su botón, contra el mismo periodo del año anterior
