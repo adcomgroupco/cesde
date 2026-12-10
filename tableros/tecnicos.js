@@ -277,6 +277,11 @@ const LABS = { id:'labs', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets
   m.data.forEach((el, j) => { const v = ds.data[j]; if(v === null || v === undefined || (ds._pos === 'sub' && !v)) return; const tx = ds._lab(v);
     if(ds._pos === 'sub'){ x.textBaseline = 'top'; x.fillText(tx, el.x, c.chartArea.bottom + 5) }
     else { x.textBaseline = 'bottom'; x.strokeText(tx, el.x, el.y - 6); x.fillText(tx, el.x, el.y - 6) } }); x.restore() }) } };
+/* Total de la pila 'r' (real por fuente) encima de cada barra apilada */
+const STK = { id:'stk', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datasets, M = D.map((d, i) => [d, c.getDatasetMeta(i)]).filter(([d, m]) => d.stack === 'r' && !m.hidden);
+  if(!M.length) return; const fm = M[0][0]._tot || nF; x.save(); x.textAlign = 'center'; x.textBaseline = 'bottom'; x.font = '600 10px Inter, sans-serif'; x.fillStyle = '#1a1a1a';
+  c.data.labels.forEach((_, j) => { let t = 0, top = Infinity, xs = null; M.forEach(([d, m]) => { const v = d.data[j]; if(v === null || v === undefined) return; t += v; top = Math.min(top, m.data[j].y); xs = m.data[j].x });
+    if(xs !== null && t) x.fillText(fm(t), xs, top - 3) }); x.restore() } };
 /* Etiqueta de % sobre cada punto de una línea (ds._pct): verde desde 70 %, amarillo desde 50 %, rojo por debajo */
 const PCT = { id:'pct', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets.forEach((ds, i) => { const m = c.getDatasetMeta(i); if(!ds._pct || m.hidden) return;
   x.save(); x.textAlign = 'center'; x.font = '600 10.5px Inter, sans-serif'; x.lineWidth = 3; x.strokeStyle = '#fff'; x.lineJoin = 'round';
@@ -446,7 +451,10 @@ function renderSemana(f){
     scales:{ x:{ stacked:true, grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} } }, y:{ ...(money ? yCOP : yN), stacked:true },
       y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{ maxTicksLimit:5, callback: v => v + '%' } }, ...(extra || {}) } });
   document.getElementById('sw1-tit').textContent = `Ejecución de metas ${f.per} · ${et}`;
-  chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, plugins:[PCT], options: { ...base(), layout:{ padding:{ top:18 } } } });
+  const o1 = base(); o1.layout = { padding:{ top:18 } }; ds.filter(d => d.stack === 'r').forEach(d => d._tot = money ? (v => '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits:1 }) + 'M') : nF);
+  // total real de las fuentes elegidas en el recuadro del mouse
+  o1.plugins.tooltip.callbacks.footer = items => { const j = items[0].dataIndex, t = ds.filter(d => d.stack === 'r').reduce((a, d) => a + (d.data[j] || 0), 0); return ds.some(d => d.stack === 'r' && d.data[j] !== null) ? 'Total ' + f.per + ': ' + fmt(t) : '' };
+  chart('ch-sw1', { data:{ labels:lbl, datasets:ds }, plugins:[PCT, STK], options: o1 });
   document.getElementById('sw1-note').textContent = metaT ? `Meta de ${et.toLowerCase()} de las fuentes elegidas: ${fmt(metaT)}, repartida por semana con la curva ${f.cmp ? 'del ' + f.cmp : 'pareja'}.` +
     (SWE === 'perf' || SWE === 'liq' ? ` Sin meta propia: sale de la meta de matrículas con la conversión del ${f.cmp}.` : '') : `Sin meta de ${et.toLowerCase()} para estas fuentes.`;
   // gráfica 2: el periodo por semana; con su botón, contra el mismo periodo del año anterior
