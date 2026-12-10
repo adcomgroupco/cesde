@@ -271,6 +271,12 @@ const fila = (lab, e, cols, cl) => `<tr${cl ? ` class="${cl}"` : ''}><td>${lab}<
 const LBL = { id:'lbls', afterDatasetsDraw(c){ c.data.datasets.forEach((ds, i) => { if(!ds._lbl) return; const m = c.getDatasetMeta(i); if(m.hidden) return;
   m.data.forEach((el, j) => { const tx = ds._lbl[j]; if(!tx) return; const x = c.ctx; x.save(); x.font = '600 11px Inter, sans-serif'; x.textAlign = 'center';
     x.fillStyle = tx.startsWith('▲') ? ADC.c.ok : '#b3261e'; x.fillText(tx, el.x, el.y - 6); x.restore() }) }) } };
+/* Etiquetas de valor por serie (ds._lab formatea, ds._col color, ds._pos 'up' encima del punto / 'sub' debajo de la línea del cero) */
+const LABS = { id:'labs', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets.forEach((ds, i) => { const m = c.getDatasetMeta(i); if(!ds._lab || m.hidden) return;
+  x.save(); x.textAlign = 'center'; x.font = '600 10px Inter, sans-serif'; x.lineWidth = 3; x.strokeStyle = '#fff'; x.lineJoin = 'round'; x.fillStyle = ds._col || '#333';
+  m.data.forEach((el, j) => { const v = ds.data[j]; if(v === null || v === undefined || (ds._pos === 'sub' && !v)) return; const tx = ds._lab(v);
+    if(ds._pos === 'sub'){ x.textBaseline = 'top'; x.fillText(tx, el.x, c.chartArea.bottom + 5) }
+    else { x.textBaseline = 'bottom'; x.strokeText(tx, el.x, el.y - 6); x.fillText(tx, el.x, el.y - 6) } }); x.restore() }) } };
 /* Etiqueta de % sobre cada punto de una línea (ds._pct): verde desde 70 %, amarillo desde 50 %, rojo por debajo */
 const PCT = { id:'pct', afterDatasetsDraw(c){ const x = c.ctx; c.data.datasets.forEach((ds, i) => { const m = c.getDatasetMeta(i); if(!ds._pct || m.hidden) return;
   x.save(); x.textAlign = 'center'; x.font = '600 10.5px Inter, sans-serif'; x.lineWidth = 3; x.strokeStyle = '#fff'; x.lineJoin = 'round';
@@ -457,17 +463,17 @@ function renderSemana(f){
   const L2 = lbl.slice(0, nHoy), opt = ycfg => ({ ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{ legend:{position:'bottom'} },
     scales:{ x:{grid:{display:false}, ticks:{ autoSkip:true, maxRotation:60, font:{size:10} }}, y:ycfg } });
   const v2 = arr => SV === 'acu' ? acu(arr) : arr;
-  chart('ch-se', { type:'line', data:{ labels:L2, datasets:[
-    { label:'Perfilados', data: v2(tot('perf')), borderColor:ADC.c.organico, tension:.25 },
-    { label:'Liquidaciones', data: v2(tot('liq')), borderColor:ADC.c.meta, tension:.25 },
-    { label:'Matrículas', data: v2(tot('mat')), borderColor:ADC.c.sumi, borderWidth:3, tension:.25 } ] }, options: opt(yN) });
-  const inv = v2(S.slice(0, nHoy).map(s => get(G, 'Pauta', s).inv)), lcP = v2(S.slice(0, nHoy).map(s => get(G, 'Pauta', s).lc));
+  // se quitan las semanas del inicio sin inversión (la pauta arranca después que el CRM)
+  const inv0 = S.slice(0, nHoy).map(s => get(G, 'Pauta', s).inv), ini = Math.max(0, inv0.findIndex(v => v > 0));
+  const inv = v2(inv0).slice(ini), lcP = v2(S.slice(0, nHoy).map(s => get(G, 'Pauta', s).lc)).slice(ini), L3 = L2.slice(ini);
+  const mM = v => '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits:1 }) + 'M';
   const op = opt(yCOP); op.scales.y1 = { position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, ticks:{maxTicksLimit:5} }; op.scales.y2 = { display:false, beginAtZero:true };
   op.plugins.tooltip = { callbacks:{ label: c => c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? fN(c.raw) : fCOP(c.raw)) } };
-  chart('ch-sp', { data:{ labels:L2, datasets:[
-    { type:'bar', label:'Inversión', data: inv, backgroundColor:ADC.c.borde, yAxisID:'y', maxBarThickness:24 },
-    { type:'line', label:'Leads CRM de pauta', data: lcP, borderColor:ADC.c.sumi, yAxisID:'y1', tension:.25 },
-    { type:'line', label:'CPL CRM', data: inv.map((a, i) => a && lcP[i] ? Math.round(a / lcP[i]) : null), borderColor:ADC.c.google, borderDash:[4,3], yAxisID:'y2', tension:.25 } ] }, options: op });
+  op.layout = { padding:{ top:22 } }; op.scales.x.ticks.padding = 20; op.scales.y.grace = '15%'; op.scales.y1.grace = '15%'; op.scales.y2.grace = '25%';
+  chart('ch-sp', { data:{ labels:L3, datasets:[
+    { type:'bar', label:'Inversión', data: inv, backgroundColor:ADC.c.borde, yAxisID:'y', maxBarThickness:34, _lab: mM, _col:'#6b6b66', _pos:'sub' },
+    { type:'line', label:'Leads CRM de pauta', data: lcP, borderColor:ADC.c.sumi, yAxisID:'y1', tension:.25, _lab: nF, _col: ADC.c.sumi, _pos:'up' },
+    { type:'line', label:'CPL CRM', data: inv.map((a, i) => a && lcP[i] ? Math.round(a / lcP[i]) : null), borderColor:ADC.c.google, borderDash:[4,3], yAxisID:'y2', tension:.25, _lab: fCOP, _col:'#a86b00', _pos:'up' } ] }, plugins:[LABS], options: op });
   document.getElementById('semana-note').textContent = `Semana 1 = desde el ${fDateY(P.crm)} (inicio del CRM del ${f.per}); el eje muestra el lunes de inicio de cada semana. Pauta por fecha; CRM y matrículas del periodo.` + (f.cmp ? ` El ${f.cmp} se alinea por semana de campaña.` : '');
   const cols = [['lc','Leads','n'],['lcP','Leads pauta','n'],['perf','Perfilados','n'],['liq','Liquidaciones','n'],['mat','Matrículas','n'],['inv','Inversión','c'],['cplC','CPL CRM','c']];
   document.getElementById('sem-head').innerHTML = thead('Semana', cols);
