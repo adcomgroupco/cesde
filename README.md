@@ -140,6 +140,7 @@ son el mismo.
 
 | Documento | Ruta |
 |---|---|
+| [Cierre de los talleres navideños · Diciembre 2026](educon/cierre-talleres-navidenos-2026-12.html) | `educon/cierre-talleres-navidenos-2026-12.html` |
 | [Anuncios de gastronomía · Noviembre 2026](educon/anuncios-gastronomia-2026-11.html) | `educon/anuncios-gastronomia-2026-11.html` |
 
 ### Planes e informes
