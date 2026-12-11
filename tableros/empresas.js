@@ -267,6 +267,13 @@ const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datase
     if(ds._fmt && v !== null && v !== undefined){ x.font = '500 10.5px Inter, sans-serif'; x.fillStyle = '#5b5b57'; x.fillText(ds._fmt(v), el.x, el.y - 5) } }) });
   x.restore() } };
 
+/* % de conversión centrado encima de cada pareja de barras (options._conv) */
+const CONVP = { id:'convp', afterDatasetsDraw(c){ const v = c.options._conv; if(!v) return; const x = c.ctx, M = c.data.datasets.map((d, i) => c.getDatasetMeta(i)).filter(m => !m.hidden);
+  if(!M.length) return; x.save(); x.textAlign = 'center'; x.font = '600 11.5px Inter, sans-serif'; x.fillStyle = '#1a1a18';
+  v.forEach((p, j) => { const els = M.map(m => m.data[j]).filter(Boolean); if(!els.length) return;
+    const cx = els.reduce((s, e) => s + e.x, 0) / els.length, top = Math.min(...els.map(e => e.y));
+    x.fillText(p === null || p === undefined ? '—' : pF(p * 100), cx, top - 7) }); x.restore() } };
+
 // ── Mes a mes ───────────────────────────────────────────────────────────────
 const ETAPAS_M = [['lcP','Leads de pauta'],['lcO','Leads de otras fuentes'],['lc','Leads totales'],['mat','Matrículas'],['inv','Inversión']];
 const META_DE = { lcP:'lm', lcO:'lo', mat:'mm', inv:'ppto' };
@@ -380,9 +387,14 @@ function renderFuentes(f){
   document.getElementById('fu2-tit').textContent = 'Conversión ' + CONV.find(c => c[0] === FU2)[1] + ' por fuente';
   const [a, b] = PARTES[FU2];
   const o2 = FUENTES.filter(k => z(k)[FU2] !== null).sort((x, y) => (z(y)[FU2] || 0) - (z(x)[FU2] || 0));
-  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets:[{ label: 'Conversión', data: o2.map(k => (z(k)[FU2] || 0) * 100), backgroundColor: ADC.c.sumi, maxBarThickness:52, _fmt:pF, _sub: o2.map(k => nF(z(k)[a]) + ' de ' + nF(z(k)[b])) }] }, plugins:[GRP],
-    options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => pF(c.raw) } } },
-      scales:{ x:{grid:{display:false}, ticks:{ padding:22 }}, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
+  // Dos barras por fuente: etapa de partida (clara) y a la que llega (oscura); abajo la cantidad de cada una, arriba el % de conversión
+  const nom = k => (ETAPAS_FU.find(e => e[0] === k) || [k, k])[1];
+  chart('ch-fu2', { type:'bar', data:{ labels: o2, datasets:[
+      { label: nom(b), data: o2.map(k => z(k)[b]), backgroundColor: ADC.alpha(ADC.c.sumi, .28), barPercentage:.94, categoryPercentage:.34, _sub: o2.map(k => nF(z(k)[b])) },
+      { label: nom(a), data: o2.map(k => z(k)[a]), backgroundColor: ADC.c.sumi, barPercentage:.94, categoryPercentage:.34, _sub: o2.map(k => nF(z(k)[a])) } ] },
+    plugins:[GRP, CONVP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{padding:{top:22}}, _conv: o2.map(k => z(k)[FU2]),
+      plugins:{ legend:{ position:'bottom', onClick: () => {} }, tooltip:{ callbacks:{ label: c => c.dataset.label + ': ' + nF(c.raw), afterBody: it => 'Conversión: ' + (z(o2[it[0].dataIndex])[FU2] === null ? '—' : pF(z(o2[it[0].dataIndex])[FU2] * 100)) } } },
+      scales:{ x:{grid:{display:false}, ticks:{ padding:22 }}, y:{ ...yN, grace:'14%' } } } });
   renderPlataforma(f); renderCanal(f) }
 
 // Inversión por plataforma (medio de la pauta)
