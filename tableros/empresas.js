@@ -295,7 +295,8 @@ function renderMeses(f){
   ds.filter(d => d.stack === 'r').forEach(d => d._tot = money ? mM : nF);
   const fmt = v => money ? fCOP(v) : fN(v);
   const o1 = { ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, layout:{ padding:{ top:18 } },
-    plugins:{ legend:{ position:'bottom', onClick: (e, it, lg) => { if(it.text === GEN_LBL){ GEN = !GEN; renderMeses(F()) } else Chart.defaults.plugins.legend.onClick.call(lg, e, it, lg) } },
+    plugins:{ legend:{ position:'bottom', onClick: (e, it) => { if(it.text === GEN_LBL){ GEN = !GEN; renderMeses(F()) } },   // solo «Meta campañas generales» se puede quitar
+      onHover: (e, it) => { e.native.target.style.cursor = it.text === GEN_LBL ? 'pointer' : 'default' }, onLeave: e => { e.native.target.style.cursor = 'default' } },
       tooltip:{ callbacks:{ label: c => c.dataset.yAxisID === 'y1' ? c.dataset.label + ': ' + (c.raw ?? '—') + '%' : c.dataset.label + ': ' + fmt(c.raw),
       footer: items => { const j = items[0].dataIndex, s = ds.filter(d => d.stack === 'r').reduce((a, d) => a + (d.data[j] || 0), 0); return 'Total: ' + fmt(s) } } } },
     scales:{ x:{ stacked:true, grid:{display:false} }, y:{ ...(money ? yCOP : yN), stacked:true, grace:'10%' },
