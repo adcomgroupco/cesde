@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Empresas CESDE · Adcom</title>
+<link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+<link rel="stylesheet" href="../assets/ds/tokens.css">
+<link rel="stylesheet" href="../assets/ds/bundle.css">
+<link rel="stylesheet" href="../assets/ds/adcom-dash.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
+<style>
+  /* filtros siempre visibles: también en pantallas angostas o con zoom (el CSS común los suelta bajo 960 px) */
+  .topbar{position:sticky!important;top:0}
+  @media (max-width:960px){ body.filtros-open .topbar .in{max-height:75vh;overflow-y:auto} }
+  .sec,.hero{scroll-margin-top:calc(var(--tb-h,120px) + 12px)}
+  .funnel.f5 .f-row{grid-template-columns:140px minmax(100px,1fr) 220px 210px 250px}
+  .funnel.f5 .f-cost{white-space:nowrap}
+  @media (max-width:1180px){ .funnel.f5 .f-row{grid-template-columns:110px minmax(60px,1fr) 180px 175px 225px} }
+  @media (max-width:960px){ .funnel.f5 .f-row{grid-template-columns:1fr auto} }
+  .ti-tabla th,.ti-tabla td{padding-left:7px;padding-right:7px;font-size:13px}
+  .ti-tabla thead th{vertical-align:bottom}
+  .ti-tabla td:first-child{white-space:normal;min-width:70px}
+  .tr-grp td{background:var(--washi,#f6f4ef);border-top:1px solid var(--borde,#e3e1da)}
+.tb-bars{display:grid;gap:10px;padding:16px 20px}
+.tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}
+.tb-bar .trk{height:12px;background:var(--piedra);border-radius:2px;position:relative}
+.tb-bar .fil{height:100%;background:var(--sumi);border-radius:2px}
+.tb-bar .fil.alt{background:var(--s-organico)}
+.tb-bar .val{text-align:right;font-variant-numeric:tabular-nums}
+.tb-bar .val i{font-style:normal;color:var(--tinta-suave);margin-left:6px}
+.tb-cmp{font-size:12px;color:var(--tinta-suave)}
+.tb-sel{min-width:120px}
+.pg-row{display:grid;grid-template-columns:minmax(200px,320px) 1fr 170px;gap:12px;align-items:center;font-size:13px;padding:5px 0}
+.pg-trk{position:relative;height:18px}
+.pg-trk .m{position:absolute;inset:0 auto 0 0;background:var(--piedra);border-radius:2px}
+.pg-trk .e{position:absolute;top:4px;bottom:4px;left:0;background:var(--sumi);border-radius:2px}
+.pg-trk .e.c{background:var(--s-organico)}
+.pg-row .val{text-align:right;font-variant-numeric:tabular-nums}
+.pg-row .val i{font-style:normal;margin-left:6px}
+#prog-bars{padding:12px 20px 16px}
+</style>
+</head>
+<body class="dash ad-root">
+<div id="loading"><div class="ld-logo"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></div><div class="spinner" aria-hidden="true"></div><div id="ld-msg" role="status">Cargando datos…</div></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Navegación del tablero">
+  <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
+  <div class="rail-client"><small>Cliente</small><strong>Empresas CESDE</strong></div>
+  <nav class="rail-nav"><small>Secciones</small>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-embudo">Embudo</a><a href="#sec-mes">Mes a mes</a><a href="#sec-metas">Metas</a><a href="#sec-fuente">Por fuente</a><a href="#sec-sede">Por sede</a><a href="#sec-prog">Programas</a><a href="#sec-estados">Estados de los leads</a><a href="#sec-fases">Fases</a><a href="#sec-tiempos">Tiempos de conversión</a><a href="#sec-notas">Cómo se calcula</a></nav>
+  <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="load()">Actualizar datos</button></div>
+</aside>
+<div class="col">
+<header class="topbar"><div class="in">
+  <div class="tb-row"><button class="tbtn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail">Menú</button><button class="tbtn menu-btn" id="filtros-btn" aria-expanded="false" aria-controls="filtros-wrap">Filtros</button>
+    <div id="quick" class="fg"></div><span class="f-sep"></span>
+    <div class="fg fecha"><label class="fl" for="f-desde">Desde</label><input type="date" id="f-desde" onchange="onDate()"></div>
+    <div class="fg fecha"><label class="fl" for="f-hasta">Hasta</label><input type="date" id="f-hasta" onchange="onDate()"></div>
+    <span class="last-upd" id="last-upd"></span></div>
+  <div class="tb-row filtros" id="filtros-wrap">
+    <div class="fg"><label class="fl" for="f-sede">Sede</label><select id="f-sede" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-prog">Programa</label><select id="f-prog" onchange="onSel()"><option value="">Todos</option></select></div>
+    <div class="fg"><label class="fl" for="f-fu">Fuente</label><select id="f-fu" onchange="onSel()"><option value="">Todas</option></select></div>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
+</div></header>
+<main class="in">
+<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<div id="kpi-grid"></div>
+
+<section class="sec sec-line" id="sec-embudo">
+  <header class="sec-h"><span class="ad-eyebrow">Embudo</span><h2>De lead a matrícula, todas las fuentes.</h2><p class="sec-note" id="embudo-note"></p></header>
+  <div class="card funnel" id="funnel"></div>
+</section>
+
+<section class="sec sec-line" id="sec-mes">
+  <header class="sec-h"><span class="ad-eyebrow">Mes a mes</span><h2>Cómo se mueve cada mes.</h2><p class="sec-note" id="mes-note"></p></header>
+  <div class="card chart-card"><div class="tbar" id="m1-tools"></div><div class="chart-cap"><b id="m1-tit">Ejecución de metas por mes</b><span>barras: real por fuente y meta del mes · línea: cumplimiento</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-m1" data-label="Ejecución de metas por mes"></canvas></div><p class="sec-note" id="m1-note" style="padding:0 20px 14px"></p></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Inversión, leads y CPL por mes</b><span>solo pauta, salvo «Leads totales»</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-m2" data-label="Inversión, leads y CPL por mes"></canvas></div><p class="sec-note" style="padding:0 20px 14px">Etiquetas: inversión (debajo de cada barra), leads CRM de pauta (negro) y CPL CRM (amarillo). La línea gris son los leads de todas las fuentes.</p></div>
+  <div>
+    <div class="card chart-card"><div class="chart-cap"><b>Matrículas por mes y participación de pauta</b><span>barras: matrículas por fuente · línea: % de pauta</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-m3" data-label="Matrículas por mes y participación de pauta"></canvas></div></div>
+    <div class="card chart-card"><div class="tbar" id="m4-tools"></div><div class="chart-cap"><b id="m4-tit">Conversión por mes</b><span id="m4-cap"></span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-m4" data-label="Conversión por mes"></canvas></div></div>
+  </div>
+  <details class="card notas" open><summary>Tabla mes a mes</summary><div class="tscroll"><table><thead id="mes-head"></thead><tbody id="mes-body"></tbody></table></div></details>
+</section>
+
+<section class="sec sec-line" id="sec-metas">
+  <header class="sec-h"><span class="ad-eyebrow">Metas</span><h2>Cómo van las metas de los meses elegidos.</h2><p class="sec-note" id="metas-note"></p></header>
+  <div class="card" id="metas-bars"></div>
+  <div class="card tcard"><div class="tbar"><span class="sec-note">Avance contra la meta por sede: leads de pauta, leads de otras fuentes (meta de orgánicos) y matrículas.</span></div><div class="tscroll"><table><thead id="msede-head"></thead><tbody id="msede-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-fuente">
+  <header class="sec-h"><span class="ad-eyebrow">Por fuente</span><h2>Qué trae cada fuente y cuánto convierte.</h2><p class="sec-note">Fuente agrupada del CRM: Pauta (Meta, TikTok), Orgánico, Eventos, Comfama y otras. Las liquidaciones que no cruzan con la base de aspirantes cuentan como Orgánico.</p></header>
+  <div class="charts-2" style="grid-template-columns:1fr"><div class="card chart-card"><div class="tbar"><span id="fu1-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span></div><div class="chart-cap"><b id="fu1-tit">Leads por fuente</b><span id="fu1-cap"></span></div><div class="chart-wrap"><canvas id="ch-fu" data-label="Cantidad por fuente"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b id="fu2-tit">Conversión por fuente</b><span id="fu2-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span></div><div class="chart-wrap"><canvas id="ch-fu2" data-label="Conversión por fuente"></canvas></div></div></div>
+  <div class="card tcard"><div class="chart-cap"><b>Inversión por plataforma</b><span>pauta de los meses elegidos</span></div><div class="tscroll"><table><thead id="pl-head"></thead><tbody id="pl-body"></tbody></table></div></div>
+  <div class="card tcard"><div class="chart-cap"><b>Fuente y canal</b><span>el canal es el origen tal como viene del CRM; «Otras fuentes» son canales que aún no tienen fuente asignada</span></div><div class="tscroll"><table><thead id="fc-head"></thead><tbody id="fc-body"></tbody></table></div><p class="sec-note" id="fc-nota" style="padding:10px 16px 14px;margin:0"></p></div>
+</section>
+
+<section class="sec sec-line" id="sec-sede">
+  <header class="sec-h"><span class="ad-eyebrow">Por sede</span><h2>Embudo e indicadores de conversión por sede.</h2></header>
+  <div class="card tcard"><div class="tscroll"><table><thead id="sede-head"></thead><tbody id="sede-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-prog">
+  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cada programa contra su meta.</h2><p class="sec-note" id="prog-note"></p></header>
+  <div class="card"><div class="tbar"><span id="pg-tools" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span><span class="sp"></span><span id="pg-sort" style="display:flex;gap:6px"></span></div>
+    <div id="prog-bars"></div>
+    <details class="notas"><summary>Tabla completa por programa</summary><div class="tbar"><input type="search" id="q" aria-label="Buscar programa" placeholder="Buscar programa" oninput="renderProg()" style="width:240px"></div><div class="tscroll"><table><thead id="prog-head"></thead><tbody id="prog-body"></tbody></table></div></details></div>
+</section>
+
+<section class="sec sec-line" id="sec-estados">
+  <header class="sec-h"><span class="ad-eyebrow">Estados de los leads</span><h2>En qué va cada lead.</h2><p class="sec-note">Estado y detalle actuales en el CRM de los leads creados en los meses elegidos. Aplican sede, programa y fuente.</p></header>
+  <div class="charts-2"><div class="card" id="est-bars"></div><div class="card tcard"><div class="tscroll"><table><thead id="est-head"></thead><tbody id="est-body"></tbody></table></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-fases">
+  <header class="sec-h"><span class="ad-eyebrow">Fases</span><h2>Las oportunidades y su fase.</h2><p class="sec-note">Fase y detalle actuales de las oportunidades creadas en los meses elegidos. Aplican sede, programa y fuente.</p></header>
+  <div class="charts-2"><div class="card" id="fase-bars"></div><div class="card tcard"><div class="tscroll"><table><thead id="fase-head"></thead><tbody id="fase-body"></tbody></table></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-tiempos">
+  <header class="sec-h"><span class="ad-eyebrow">Tiempos de conversión</span><h2>Cuánto tarda un lead en liquidar y en matricularse.</h2><p class="sec-note">Arriba el % de las liquidaciones (o matrículas), abajo la cantidad.</p></header>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Lead → liquidación</b><span>días entre la creación del lead y la liquidación (las que cruzan con el CRM)</span></div><div class="chart-wrap"><canvas id="ch-ti" data-label="Liquidaciones por días desde el lead"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Liquidación → matrícula</b><span>días entre la liquidación y la matrícula</span></div><div class="chart-wrap"><canvas id="ch-ti2" data-label="Matrículas por días desde la liquidación"></canvas></div></div></div>
+  <div class="card tcard ti-tabla"><div class="tscroll"><table><thead id="ti-head"></thead><tbody id="ti-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-notas">
+  <details class="card notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details>
+</section>
+
+<footer class="pie"><span>CRM, matrículas y pauta de Empresas CESDE · Fuente de datos v2</span><span>Adcom · Brand Group</span></footer>
+</main>
+</div>
+</div>
+<script src="../assets/ds/adcom-dash.js"></script>
+<script src="empresas.js"></script>
+<script src="../assets/ui-fechas/ui-fechas.js?v=1"></script>
+<script src="../assets/ui-fechas/ui-fechas-auto-adcom.js?v=1"></script>
+</body>
+</html>
