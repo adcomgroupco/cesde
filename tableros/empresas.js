@@ -267,7 +267,8 @@ const GRP = { id:'grp', afterDatasetsDraw(c){ const x = c.ctx, D = c.data.datase
 // ── Mes a mes ───────────────────────────────────────────────────────────────
 const ETAPAS_M = [['lcP','Leads de pauta'],['lcO','Leads de otras fuentes'],['lc','Leads totales'],['mat','Matrículas'],['inv','Inversión']];
 const META_DE = { lcP:'lm', lcO:'lo', mat:'mm', inv:'ppto' };
-let M1 = 'lcP', M4 = 'cLead';
+let M1 = 'lcP', M4 = 'cLead', GEN = true;   // GEN: la meta de campañas generales entra en el cumplimiento (se apaga con clic en la leyenda)
+const GEN_LBL = 'Meta campañas generales';
 function setM1(k){ M1 = k; renderMeses(F()) }
 function setM4(k){ M4 = k; renderMeses(F()) }
 const CONV = [['cLO','Lead → opo.'],['cOE','Opo. → enviado'],['cOL','Opo. → liq.'],['cLM','Liq. → mat.'],['cLead','Lead → mat.'],['cPM','Lead pauta → mat. pauta']];
@@ -286,14 +287,16 @@ function renderMeses(f){
   const ds = fusK.filter(fu => ms.some(k => get(fu, k)[campo])).map(fu => ({ type:'bar', label: fu, data: ms.map(k => get(fu, k)[campo]), backgroundColor: C[fu], stack:'r', maxBarThickness:26, yAxisID:'y' }));
   const meta = mk ? porMes.map(e => e[mk] || null) : ms.map(() => null), hayMeta = meta.some(v => v);
   if(hayMeta){
-    ds.push({ type:'bar', label: M1 === 'lcP' ? 'Meta programas' : 'Meta', data: meta, backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:26, yAxisID:'y' });
-    if(M1 === 'lcP' && porMes.some(e => e.glm)) ds.push({ type:'bar', label:'* Meta campañas generales (no cuenta)', data: porMes.map(e => e.glm || null), backgroundColor: 'rgba(255,255,255,0)', borderColor: ADC.c.borde, borderWidth:1, borderDash:[3,3], stack:'m', maxBarThickness:26, yAxisID:'y' });
-    const real = porMes.map(e => e[M1]);
-    ds.unshift({ type:'line', label:'Cumplimiento', data: real.map((v, i) => meta[i] ? Math.round(v / meta[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3, _pct:true }) }
+    const hayGen = M1 === 'lcP' && porMes.some(e => e.glm), conGen = hayGen && GEN;
+    ds.push({ type:'bar', label: hayGen ? 'Meta programas' : 'Meta', data: meta, backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:26, yAxisID:'y' });
+    if(hayGen) ds.push({ type:'bar', label: GEN_LBL, hidden: !GEN, data: porMes.map(e => e.glm || null), backgroundColor: 'rgba(255,255,255,0)', borderColor: ADC.c.borde, borderWidth:1, borderDash:[3,3], stack:'m', maxBarThickness:26, yAxisID:'y' });
+    const real = porMes.map(e => e[M1]), metaC = meta.map((v, i) => (v || 0) + (conGen ? porMes[i].glm : 0));
+    ds.unshift({ type:'line', label: hayGen ? (GEN ? 'Cumplimiento (meta total)' : 'Cumplimiento (meta programas)') : 'Cumplimiento', data: real.map((v, i) => metaC[i] ? Math.round(v / metaC[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3, _pct:true }) }
   ds.filter(d => d.stack === 'r').forEach(d => d._tot = money ? mM : nF);
   const fmt = v => money ? fCOP(v) : fN(v);
   const o1 = { ...anim(), responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, layout:{ padding:{ top:18 } },
-    plugins:{ legend:{position:'bottom'}, tooltip:{ callbacks:{ label: c => c.dataset.yAxisID === 'y1' ? c.dataset.label + ': ' + (c.raw ?? '—') + '%' : c.dataset.label + ': ' + fmt(c.raw),
+    plugins:{ legend:{ position:'bottom', onClick: (e, it, lg) => { if(it.text === GEN_LBL){ GEN = !GEN; renderMeses(F()) } else Chart.defaults.plugins.legend.onClick.call(lg, e, it, lg) } },
+      tooltip:{ callbacks:{ label: c => c.dataset.yAxisID === 'y1' ? c.dataset.label + ': ' + (c.raw ?? '—') + '%' : c.dataset.label + ': ' + fmt(c.raw),
       footer: items => { const j = items[0].dataIndex, s = ds.filter(d => d.stack === 'r').reduce((a, d) => a + (d.data[j] || 0), 0); return 'Total: ' + fmt(s) } } } },
     scales:{ x:{ stacked:true, grid:{display:false} }, y:{ ...(money ? yCOP : yN), stacked:true, grace:'10%' },
       y1:{ position:'right', beginAtZero:true, grid:{display:false}, border:{display:false}, grace:'15%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } };
@@ -301,7 +304,8 @@ function renderMeses(f){
   document.getElementById('m1-tit').textContent = 'Ejecución de metas por mes · ' + et;
   chart('ch-m1', { data:{ labels:lbl, datasets:ds }, plugins:[PCT, STK], options:o1 });
   document.getElementById('m1-note').textContent = hayMeta ? `Meta de cada mes de la hoja de presupuesto y metas. El mes en curso se compara contra su meta completa.` +
-    (M1 === 'lcP' ? ' El cumplimiento se mide contra la meta de los programas. * La meta de las campañas generales (Charlas, Patrocinio) va encima, punteada, y no entra en el cumplimiento: sus leads llegan con el nombre de cada programa.' : '') +
+    (M1 === 'lcP' ? (GEN ? ' Cumplimiento contra la meta total: programas + campañas generales (Charlas, Patrocinio), que van punteadas encima. Clic en «Meta campañas generales» para quitarlas y medir solo contra la meta de los programas (los leads de las generales llegan con el nombre de cada programa).'
+      : ' Cumplimiento solo contra la meta de los programas. Clic en «Meta campañas generales» para volver a sumarlas.') : '') +
     (M1 === 'lcO' ? ' La meta de orgánicos cubre todo lo que no es pauta.' : '') : `Sin meta de ${et.toLowerCase()} en la hoja.`;
   // 2) Inversión, leads y CPL
   const inv = porMes.map(e => e.inv), lcP = porMes.map(e => e.lcP), lcT = porMes.map(e => e.lc);
