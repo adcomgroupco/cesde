@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Educación continua CESDE · Adcom</title>
+<link rel="icon" type="image/png" href="../assets/favicon-adcom.png">
+<link rel="stylesheet" href="../assets/ds/fonts.css">
+<link rel="stylesheet" href="../assets/ds/tokens.css">
+<link rel="stylesheet" href="../assets/ds/bundle.css">
+<link rel="stylesheet" href="../assets/ds/adcom-dash.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/ui-fechas/ui-fechas.css?v=1">
+<style>
+  /* filtros siempre visibles: también en pantallas angostas o con zoom (el CSS común los suelta bajo 960 px) */
+  .topbar{position:sticky!important;top:0}
+  @media (max-width:960px){ body.filtros-open .topbar .in{max-height:75vh;overflow-y:auto} }
+  .sec,.hero{scroll-margin-top:calc(var(--tb-h,120px) + 12px)}
+  .funnel.f5 .f-row{grid-template-columns:140px minmax(100px,1fr) 220px 210px 250px}
+  .funnel.f5 .f-cost{white-space:nowrap}
+  @media (max-width:1180px){ .funnel.f5 .f-row{grid-template-columns:110px minmax(60px,1fr) 180px 175px 225px} }
+  @media (max-width:960px){ .funnel.f5 .f-row{grid-template-columns:1fr auto} }
+  .ti-tabla th,.ti-tabla td{padding-left:7px;padding-right:7px;font-size:13px}
+  .ti-tabla thead th{vertical-align:bottom}
+  .ti-tabla td:first-child{white-space:normal;min-width:70px}
+  .tr-grp td{background:var(--washi,#f6f4ef);border-top:1px solid var(--borde,#e3e1da)}
+.tb-bars{display:grid;gap:10px;padding:16px 20px}
+.tb-bar{display:grid;grid-template-columns:minmax(160px,260px) 1fr 150px;gap:12px;align-items:center;font-size:13px}
+.tb-bar .trk{height:12px;background:var(--piedra);border-radius:2px;position:relative}
+.tb-bar .fil{height:100%;background:var(--sumi);border-radius:2px}
+.tb-bar .fil.alt{background:var(--s-organico)}
+.tb-bar .val{text-align:right;font-variant-numeric:tabular-nums}
+.tb-bar .val i{font-style:normal;color:var(--tinta-suave);margin-left:6px}
+.tb-cmp{font-size:12px;color:var(--tinta-suave)}
+.tb-sel{min-width:120px}
+.pg-row{display:grid;grid-template-columns:minmax(200px,320px) 1fr 170px;gap:12px;align-items:center;font-size:13px;padding:5px 0}
+.pg-trk{position:relative;height:18px}
+.pg-trk .m{position:absolute;inset:0 auto 0 0;background:var(--piedra);border-radius:2px}
+.pg-trk .e{position:absolute;top:4px;bottom:4px;left:0;background:var(--sumi);border-radius:2px}
+.pg-trk .e.c{background:var(--s-organico)}
+.pg-row .val{text-align:right;font-variant-numeric:tabular-nums}
+.pg-row .val i{font-style:normal;margin-left:6px}
+#prog-bars{padding:12px 20px 16px}
+</style>
+</head>
+<body class="dash ad-root">
+<div id="loading"><div class="ld-logo"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></div><div class="spinner" aria-hidden="true"></div><div id="ld-msg" role="status">Cargando datos…</div></div>
+<div class="shell">
+<aside class="rail" id="rail" aria-label="Navegación del tablero">
+  <a class="rail-brand" href="../index.html" aria-label="Adcom, inicio"><img src="../assets/ds/logos/adcom-mark.png" alt="Adcom"></a>
+  <div class="rail-client"><small>Cliente</small><strong>Educación continua CESDE</strong></div>
+  <nav class="rail-nav"><small>Secciones</small>
+    <a href="#sec-kpi">Resumen</a><a href="#sec-sem">Semana a semana</a><a href="#sec-ppto">Presupuesto por evento</a><a href="#sec-prog">Programas</a><a href="#sec-oper">Por operación</a><a href="#sec-notas">Cómo se calcula</a></nav>
+  <div class="rail-foot">Datos cargados: <span id="last-upd-side">—</span><button class="tbtn" onclick="load()">Actualizar datos</button></div>
+</aside>
+<div class="col">
+<header class="topbar"><div class="in">
+  <div class="tb-row"><button class="tbtn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail">Menú</button><button class="tbtn menu-btn" id="filtros-btn" aria-expanded="false" aria-controls="filtros-wrap">Filtros</button>
+    <div id="quick" class="fg"></div><span class="f-sep"></span>
+    <div class="fg fecha"><label class="fl" for="f-desde">Desde</label><input type="date" id="f-desde" onchange="onDate()"></div>
+    <div class="fg fecha"><label class="fl" for="f-hasta">Hasta</label><input type="date" id="f-hasta" onchange="onDate()"></div>
+    <span class="last-upd" id="last-upd"></span></div>
+  <div class="tb-row filtros" id="filtros-wrap">
+    <div class="fg"><label class="fl" for="f-op">Operación</label><select id="f-op" onchange="onSel()"><option value="">Todas</option></select></div>
+    <div class="fg"><label class="fl" for="f-prog">Programa</label><select id="f-prog" onchange="onSel()"><option value="">Todos</option></select></div>
+    <div class="fg"><label class="fl" for="f-fu">Fuente</label><select id="f-fu" onchange="onSel()"><option value="">Todas</option></select></div>
+    <button class="btn-reset" onclick="resetFilters()">Limpiar filtros</button></div>
+</div></header>
+<main class="in">
+<section class="hero" id="sec-kpi"><p class="lead"><span id="rango-note"></span></p></section>
+<div id="kpi-grid"></div>
+
+<section class="sec sec-line" id="sec-sem">
+  <header class="sec-h"><span class="ad-eyebrow">Semana a semana</span><h2>Inversión, leads y costo por lead.</h2><p class="sec-note">Semanas de lunes a domingo. Solo se muestran las semanas con inversión o leads.</p></header>
+  <div class="card chart-card"><div class="chart-cap"><b>Inversión y leads por semana</b><span>barras: inversión (abajo el valor) · líneas: leads de Meta y leads CRM</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-s1" data-label="Inversión y leads por semana"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Costo por lead por semana</b><span>CPL Meta = inversión ÷ leads de Meta · CPL CRM = inversión ÷ leads CRM de pauta</span></div><div class="chart-wrap" style="height:300px"><canvas id="ch-s2" data-label="CPL por semana"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Leads CRM por día</b><span>pauta y orgánico</span></div><div class="chart-wrap" style="height:280px"><canvas id="ch-s3" data-label="Leads CRM por día"></canvas></div></div>
+  <details class="card notas"><summary>Tabla semana a semana</summary><div class="tscroll"><table><thead id="sem-head"></thead><tbody id="sem-body"></tbody></table></div></details>
+</section>
+
+<section class="sec sec-line" id="sec-ppto">
+  <header class="sec-h"><span class="ad-eyebrow">Presupuesto por evento</span><h2>Lo invertido contra el presupuesto de cada evento.</h2><p class="sec-note" id="ppto-note"></p></header>
+  <div class="card chart-card"><div class="chart-wrap" style="height:300px"><canvas id="ch-pp" data-label="Presupuesto vs invertido por evento"></canvas></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-prog">
+  <header class="sec-h"><span class="ad-eyebrow">Programas</span><h2>Cuánto trae y cuánto cuesta cada programa.</h2><p class="sec-note">Agrupado por operación. Leads de Meta: los formularios que cuenta la plataforma. Leads CRM: los que quedaron en el CRM (o en las hojas, para los cursos de junio a septiembre).</p></header>
+  <div class="card chart-card"><div class="chart-cap"><b>Leads por programa</b><span>gris: leads de Meta · negro: leads CRM de pauta · arriba el CPL CRM</span></div><div class="chart-wrap" style="height:340px"><canvas id="ch-pg" data-label="Leads por programa"></canvas></div></div>
+  <div class="card tcard"><div class="tscroll"><table><thead id="prog-head"></thead><tbody id="prog-body"></tbody></table></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-oper">
+  <header class="sec-h"><span class="ad-eyebrow">Por operación</span><h2>Cursos, talleres, diplomados y microcredenciales.</h2></header>
+  <div class="charts-2"><div class="card chart-card"><div class="chart-cap"><b>Inversión por operación</b><span>arriba el % de la inversión, abajo el valor</span></div><div class="chart-wrap"><canvas id="ch-op" data-label="Inversión por operación"></canvas></div></div>
+  <div class="card chart-card"><div class="chart-cap"><b>Leads CRM por operación</b><span>arriba el % de los leads, abajo la cantidad</span></div><div class="chart-wrap"><canvas id="ch-op2" data-label="Leads CRM por operación"></canvas></div></div></div>
+</section>
+
+<section class="sec sec-line" id="sec-notas">
+  <details class="card notas"><summary>Cómo se calcula</summary><div class="foot-note" id="notas"></div></details>
+</section>
+
+<footer class="pie"><span>Pauta y leads de Educación continua CESDE · Fuente de datos v2</span><span>Adcom · Brand Group</span></footer>
+</main>
+</div>
+</div>
+<script src="../assets/ds/adcom-dash.js"></script>
+<script src="educon.js?v=20261211a"></script>
+<script src="../assets/ui-fechas/ui-fechas.js?v=1"></script>
+<script src="../assets/ui-fechas/ui-fechas-auto-adcom.js?v=1"></script>
+</body>
+</html>
