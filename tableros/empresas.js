@@ -155,7 +155,7 @@ const dim = (r, f) => (!f.sede || r.sede === f.sede) && (!f.prog || r.pk === f.p
 const enR = (r, f) => r.d >= f.desde && r.d <= f.hasta;
 
 // ── Cálculo ─────────────────────────────────────────────────────────────────
-const Z = () => ({ inv:0, lp:0, lc:0, lcP:0, opo:0, env:0, liq:0, mat:0, matP:0, dl:0, ld:0, ppto:0, pe:0, lm:0, lo:0, mm:0 });
+const Z = () => ({ inv:0, lp:0, lc:0, lcP:0, opo:0, env:0, liq:0, mat:0, matP:0, dl:0, ld:0, ppto:0, pe:0, lm:0, lo:0, mm:0, glm:0 });
 const NUM = Object.keys(Z());
 const add = (a, b) => { NUM.forEach(k => a[k] += b[k] || 0); return a };
 // Suma por llave; key(r, tipo) devuelve la llave o null para dejar la fila fuera
@@ -174,14 +174,18 @@ function metas(f, key){
   const G = {}, ms = new Set(mesesDe(f));
   MET.forEach(m => { if(!ms.has(m.m) || (f.sede && m.sede !== f.sede) || (f.prog && m.pk !== f.prog)) return;
     const k = key ? key(m) : 'T'; if(k === null) return; const e = G[k] = G[k] || Z();
-    if(!f.fu || f.fu === 'Pauta'){ e.ppto += m.ppto; e.pe += m.ppto * corrMes(m, f.hasta); e.lm += m.lm }
+    // Campañas generales (Charlas, Patrocinio…): su presupuesto sí cuenta, pero su meta de leads va aparte (glm):
+    // sus leads llegan al CRM con el nombre de cada programa, así que no tienen contra qué medirse
+    const gen = NOPROG(m.pk);
+    if(!f.fu || f.fu === 'Pauta'){ e.ppto += m.ppto; e.pe += m.ppto * corrMes(m, f.hasta); if(gen) e.glm += m.lm; else e.lm += m.lm }
+    if(gen) return;
     if(!f.fu || f.fu !== 'Pauta') e.lo += m.lo;
     if(!f.fu) e.mm += m.mm });
   return G }
 const X = e => ({ ...e, lcO: e.lc - e.lcP, cplP: div(e.inv, e.lp), cplC: e.inv && e.lcP ? e.inv / e.lcP : null, cpm: e.inv && e.matP ? e.inv / e.matP : null,
   cLO: tasa(e.opo, e.lc), cOE: tasa(e.env, e.opo), cOL: tasa(e.liq, e.opo), cLM: tasa(e.mat, e.liq), cLead: tasa(e.mat, e.lc), cPM: tasa(e.matP, e.lcP),
   pP: div(e.matP, e.mat), dias: div(e.dl, e.ld), cumL: div(e.lcP, e.lm), cumO: div(e.lc - e.lcP, e.lo), cumM: div(e.mat, e.mm), cumI: div(e.inv, e.ppto), rit: div(e.pe, e.ppto) });
-function total(f){ const e = agg(f).T || Z(), m = metas(f).T; if(m) ['ppto','pe','lm','lo','mm'].forEach(k => e[k] = m[k]); return X(e) }
+function total(f){ const e = agg(f).T || Z(), m = metas(f).T; if(m) ['ppto','pe','lm','lo','mm','glm'].forEach(k => e[k] = m[k]); return X(e) }
 
 // ── Render ──────────────────────────────────────────────────────────────────
 const anim = () => ANIMAR ? {} : { animation:false };
@@ -212,9 +216,9 @@ function renderKPIs(T){
     ].join('') + '</div>' +
     '<div class="stats-row">' + [
       st('Inversión', fCOP(T.inv), T.ppto ? `presupuesto ${fCOP(T.ppto)}${ritTxt}` : 'sin presupuesto cargado', bar(T.cumI, 'Ejecución', T.rit)),
-      st('Leads CRM de pauta', fN(T.lcP), 'leads plataforma ' + fN(T.lp), bar(T.cumL, 'Meta ' + fN(T.lm || null), T.rit)),
+      st('Leads CRM de pauta', fN(T.lcP), 'leads plataforma ' + fN(T.lp), bar(T.cumL, 'Meta ' + fN(T.lm || null) + ' (programas)', T.rit) + (T.glm ? `<div class="stat-s">* Campañas generales: meta aparte de ${fN(T.glm)} leads, no entra en el cumplimiento</div>` : '')),
       st('Leads de otras fuentes', fN(T.lcO), 'orgánico, eventos, Comfama y otras', bar(T.cumO, 'Meta orgánicos ' + fN(T.lo || null), T.rit)),
-      st('CPL CRM', fCOP(T.cplC), T.ppto && T.lm ? 'CPL meta ' + fCOP(T.ppto / T.lm) : 'inversión entre leads CRM de pauta'),
+      st('CPL CRM', fCOP(T.cplC), T.ppto && (T.lm + T.glm) ? 'CPL meta ' + fCOP(T.ppto / (T.lm + T.glm)) + ' (con generales)' : 'inversión entre leads CRM de pauta'),
       st('Costo por matrícula de pauta', fCOP(T.cpm), 'inversión entre matrículas de pauta'),
       st('Enviados a empresa', fN(T.env), fP(T.cOE) + ' de las oportunidades'),
     ].join('') + '</div>' }
@@ -273,7 +277,7 @@ function renderMeses(f){
   const keyM = (r, tp) => (tp === 'p' ? 'Pauta' : r.fu) + '|' + r.d.slice(0,7);
   const G = agg({ ...f, fu:'' }, keyM), M = metas(f, m => m.m), get = (fu, k) => G[fu + '|' + k] || Z();
   const fus = f.fu ? [f.fu] : FUENTES;
-  const porMes = ms.map(k => { const e = Z(); fus.forEach(fu => add(e, get(fu, k))); const m = M[k]; if(m) ['ppto','pe','lm','lo','mm'].forEach(x => e[x] = m[x]); return X(e) });
+  const porMes = ms.map(k => { const e = Z(); fus.forEach(fu => add(e, get(fu, k))); const m = M[k]; if(m) ['ppto','pe','lm','lo','mm','glm'].forEach(x => e[x] = m[x]); return X(e) });
   // 1) Ejecución de metas por mes
   document.getElementById('m1-tools').innerHTML = ETAPAS_M.map(([k, l]) => btn(k === M1, `setM1('${k}')`, l)).join('');
   const et = ETAPAS_M.find(e => e[0] === M1)[1], money = M1 === 'inv', mk = META_DE[M1];
@@ -282,7 +286,8 @@ function renderMeses(f){
   const ds = fusK.filter(fu => ms.some(k => get(fu, k)[campo])).map(fu => ({ type:'bar', label: fu, data: ms.map(k => get(fu, k)[campo]), backgroundColor: C[fu], stack:'r', maxBarThickness:26, yAxisID:'y' }));
   const meta = mk ? porMes.map(e => e[mk] || null) : ms.map(() => null), hayMeta = meta.some(v => v);
   if(hayMeta){
-    ds.push({ type:'bar', label:'Meta', data: meta, backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:26, yAxisID:'y' });
+    ds.push({ type:'bar', label: M1 === 'lcP' ? 'Meta programas' : 'Meta', data: meta, backgroundColor: ADC.alpha(ADC.c.sumi, .12), borderColor: ADC.c.borde, borderWidth:1, stack:'m', maxBarThickness:26, yAxisID:'y' });
+    if(M1 === 'lcP' && porMes.some(e => e.glm)) ds.push({ type:'bar', label:'* Meta campañas generales (no cuenta)', data: porMes.map(e => e.glm || null), backgroundColor: 'rgba(255,255,255,0)', borderColor: ADC.c.borde, borderWidth:1, borderDash:[3,3], stack:'m', maxBarThickness:26, yAxisID:'y' });
     const real = porMes.map(e => e[M1]);
     ds.unshift({ type:'line', label:'Cumplimiento', data: real.map((v, i) => meta[i] ? Math.round(v / meta[i] * 1000) / 10 : null), borderColor: ADC.c.google, yAxisID:'y1', tension:.25, pointRadius:3, _pct:true }) }
   ds.filter(d => d.stack === 'r').forEach(d => d._tot = money ? mM : nF);
@@ -296,6 +301,7 @@ function renderMeses(f){
   document.getElementById('m1-tit').textContent = 'Ejecución de metas por mes · ' + et;
   chart('ch-m1', { data:{ labels:lbl, datasets:ds }, plugins:[PCT, STK], options:o1 });
   document.getElementById('m1-note').textContent = hayMeta ? `Meta de cada mes de la hoja de presupuesto y metas. El mes en curso se compara contra su meta completa.` +
+    (M1 === 'lcP' ? ' El cumplimiento se mide contra la meta de los programas. * La meta de las campañas generales (Charlas, Patrocinio) va encima, punteada, y no entra en el cumplimiento: sus leads llegan con el nombre de cada programa.' : '') +
     (M1 === 'lcO' ? ' La meta de orgánicos cubre todo lo que no es pauta.' : '') : `Sin meta de ${et.toLowerCase()} en la hoja.`;
   // 2) Inversión, leads y CPL
   const inv = porMes.map(e => e.inv), lcP = porMes.map(e => e.lcP), lcT = porMes.map(e => e.lc);
@@ -322,7 +328,7 @@ function renderMeses(f){
     plugins:[GRP], options:{ ...anim(), responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:18 } }, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => pF(c.raw) + ' (' + nF(porMes[c.dataIndex][nu]) + ' de ' + nF(porMes[c.dataIndex][de]) + ')' } } },
       scales:{ x:{ grid:{display:false}, ticks:{ padding:20 } }, y:{ ...yN, grace:'12%', ticks:{ maxTicksLimit:5, callback: v => v + '%' } } } } });
   // tabla
-  const cols = [['lc','Leads','n'],['lcP','Leads pauta','n'],['lm','Meta leads pauta','n'],['cumL','Cumpl.','p'],['lcO','Leads otras','n'],['lo','Meta orgánicos','n'],['opo','Oportunidades','n'],['env','Enviados','n'],
+  const cols = [['lc','Leads','n'],['lcP','Leads pauta','n'],['lm','Meta leads pauta','n'],['cumL','Cumpl.','p'],['glm','Meta generales*','n'],['lcO','Leads otras','n'],['lo','Meta orgánicos','n'],['opo','Oportunidades','n'],['env','Enviados','n'],
     ['liq','Liquidaciones','n'],['mat','Matrículas','n'],['mm','Meta mat.','n'],['cumM','Cumpl. mat.','p'],['inv','Inversión','c'],['ppto','Presupuesto','c'],['cplC','CPL CRM','c'],['cpm','Costo/mat. pauta','c']];
   document.getElementById('mes-head').innerHTML = thead('Mes', cols);
   const vivo = e => NUM.some(k => e[k]);
@@ -336,10 +342,11 @@ function renderMetas(f, T){
   document.getElementById('metas-note').textContent = `Metas completas de los meses del rango. Ritmo esperado a ${fDate(f.hasta)}: ${fP(T.rit)} (por días de cada mes). La raya marca ese ritmo.`;
   const corr = T.rit || 0;
   const row = (l, v, m, alt, fm = fN) => { const p = div(v, m); return `<div class="tb-bar"><span>${l}</span><div class="trk"><div class="fil${alt ? ' alt' : ''}" style="width:${Math.min((p || 0) * 100, 100)}%"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${corr*100}%;border-left:2px solid var(--sumi)"></div></div><span class="val">${fm(v)} / ${fm(m || null)}<i class="${clsR(p, corr)}">${fP(p)}</i></span></div>` };
-  document.getElementById('metas-bars').innerHTML = '<div class="tb-bars">' + row('Inversión (pauta)', T.inv, T.ppto, false, fCOP) + row('Leads CRM de pauta', T.lcP, T.lm) +
-    row('Leads de otras fuentes', T.lcO, T.lo, true) + row('Matrículas (todas las fuentes)', T.mat, T.mm) + '</div>';
+  document.getElementById('metas-bars').innerHTML = '<div class="tb-bars">' + row('Inversión (pauta)', T.inv, T.ppto, false, fCOP) + row('Leads CRM de pauta (meta de programas)', T.lcP, T.lm) +
+    row('Leads de otras fuentes', T.lcO, T.lo, true) + row('Matrículas (todas las fuentes)', T.mat, T.mm) + '</div>' +
+    (T.glm ? `<p class="sec-note" style="padding:0 20px 16px">* Las campañas generales (Charlas, Patrocinio empresarial) tienen además una meta de ${fN(T.glm)} leads en estos meses. Va aparte y no entra en el cumplimiento: sus leads llegan al CRM con el nombre de cada programa y ya se cuentan ahí. Su presupuesto sí está en la inversión. Con esa meta incluida, el cumplimiento de leads de pauta sería ${fP(div(T.lcP, T.lm + T.glm))}.</p>` : '');
   const G = agg(f, r => r.sede || 'Sin sede'), M = metas(f, m => m.sede);
-  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm'].forEach(x => G[k][x] = M[k][x]) });
+  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm','glm'].forEach(x => G[k][x] = M[k][x]) });
   const ks = Object.keys(G).filter(k => G[k].lm || G[k].lo || G[k].mm || G[k].lc).sort((a, b) => (G[b].lm + G[b].lo) - (G[a].lm + G[a].lo) || G[b].lc - G[a].lc);
   const c = (v, m) => { const p = div(v, m); return `<td class="r">${fN(v)}</td><td class="r">${m ? fN(m) : '—'}</td><td class="r ${clsR(p, corr)}">${fP(p)}</td>` };
   document.getElementById('msede-head').innerHTML = '<tr><th>Sede</th><th class="r">Leads pauta</th><th class="r">Meta</th><th class="r">Cumpl.</th><th class="r">Leads otras</th><th class="r">Meta orgánicos</th><th class="r">Cumpl.</th><th class="r">Matrículas</th><th class="r">Meta</th><th class="r">Cumpl.</th></tr>';
@@ -401,7 +408,7 @@ function renderCanal(f){
 // ── Por sede ────────────────────────────────────────────────────────────────
 function renderSedes(f){
   const G = agg(f, r => r.sede || 'Sin sede'), M = metas(f, m => m.sede);
-  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm'].forEach(x => G[k][x] = M[k][x]) });
+  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm','glm'].forEach(x => G[k][x] = M[k][x]) });
   const cols = [...COLS, ['inv','Inversión','c'], ['cplC','CPL CRM','c']];
   const ks = Object.keys(G).filter(k => ['lc','opo','liq','mat','inv'].some(x => G[k][x])).sort((a, b) => G[b].lc - G[a].lc);
   document.getElementById('sede-head').innerHTML = thead('Sede', cols);
@@ -415,7 +422,7 @@ function setPG(k, v){ if(k === 'v') PGV = v; else if(k === 'c') PGC = v; else if
 function sortBy(k){ SORT = { col:k, dir: SORT.col === k ? -SORT.dir : -1 }; renderProg() }
 function renderProg(){
   const f = F(), G = agg(f, r => r.pk || 'Sin programa'), M = metas(f, m => m.pk), corr = total(f).rit || 0;
-  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm'].forEach(x => G[k][x] = M[k][x]) });
+  Object.keys(M).forEach(k => { G[k] = G[k] || Z(); ['ppto','pe','lm','lo','mm','glm'].forEach(x => G[k][x] = M[k][x]) });
   document.getElementById('pg-tools').innerHTML = PG_V.map(([k, l]) => btn(k === PGV, `setPG('v','${k}')`, l)).join('') +
     (PGV === 'conv' ? '<span class="f-sep"></span>' + CONV.filter(c => c[0] !== 'cPM').map(([k, l]) => btn(k === PGC, `setPG('c','${k}')`, l)).join('') : '');
   const sorts = PGV === 'conv' ? [['ejec','Mayor conversión'],['vol','Más leads']] : PGV === 'inv' ? [['meta','Mayor presupuesto'],['ejec','Mayor inversión'],['cpl','Menor CPL']] : [['meta','Mayor meta'],['atraso','Más atrasados'],['ejec','Mayor ejecución']];
@@ -486,7 +493,7 @@ function renderNotas(){
     'Leads: CRM_LEADS por fecha de creación. Oportunidades: fases de CRM_DEALS por fecha de creación. Liquidaciones: todas las filas del informe de matrículas, por fecha de liquidación. Matrículas: las marcadas como matrícula, también por fecha de liquidación.',
     'Enviados a empresa: oportunidades del diseño viejo en fase Empresa, No avanza empresa, Pre liquidación, Pre-matrícula o Matriculado; en el diseño nuevo (Estándar), las que no están en «Por prevalidar» y tienen estado Empresa, No avanza empresa, EMP - Matrícula o EMP - No matrícula, o detalle «EMP - Enviado a empresa». Se cuentan oportunidades, no personas.',
     'Pauta: inversión cliente de PAUTA_DIARIA, sin UGC/EGC ni branding, igual que el tablero de pauta. CPL CRM = inversión ÷ leads CRM de pauta. Costo por matrícula = inversión ÷ matrículas de pauta.',
-    'Metas: mensuales. Se suman las metas completas de cada mes que toca el rango. Presupuesto y meta de leads son de pauta; la meta de leads orgánicos cubre todo lo que no es pauta; la de matrículas es de todas las fuentes. Ritmo esperado = presupuesto de cada mes × días transcurridos ÷ días del mes.',
+    'Metas: mensuales. Se suman las metas completas de cada mes que toca el rango. Presupuesto y meta de leads son de pauta. La meta de leads de las campañas generales (Charlas, Patrocinio empresarial) se muestra aparte con * y no entra en el cumplimiento, porque sus leads llegan con el nombre de cada programa; su presupuesto sí cuenta; la meta de leads orgánicos cubre todo lo que no es pauta; la de matrículas es de todas las fuentes. Ritmo esperado = presupuesto de cada mes × días transcurridos ÷ días del mes.',
     'Las tasas entre etapas solo se muestran cuando la etapa de partida tiene 10 o más.',
     'Las oportunidades y matrículas del CRM empiezan en septiembre de 2025 (inicio de la base fija); antes solo hay leads y pauta.',
   ].map(s => `<p>${s}</p>`).join('') }
