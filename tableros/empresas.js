@@ -121,6 +121,9 @@ function build(pa, me, le, es, de, ma){
   // PRESUPUESTO_Y_METAS: Sede | Programa | Medio | Mes | Inicio | Fin | Presupuesto | Meta leads | Meta leads orgánicos | Meta matrículas
   MET = []; me.forEach(x => { const m = { sede:t(x[0]), pk:t(x[1]), medio:t(x[2]), m:mesK(x[3]), ini:iso(x[4]), fin:iso(x[5]), ppto:numM(x[6]), lm:numM(x[7]), lo:numM(x[8]), mm:numM(x[9]) };
     if(m.m && !fueraP(m)) MET.push(m) });
+  // Bogotá ya no aplica en Empresas: fuera de todo el tablero (como en Técnicos)
+  const noBog = r => r.sede !== 'Bogotá';
+  PA = PA.filter(noBog); LE = LE.filter(noBog); EST = EST.filter(noBog); DE = DE.filter(noBog); MA = MA.filter(noBog); MET = MET.filter(noBog);
 }
 
 // ── Filtros ─────────────────────────────────────────────────────────────────
